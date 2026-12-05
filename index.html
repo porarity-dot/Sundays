@@ -281,20 +281,33 @@
     </div>
   </div>
 
-  <!-- REMINDER AFTER COPY: PASTE INTO LINE GROUP -->
-  <div id="lineReminder" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-espresso-900/70 backdrop-blur-xs">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center space-y-4 animate-slide-up">
-      <div class="mx-auto w-16 h-16 rounded-2xl bg-[#06C755] flex items-center justify-center shadow-md">
-        <svg viewBox="0 0 24 24" class="w-9 h-9" fill="#fff" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.6 1.1-.5 6-3.5 8.2-6.1C21.6 14.2 22 12.7 22 11c0-4.4-4.5-8-10-8z"/></svg>
+  <!-- REMINDER AFTER COPY: PASTE INTO LINE GROUP (full screen) -->
+  <style>
+    @keyframes lr-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    @keyframes lr-in { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+    .lr-pulse { animation: lr-pulse 1.4s ease-in-out infinite; }
+    .lr-in { animation: lr-in .25s ease-out; }
+    @media (prefers-reduced-motion: reduce) { .lr-pulse, .lr-in { animation: none; } }
+  </style>
+  <div id="lineReminder" role="alertdialog" aria-modal="true" aria-labelledby="lrTitle"
+    class="fixed inset-0 z-[60] hidden flex-col items-center justify-center bg-[#06C755] text-white px-6 py-8 overflow-y-auto">
+    <div class="lr-in w-full max-w-md flex flex-col items-center text-center gap-6">
+      <div class="lr-pulse w-28 h-28 rounded-[2rem] bg-white flex items-center justify-center shadow-2xl">
+        <svg viewBox="0 0 24 24" class="w-16 h-16" fill="#06C755" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.6 1.1-.5 6-3.5 8.2-6.1C21.6 14.2 22 12.7 22 11c0-4.4-4.5-8-10-8z"/></svg>
       </div>
       <div>
-        <h3 class="text-lg font-bold text-espresso-800">คัดลอกข้อความแล้ว ✅</h3>
-        <p class="text-base font-semibold text-tea-700 mt-1">อย่าลืมวางข้อความในกลุ่ม LINE ด้วยนะ!</p>
-        <p class="text-xs text-espresso-600 font-body mt-2 leading-relaxed">เปิดกลุ่ม LINE → กดค้างที่ช่องพิมพ์ → กด "วาง" → ส่ง<br>ถ้าไม่วางในกลุ่ม ร้านจะไม่เห็นออเดอร์ของคุณ</p>
+        <p class="text-lg font-semibold opacity-90">✅ คัดลอกข้อความแล้ว</p>
+        <h2 id="lrTitle" class="mt-2 text-[2.6rem] leading-[1.15] font-bold">อย่าลืม!<br>วางข้อความใน<br>กลุ่ม LINE ด้วยนะ</h2>
       </div>
-      <div class="space-y-2">
-        <a href="https://line.me/R/" class="block w-full bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-sm py-3.5 rounded-2xl shadow-md">เปิด LINE</a>
-        <button type="button" onclick="closeLineReminder()" class="w-full bg-latte-100 hover:bg-latte-200 text-espresso-800 font-semibold text-sm py-3 rounded-2xl">รับทราบ</button>
+      <div class="w-full bg-white/15 rounded-3xl p-5 text-left space-y-3 border-2 border-white/40">
+        <div class="flex items-center gap-3 text-lg font-semibold"><span class="shrink-0 w-9 h-9 rounded-full bg-white text-[#06C755] flex items-center justify-center font-bold">1</span>เปิดกลุ่ม LINE</div>
+        <div class="flex items-center gap-3 text-lg font-semibold"><span class="shrink-0 w-9 h-9 rounded-full bg-white text-[#06C755] flex items-center justify-center font-bold">2</span>กดค้างที่ช่องพิมพ์ → "วาง"</div>
+        <div class="flex items-center gap-3 text-lg font-semibold"><span class="shrink-0 w-9 h-9 rounded-full bg-white text-[#06C755] flex items-center justify-center font-bold">3</span>กดส่ง</div>
+      </div>
+      <p class="text-base font-bold bg-espresso-900/25 rounded-2xl px-4 py-3">⚠️ ถ้าไม่วางในกลุ่ม ร้านจะไม่เห็นออเดอร์ของคุณ</p>
+      <div class="w-full space-y-3">
+        <a href="https://line.me/R/" class="block w-full bg-white text-[#06C755] font-bold text-xl py-5 rounded-2xl shadow-xl active:scale-[0.98] transition">เปิด LINE เลย</a>
+        <button type="button" onclick="closeLineReminder()" class="w-full border-2 border-white/80 text-white font-semibold text-base py-4 rounded-2xl active:scale-[0.98] transition">วางในกลุ่มแล้ว ✓</button>
       </div>
     </div>
   </div>
