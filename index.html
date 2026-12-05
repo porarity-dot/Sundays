@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sunday's Coffee & Tea | สั่งเครื่องดื่มออนไลน์</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            latte: { 50: '#FDFBF9', 100: '#FAF6F1', 200: '#F2EAE1', 300: '#E5D7C6' },
+            espresso: { 600: '#6D4C41', 700: '#4E342E', 800: '#3E2723', 900: '#261613' },
+            caramel: { 500: '#D48C5A', 600: '#C87D4B', 700: '#B06838' },
+            tea: { 600: '#388E3C', 700: '#2E7D32', 800: '#1B5E20' }
+          },
+          fontFamily: {
+            sans: ['"Prompt"', '"Sarabun"', 'sans-serif'],
+            body: ['"Sarabun"', '"Prompt"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF6F1;
+      color: #3E2723;
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.8; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up { animation: slideUp 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen pb-16 antialiased selection:bg-tea-700 selection:text-white">
+
+  <div class="max-w-lg mx-auto min-h-screen bg-latte-100 shadow-sm relative">
+
+    <!-- HEADER -->
+    <header class="bg-espresso-800 text-latte-100 px-5 pt-6 pb-5 rounded-b-3xl shadow-md relative overflow-hidden">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="inline-flex items-center gap-1.5 bg-tea-700/35 border border-green-400/30 text-green-200 text-[11px] font-medium px-2.5 py-0.5 rounded-full mb-2">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-green-400"></span>
+            <span id="syncText">พร้อมรับออเดอร์</span>
+          </div>
+          <h1 class="text-2xl font-bold tracking-tight text-white">Sunday's Coffee &amp; Tea</h1>
+          <p class="text-xs text-latte-200 font-body mt-0.5">กดเลือกเมนู &bull; บันทึกคิวอัตโนมัติ &bull; คัดลอกวางใน LINE</p>
+        </div>
+        <button
+          type="button"
+          onclick="scrollToOrders()"
+          class="px-3 py-2 rounded-2xl bg-tea-700 hover:bg-tea-800 text-white text-xs font-semibold shadow-sm shrink-0 active:scale-95 transition"
+        >
+          📋 คิวสั่งแล้ว (<span id="headerCupCount">0</span>)
+        </button>
+      </div>
+
+      <!-- CUSTOMER NICKNAME BAR -->
+      <div class="mt-4 bg-espresso-900/60 border border-latte-100/10 rounded-2xl p-3">
+        <label for="globalCustomerName" class="block text-[11px] text-latte-200 mb-1">
+          ชื่อลูกค้า <span class="text-green-300">(จำชื่อให้อัตโนมัติ)</span>
+        </label>
+        <input
+          type="text"
+          id="globalCustomerName"
+          oninput="saveCustomerName(this.value)"
+          placeholder="กรอกชื่อเล่น เช่น นัท, หวานใจ, พี่มังคุต..."
+          class="w-full bg-espresso-800 text-white placeholder-latte-200/45 border border-latte-100/20 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-green-400 transition"
+        />
+      </div>
+    </header>
+
+    <!-- STICKY CATEGORY FILTER PILLS -->
+    <div class="sticky top-0 z-20 bg-latte-100/95 backdrop-blur-md border-b border-latte-200 px-4 py-3">
+      <div id="categoryTabs" class="flex gap-2 overflow-x-auto no-scrollbar"></div>
+    </div>
+
+    <!-- 2-COLUMN MENU GRID -->
+    <main class="px-4 pt-4">
+      <div id="menuGrid" class="grid grid-cols-2 gap-3"></div>
+    </main>
+
+    <!-- LIVE ORDERED LIST & LINE MESSAGE SECTION -->
+    <section id="ordersSection" class="px-4 pt-7 pb-6 space-y-4">
+      <div class="bg-white rounded-3xl border border-latte-300 shadow-xs overflow-hidden">
+        <!-- Section Header -->
+        <div class="px-4 py-4 bg-espresso-800 text-white flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">📋 รายชื่อคนสั่งแล้ว (<span id="sectionOrderSummary">0 คน / 0 แก้ว</span>)</h2>
+            <p class="text-xs text-latte-200 font-body mt-0.5">บันทึกอัตโนมัติ &bull; กดปุ่มเขียวเพื่อคัดลอกวางใน LINE</p>
+          </div>
+          <button
+            type="button"
+            onclick="openResetDialog()"
+            class="text-[11px] font-medium bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/30 px-2.5 py-1.5 rounded-xl transition shrink-0"
+          >
+            รีเซ็ตรอบใหม่
+          </button>
+        </div>
+
+        <!-- Ordered Items Feed -->
+        <div id="liveOrdersList" class="p-4 space-y-2 max-h-80 overflow-y-auto"></div>
+
+        <!-- LINE Message Preview & Copy Box -->
+        <div class="p-4 bg-latte-50 border-t border-latte-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <label for="editableWebLink" class="text-xs font-bold text-espresso-800">
+              🔗 ลิงก์เว็บในข้อความชวนสั่ง:
+            </label>
+            <button
+              type="button"
+              onclick="resetWebLink()"
+              class="text-[11px] font-semibold text-caramel-700 hover:underline"
+            >
+              ใช้ลิงก์หน้านี้
+            </button>
+          </div>
+          <input
+            type="text"
+            id="editableWebLink"
+            oninput="updateWebLink(this.value)"
+            class="w-full bg-white border border-latte-300 rounded-xl px-3 py-2 text-xs text-espresso-800 focus:outline-none focus:border-caramel-600"
+          />
+
+          <div>
+            <p class="text-xs font-bold text-espresso-800 mb-1.5">ตัวอย่างข้อความสำหรับวางในกลุ่ม LINE:</p>
+            <pre id="lineMessagePreview" class="bg-espresso-900 text-latte-100 text-xs p-3.5 rounded-2xl whitespace-pre-wrap leading-relaxed font-sans border border-espresso-700 select-all overflow-x-auto"></pre>
+          </div>
+
+          <button
+            type="button"
+            onclick="copyLineMessage()"
+            class="w-full bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md shadow-green-600/20 flex items-center justify-center gap-2 transition active:scale-[0.98]"
+          >
+            <span>📋 คัดลอกข้อความส่งใน LINE</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM-SHEET CUSTOMIZATION MODAL -->
+  <div id="customModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-espresso-900/60 backdrop-blur-xs">
+    <div class="bg-latte-50 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col shadow-2xl animate-slide-up overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 pt-5 pb-4 bg-white border-b border-latte-200 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <img id="modalDrinkImg" src="" alt="" class="w-16 h-16 rounded-2xl object-cover border border-latte-200 shrink-0 bg-latte-100" />
+          <div class="min-w-0">
+            <span id="modalDrinkCat" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-latte-200 text-espresso-700"></span>
+            <h2 id="modalDrinkName" class="text-lg font-bold text-espresso-800 mt-1 truncate"></h2>
+            <p id="modalDrinkBasePrice" class="text-sm font-bold text-tea-700"></p>
+          </div>
+        </div>
+        <button type="button" onclick="closeCustomModal()" class="p-2 rounded-full bg-latte-100 hover:bg-latte-200 text-espresso-700 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Options -->
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <!-- Customer Name inside modal -->
+        <div>
+          <label for="modalCustomerName" class="block text-xs font-bold text-espresso-800 mb-1.5">
+            ชื่อลูกค้า <span class="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            id="modalCustomerName"
+            oninput="saveCustomerName(this.value)"
+            placeholder="กรอกชื่อเล่นของคุณ เช่น นัท, หวานใจ..."
+            class="w-full bg-white border border-latte-300 rounded-2xl px-3.5 py-2.5 text-sm text-espresso-800 focus:outline-none focus:border-tea-700"
+          />
+        </div>
+
+        <!-- Sweetness -->
+        <div>
+          <label class="block text-xs font-bold text-espresso-800 mb-1.5">ระดับความหวาน</label>
+          <div id="sweetnessGroup" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Roast (only if hasRoast) -->
+        <div id="roastBlock" class="hidden">
+          <label class="block text-xs font-bold text-espresso-800 mb-1.5">กาแฟคั่ว</label>
+          <div id="roastGroup" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Milk (only if hasMilk) -->
+        <div id="milkBlock" class="hidden">
+          <label class="block text-xs font-bold text-espresso-800 mb-1.5">ชนิดนม</label>
+          <div id="milkGroup" class="grid grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Modal Footer: Qty + Submit -->
+      <div class="p-4 bg-white border-t border-latte-200 flex items-center gap-3">
+        <div class="flex items-center bg-latte-100 rounded-2xl p-1 border border-latte-300">
+          <button type="button" onclick="adjustModalQty(-1)" class="w-9 h-9 rounded-xl bg-white text-espresso-800 font-bold text-lg shadow-2xs active:scale-90">-</button>
+          <span id="modalQtyValue" class="w-9 text-center font-bold text-base text-espresso-800">1</span>
+          <button type="button" onclick="adjustModalQty(1)" class="w-9 h-9 rounded-xl bg-white text-espresso-800 font-bold text-lg shadow-2xs active:scale-90">+</button>
+        </div>
+        <button
+          type="button"
+          id="confirmOrderBtn"
+          onclick="submitCustomerOrder()"
+          class="flex-1 bg-tea-700 hover:bg-tea-800 text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md shadow-tea-700/20 flex items-center justify-between transition active:scale-[0.98]"
+        >
+          <span>ยืนยันออเดอร์ &amp; บันทึก</span>
+          <span id="modalTotalUnitLabel">40 ฿</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POST-ORDER LINE COPY POPUP -->
+  <div id="successCopyModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-espresso-900/65 backdrop-blur-xs">
+    <div class="bg-latte-50 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl animate-slide-up overflow-hidden">
+      <div class="px-5 py-4 bg-white border-b border-latte-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-espresso-800">✅ บันทึกออเดอร์เรียบร้อย!</h3>
+          <p class="text-xs text-espresso-600 font-body">กดคัดลอกข้อความด้านล่างไปวางในกลุ่ม LINE ได้เลย</p>
+        </div>
+        <button type="button" onclick="closeSuccessModal()" class="p-2 rounded-full bg-latte-100 hover:bg-latte-200 text-espresso-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1">
+        <pre id="modalLineMessageBox" class="bg-espresso-900 text-latte-100 text-xs p-3.5 rounded-2xl whitespace-pre-wrap leading-relaxed font-sans border border-espresso-700 select-all"></pre>
+      </div>
+      <div class="p-4 bg-white border-t border-latte-200 space-y-2">
+        <button
+          type="button"
+          onclick="copyLineMessage(true)"
+          class="w-full bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 transition active:scale-[0.98]"
+        >
+          <span>📋 คัดลอกข้อความส่งใน LINE</span>
+        </button>
+        <button
+          type="button"
+          onclick="closeSuccessModal()"
+          class="w-full bg-latte-100 hover:bg-latte-200 text-espresso-800 font-semibold text-xs py-2.5 rounded-xl"
+        >
+          ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM CONFIRMATION MODAL (NO alert/confirm) -->
+  <div id="confirmDialog" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-espresso-900/65 backdrop-blur-xs">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+      <div>
+        <h3 id="confirmTitle" class="text-base font-bold text-espresso-800">ยืนยัน</h3>
+        <p id="confirmDesc" class="text-xs text-espresso-600 font-body mt-1 leading-relaxed"></p>
+      </div>
+      <div class="flex gap-2.5">
+        <button type="button" onclick="closeConfirmDialog()" class="flex-1 py-2.5 rounded-xl bg-latte-100 text-espresso-800 font-semibold text-xs">ยกเลิก</button>
+        <button type="button" id="confirmOkBtn" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white font-semibold text-xs">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST & CLIPBOARD HELPER -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 -translate-y-4 transition-all duration-300">
+    <div class="bg-espresso-900 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 border border-latte-100/15">
+      <span class="w-2 h-2 rounded-full bg-[#06C755]"></span>
+      <span id="toastMsg" class="text-xs font-medium"></span>
+    </div>
+  </div>
+  <textarea id="clipboardHelper" class="fixed -left-[9999px] top-0 opacity-0" readonly></textarea>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, addDoc, deleteDoc, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. ALL 14 MENU ITEMS WITH EXACT BASE64 IMAGES & PRICES
+    // =========================================================================
+    const MENU_ITEMS = [
+      { id: 'americano', name: 'Americano', category: 'กาแฟ', price: 40, hasRoast: true, hasMilk: false, img: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCABEAEQDASIAAhEBAxEB/8QAGwAAAQUBAQAAAAAAAAAAAAAAAAIDBAUGAQf/xAA2EAACAQMCAgcGBAcBAAAAAAABAgMABBESITFBBRMiUWFxkQZSgaGxwRQyQtEVFiSSouHw8f/EABgBAAMBAQAAAAAAAAAAAAAAAAECAwAE/8QAHxEAAgICAwADAAAAAAAAAAAAAAECEQMhEjFBEyJR/9oADAMBAAIRAxEAPwBE/TZmj4KCBjIzTEdzcPJJHMio6YJ0nIIIyDUdbZs9lU/uqVZYCGGaSInV2CrgjB8a3ZtIsMW0tpCbhxlQQVZseWajMUUw9W4K9ZjAPHINKewkVS2klypUkKTtnI+9NGFwiBwwKuG3jPKm9AIu7Yy3MbQ47LBnBOMgUgJibK8v2qZZwG4vW0yFFII7a4HClCxK3RQTI2xGrBA4UrQUL9ll0m9k92MD61HZdjVl0TatZWV6HZWZgMFdxjcfeq2djHEzFCdO+FpWFDPVZopUMqSx6kIIooGDojpGxBaGS1AcHdlOc+O9TJ+j+jLntIxhJ5YwPSsjIrW8aaoo9Dbh1Ygt54q2tL97lY4oBErhd1kb83kTvV1JeknB9o0sNtGkSYlLFRgkH9qWwVWXcnzJqltnmKOLmF4Srd/HxFMy3MykgSMR4mozn9qOjHiuNmlaFdmwCDypjrY43OrSvxquhuf6QGWQsx7zwqturjU+BwJ5VL5m5UkO8NLbNNFOJbC80HOJQg7tgM/Wqm6YwqWyM1YezcS/wURzAK7yMxQsM8dvpTt70dbSdl0I8iRVXs5m6ZVfyy9wqzR3Ah6xQzIF2BNFXqz4GMUUaDzR59eYNlECVyuRsagqusjIOO+tXbeykspDXUioPdjG/qf2q7sugrSywYoV1e+3ab1Nbl+DUZ3otLsWcnXde0IA0NIDgHwzvSli1hieAFaDpK4t0T8M8yCZ/wAsecsfhyqjM2m3KY7zmpzbfR0YqWiBPKY8gGoSXLCcMMHQdW/Dal3cmSajI4CEcya0YhyS1odu7mS7l1zuWYcOWPKuw9I31vtDezKPdLah6GozdqgKaschap7S9JouD+Hc95jwfkaKrBsP/aKAKR6Pf3qWVs0xRpdPBU4mstee0F/e5WNvw0R/TH+Y/Hj6YrVvGpiYMNURO493/VZnpnohraTrYhqVv8v90sWmPJNFbAFhnSXOSGDEk/PP3+lP3L6ZWHjUdWB9ee2/2O/xrjh9PZbnjBG2e7wPh86eUbNCfEiXTZzUISEHAGalzRO57RxvjAHPu86bWBV9fPf7n5UqVDSlZxGB40vy/wC/75UaAOA5427/AA7z40Y/bb6CiTOjJHD/ADxRQBn9AbxorGo9LDEagKaCLIZIHGY9IODyooqPpbxmQ6WiS3nkZBw1Ag/qA76Z5sOOF9R3eVFFdJD0b0h2APMcR3bbeVRJOykZGxc48h3CiilCIbYHG3a0jwFKI48t9I8BRRQMBQMeJGNgBRRRWCf/2Q==' },
+      { id: 'esyen', name: 'ES-YEN (เอสเย็น)', category: 'กาแฟ', price: 45, hasRoast: true, hasMilk: true, img: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCABEAEQDASIAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAAAAUCAwQGAf/EADMQAAIBAwMCBAQEBwAAAAAAAAECAwAEEQUSITFREyJhcTJBgaEGFEKxIyRSkcHR8P/EABgBAAMBAQAAAAAAAAAAAAAAAAABAwIE/8QAHREBAQEAAwADAQAAAAAAAAAAAAECESExAxITQf/aAAwDAQACEQMRAD8A6RpwqDP6uBS7VRvtZB6Upgae9tJo/HdJkOUYMRkZ6VLToLhmuYZ3eVomG18nkEdKzO28366lejU1i1CGDaSbgA5z0p7atu4yOD3pMkM8dsgEAZ88bh8PqfnWiyjuEYs0hVuxQYo4GutWGu4PZeq8VkvuUh9qthf+XdWGGODVNxmRkAHC8U2HlzYJfWfmYqykkH+1KJtJjt5PDneHe3wKT1roLeVUG12UDOeTXPalLv1sDkjyAn705DJLmyaOdk3LxxRWmcs8zN3OaKCbNOkmguy5icID8x8q6RQviK4A5PJpNFKt4SLfMgBwW/SPrTSFWSBVOSQKU6O3lumUY4/esx8oJPOK9kkLRBwMgjPFLJbjqc8d+1G9FjJnFJEVIcEE9Ki/h84paLsiPGTvB4Iqtr1mXyt14PHWpz5Kp+ZlGsZnTyg8iudkeVtddFkbZk5APBwDW6KcBGEokOeBtNZzLZjcArrITy5TJ9utVzr+1izjphkB3mipP4bMSJuPVTRQRvZ6fFHGGtmMcbgNheAeKNRDm1dIVkk8M4chiMY5/wA1xcV3cooCSsAOgzTDTtVng8QFyXfpx1PaszPHZ3Vs4dhos35rQ4JCAuAUI7YOKz3UQBOOmc49a8/Chd9HuI5BtKzEhewIB+nQ1bfLuyO9Lfh49YypDZzkH0qEpCKSfapIxA2MfMPvVUieQjJYkjk+9SitaIwoQMc5BJ+WD9Kz/wAMO0jLxnlSpH3rONctVkMMsEg2MRuUg5+lX/mtPlGUuNh7OpFXniF9UkLweMHkHvRV3gq3KXMZHfxBRTDndO02e+fbEvlzy5+Ef7pw0ljoh8OJPzV30Y5+H6/L2qE2oPMngacphtxwZQME+i9qzJaLGuB9TSktFsh/+GNQFze3UQjEasgcAHJyDz+9a77hzgcUn/DrJa6uhY4DqUz6np9xTnUlAkJx1FLc4h4vZfKAcMRkg8VVLIERm/pBNEy7lwCRz8jWTUZRHZyZOMjA+tRkVtc3vO7JzknNXrMDxux71DbV9pbxzOyu6pxxuOM10IpLIccGirTo758vI9KKX2HDVGPDXanlA7VONywycdaKKrE6lyMEEg8HI+X/AGKcW93Le2BkmxvU4yBjPvRRWPk8ax6ykkmuc1C4kmumVz5UJAHaiio49W34pFVT/EPaiiqpoCR1GAzAehooooD/2Q==' },
+      { id: 'latte', name: 'Latte (ลาเต้)', category: 'กาแฟ', price: 45, hasRoast: true, hasMilk: true, img: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCABEAEQDASIAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAAAAUDBAYCAf/EAC8QAAIBAwMDAgQFBQAAAAAAAAECAwAEEQUSITFBURMiBhQjMlJhcZGhFSVCgcH/xAAXAQADAQAAAAAAAAAAAAAAAAAAAgMB/8QAGhEBAQEBAQEBAAAAAAAAAAAAAAECETEhA//aAAwDAQACEQMRAD8A0OsXsk8M0Fm5BAKllPOfypTFZTXOnxxSSZmAG5m81DpDyxPsmIyw/mnNuds3PQijP31vbn7CyfTJH2qZMIoxt81LBZJChXapPYimM+05wRVYyBQcEE0a5GS2uomZYmQ8g96imUyYBJwvSpYrjauCoOe9DSqc8dKzsHKjScQnOCf0qO91uexuoTHjYze6NzjI/wCV6ZVPQg0j+JyJ7qMRncNvJHmtnLR9jf2twl1bpNGcq4yKKzWmajJZ2voqRhTx+wooCrbQvIyyMuwdQO9MPUEbKScc+apR2ywIXeRtqjPJpbrMskLx3AhYouCrE8GlnabXI0F0zKCcUskmOM54PQ02k+pAr/iUH+KVTxgHjt0FLs2HnzJ9Lbzkd6jN0zL1PFclcP169q5kIVSx7CpRR1DIyOWZdw8ZrhryGNyTA2SMZ61LAquh3A9uRUVwVkm/CQOOKvnxHXqS1kiZGIVx7j1oru3ZGQlcKM9BRTFZIaneFCplJBGOTTCTVXm0v5c+7Ixt7g1T03S574jYuE7uelN/7ZppNvn1JiPc4GcVnRxpLBjNolo7cMIxmqV6hbIBwe1TfD1wlzpBWPIWJyuD4qO6PvI8Umz49VUbK4P3CoZFJjfLZJFdzAbg+SCPHevCf2qalQf1S0gYwTbwwxkgZFWElsp1+ncqM+eKyV5N6l7K2T9xxXUcvHWrzxCtra2/0ztdSN3UGikGlufljyfvNFaElzqkk6fL2C+lAODJjBP6VSFqFHHemupWbaZevbtGVVT7D5HmqwIYEZppmFuqcfCHtguoie4YCp70FZGGaT6ddGwu1l5K9GA7iml1dQXGJIpAQe3cUn6Q2L9U52cJ7cZzUcr7Y2YnoM11JKijJYAfmaUanqIcGGHkHhmqMnVbStlDEnyc0JCXcKOpOK6HSgsyEFM78+3HWrJHOmWNwLdgAfvNFbj4Y0uS30WIXwDTuS7ZHTPQUUAw1PTrfULcrcJkqCVYcEVgb20jgmZU3YB7miinhaqf5YyTXMqD86KK0qs0KsDnJ/3UBgTPeiilPHqQqzAHP71u/hHQLAW6XrRGSYHguchf0FFFY1q6KKKA/9k=' },
+      { id: 'americano_orange', name: 'Americano ส้ม', category: 'กาแฟ', price: 50, hasRoast: true, hasMilk: false, img: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCABEAEQDASIAAhEBAxEB/8QAGgAAAwEBAQEAAAAAAAAAAAAAAAMEBQIGAf/EADIQAAIBAwMDAQcEAAcAAAAAAAECAwAEERIhMQUTQVEUIjJhcYGRBhUjUjNCYnKx0eH/xAAZAQADAQEBAAAAAAAAAAAAAAAAAQIEAwX/xAAeEQACAwACAwEAAAAAAAAAAAAAAQIDERIhBDFBUf/aAAwDAQACEQMRAD8A0baZRCVbOQTiuJ52Awuw8n1r7Y9to5MjLhjS5+0FdnYKfG9YYxenaS1lVpfIsZzkynbisj9Qk9xSQQSvk5pE3UoIMhX1EcYqW6ur2+wRA5AGxK+K0x36c2hXTbJ52aY+7GDjPrTZbaJ7ndtP+onmlWsd/tFoft5+EY5pd1DObogq6f7hiqZOCr2UanRPhGympTkgAjemnSrHJziuDKWkz5pYCOktnK5xRTv3PSABEPnRSxiw0H6pIhcQnSrHOOcVK3tF02+ps+ta9h0cXNuJoDG+fDNv96oPSpUU9xvdHIj4/PNQpw9ad8b7RJ0ewRVfIV7nOQuRnTjx960VjkEI05SU5LEpjSB8v81SzWyRwP21CnGxHNY463d2xZGmdv6k74q32CiegspAt3Jqi/k5Hu7cbkUpOoi8vH7catA5OdWVOPXjH2Nefj/UV0GYe773LEZo/cpby5hjLMI8gMAed99q5xr4y5LdK6zC276IZbuT2WJhHnI3FZs/TpYWIPI2r046qgfEMLNJI+nQMDHnc/Spb6/ggnOtIjJpyRknNW5dkqB5o28gPwGit5Opd1dUfbjX+uwxRT5C4GvYSQ2rHTqOdyVXSM+uM0666vbwOjy93U3wlVGGqISKkLZQk+CKmvV73TZdRCkMpQk8Nn/rNeVGKbSf03SxJv8AB7ustxq06Q7fDnOM+KyepdIlEi6ACST42ot2kju11MSCABvkfXFejlxjWPIzWryLXVnEz0pT08a3TZGBKx7jY4p9vYGCIzEEhV+m9bsxQsWIANInkUxBMbelRDyJzaR3lUopsxoZY4lbsSPE53yTmopVnDM+kPq5Zd61J4Yn3ZQD4xyake2ZTqRiPQHmtiMrO7GC2a2DXU3bdjkLkDaip2ecHBUN8yAf+aKTi290pTilmFg/UFwB/JDHIf7EYz+K+DrE13KBIgIUEpGg4/8Aa5mt5IYmMyhVGBnWN/v6fKuxbmMae0C0myMpOn5k43AqlXCL1Ihzk1jZf05QYVJDFjv7wAI/FaUlyAgUkZArOhiKtGzMdYXBAb3T6nFJmuGeHMyBHyQADmuV1SsWF1T4PSiaYZrPn6gFbRGQxI3PgUqWEuMnKj0zS4LCW4k0QpnH4FTVSoPTpZc5LDpZ8ndsk+Tz9qptbdrhgWBVTwPLV2tpaWf+M3el4IGyilXHUGYFIgEXjbk1pMxZJJZ27dtYY5McsRnJorI1Md8E0UAegeNdByAdwMEZrhl0jb0oooBE9wzJGxUniliMLlskt6miikM5C61JJPOK0IXPsBZQEw2nCjH3+tFFAMyREJGJYsd/WnexRAcH80UUySuC1j7fFFFFAH//2Q==' },
+      { id: 'americano_coconut', name: 'Americano มะพร้าว', category: 'กาแฟ', price: 50, hasRoast: true, hasMilk: false, img: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCABEAEQDASIAAhEBAxEB/8QAGwAAAgMBAQEAAAAAAAAAAAAAAAQDBQYCAQf/xAAvEAABAwMCBQIFBAMAAAAAAAABAAIDBBESBSETMUFRkSJhBhQjMnEVQlKBctHh/8QAFwEBAQEBAAAAAAAAAAAAAAAAAAECA//EABsRAQEBAAMBAQAAAAAAAAAAAAABERIhMQIi/9oADAMBAAIRAxEAPwBOPG2MERee/RPU1VJSxH5ljZIujf4pjANFgB/Shqmh0Dhtdc9dMexVmny+iMlpLssXckxNWQta4xzet3QHYrIVDnQS5N2IKXnrHSbi4d7KdtZG0ZJE9nEncx9ubT0VY9jY4g6SqJYxxIx6e11mo6mQv9biR+VLLWPkj4Qd6b3Purd8JI1WnVYrnPhhF4423JPMp2mooQ28kbb9lntDqXUtNK5rbl53d7Kwdqk8vBZTNGUpIyO4bZS3DNvS2ZStGWLQBdC5pA/hHOfJ2W5QrKzhF0j3dcQuWDJ4b32uVCyqjdO6Jpu5o3uuYKuOWY4OuWOF1MXSWoULwHkNNhdVLI7nFzDv2W8lDJmSMAHrGxKRdo4jhaQLuHbqpeUaljJOoi1hfvbpfqu6Sie57XOHpJWmqqSLBjTHk4eF1RaP9IEk45XA7Kb9U/KkqqYMDYBKWEbkHkbr2IS0kI4L8iDfZT6tTOlrZHM2sbbqtcJoTyI/CGnaSrlkY9zib5m+6F7p05MBLgCcjzCFuMVPWv8AmNQM8BxaXXwAXcURDrkBlzuBzUFS+Wnk4EIY2RrsXh3NOsZexcUpFzQvidH9Qb9CpppwRjGNkhStzYC0+yfhp+pW82MW5UDKcF2Tx/SdzDYdmgABSMgBtdGpcOk06WZx+1pWeoesfUSZvcR1JS8jmj7tz0ChlrA42j59SeQUbZB13ceqzjrqyoWZQk4geo7IVz8OaM6q0sTSHHN5I26IW8Y058QfCseo1Qrac4VI5jo//qqhptXDKWPp5HEb7C4K24IPIr1WzWZcYxsFZFZzIJNv2481OKysZzo5h7YkrWIUwt1lf1KqG/ys+3aM7qq1OfVdRhdEaSZkJP8AE3ct+hOJr5ONI1FzsW0cwH+BV5ovwhVzStkrvowjm39zv9LeIVw1xFGyGNscbQ1jRYAdELtCqODG3tb8I4Y7nyhCA4Y7nyjhjufKEIDhjufKOGO58oQgOGO58o4Y7nyhCA4Y7nyhCEH/2Q==' },
+      { id: 'matcha', name: 'Matcha (มัทฉะเพียว)', category: 'มัทฉะ', price: 55, hasRoast: false, hasMilk: false, img: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCABEAEQDASIAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAAAAMCBAYFAf/EADMQAAIBAwMCAgkBCQAAAAAAAAECAwAEEQUSITFBUXEGExQiMmGBkcGhIzNCUmKx0eHx/8QAGAEBAAMBAAAAAAAAAAAAAAAAAQACAwT/xAAdEQEBAAICAwEAAAAAAAAAAAAAAQIRAyESMUET/9oADAMBAAIRAxEAPwDMWmnCe5VGmKKz7dwGQPnSLmyni3kRuUDld+3j71O3JRyre74ZruaXctbqYiokWT3HjIzuB86UcuxtriONppIZBC3wuVO04PTNdCxnYTxoIAm9wAy4A4Peuv6m4g9HhBsKbSXA74z/AMpUNpBPbqZY4xvXLMr7Tnyqv1pe+OOqk4RkBbaV64pMzobqdlBzLCWJ+QGMfqaqJYiKJkivJAo6Bij/AG6GvbO2YK6+vklOM5YDPz705elePUpZUElQOSG/AqUq/s3x3Dn8U14ZYyCByf5hjvVcCSSMHYSCAOvic1k6Pf16LYSO+ex2j6AUULLKgOEI3Enmig+Lgzz2tvqc4njVjvyM9vKrtrq2mxSiT1BDAhsja3PlxXM1u3dtQLjGGUVR9mx8TVrbHJI3KXi6jC0sG5Qc9E2/pk1Usnllt1fdjkg561D0ReBtPmhkkAaOXK5PYj/VWltJoIHjhY/vCwbHUHtVLnqrzXjTUkugPdl8vdFPga4ZWM5D+A21z4re7WXMjMyng++cjyq9BE8TZ9cSvzH5qv6bE1tKVxsIPgegxjvSldEXHh+FFWJ9Ke8AminZQy8YPWqcuj36Z2yh+vVQf7Yp7azKIygsw2yAAADkGilezamjEerjJJyTtaihbcc2802+v54xaQlhjljwB9a6Nh6EZw9/ck/0R/5rVgBQAoAA7CpitNbvbn2z2q6Ta6fp6i0hEYLYYjqeOMmsy93cROdk0i+TVu9aTfpknHw4NYG7jJlJWss8Yh0Wp3rHHtMn3pqSzTygPI754wTVWFAq89a6uiRB9TgUjOXz9BzVZhA18UQihSMfwqB9qGApjDvS2INblDjxooyaKhSMoXzNeCfFVJZOaS02B1pVWr+5DWUynHKGsJctiQ1qJ5d4we9Z+/06YOWhG9T2zyKpkitGc1pfRVAbh3x8KdazEVvclwogbPzrVaDE1nES5BduuOgFGM7RoWORVUvzg8EVNZcikzctuxWhTDUUodOtFCFSdKpyd6KKgKPJrzAPWiigpxxqDwKuQgUUUxFhKYRuGDRRShYOOOtFFFCP/9k=' },
+      { id: 'matcha_latte', name: 'Matcha Latte', category: 'มัทฉะ', price: 60, hasRoast: false, hasMilk: true, img: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCABEAEQDASIAAhEBAxEB/8QAGgAAAwEBAQEAAAAAAAAAAAAAAAQFAwYCAf/EAC8QAAIBAwMCBQIGAwEAAAAAAAECAwAEEQUSIRMxIkFRYXGBkQYUIyQyoTNCUvD/xAAYAQADAQEAAAAAAAAAAAAAAAAAAQIDBP/EAB0RAQEBAQADAAMAAAAAAAAAAAABESECEiIxQVH/2gAMAwEAAhEDEQA/AELxv30vya8Wh/RPzWV3J++krbTraeaM9OJjz3xiuaOihzWTU+NOkz4/sK+SWCDzZT781WwvWpxrznBzTUljKD4fF9KWkikj/kjD6VSWl1eSXJ8Zwo7KKWvpI1ghjXknlvmg1iVWS7iVzhS3JoTkNQR2SRASIzOeTRW8rxhyAoYDjNFTfCIy/wAXzp9rCzTGMZHLO/NbmNVjLM4TC558vY+lQ9Ovp2mCtN1I2/kHzj65pXWtQWPUpWthmNsHO0kE+f0zSu/ptKvlpDtwQwODnvx61WhtYI12tGXc9jnPHrXFaTq8m5w4dnds7jV6XU57ezidScYwOfei/PaXneGb2PUtxjt3ijA5OCAQPcV5tZzIhju2tzKO21e/0qXL+JGQF+irM/DFu5rJNdWRHfpRRFR3UAMfg1EsnWZzV7WyIR0jCM2dy4/upEmkpM6mMtuzwBzmrWjNbT2ebqRfzEpJXf5Dyxmn7GxlSQ5SNVJ5YAZxWk2tZmdc8mg3TKCGjA9GODRV/wDNw2xKPEVJOeWHNFMkk6SB/luy2PJV4+5r70rdYumg37BnxDv680vc6jJECRyMZB7gjPr519tZGnkNw4j6QPYYG0ewrH6tXchiGKAjwLtz9KbmtxJpf8c7XPA+M1lAqmNSh4IHceVVNNUG0njYhuQavN4nymxxtxbKpPfB/qslthnsfbNdFeWMWTgd6VaBIlwBzREetawJi1jjdQw2jg05a6ibKNESASIDzkkMBXgcAAlSMdmFZ7greJciluNs4S/ELSXepdW2d+kUXbtH/vOivc036h2RED0LU9Rsc4t/LbZj6YC/wDJBwPj0ry17JIcL4F8wKqX/wCtKxhVWHCkMuCvPBA9xWtjpctw4AgVTjjC9/mr5+cTjXSZbuSHIiaVV7lR2q9Y3SxK/UDJuX/YEGktRvX0yNbK1IiRF8TLwWbzNY219fTxlV3vu7lhmlc1Xca3V5GWOHBHyKlXmoxxjhssRwBzVDUtJ6iq6RkkjncMD7mo82lPGpYwuB6gZFEmB7ttXfOJTz5+9Mte9Q7hx/dRntm5K4rJevuwCUA9aMhbV43Z88H5oqWruFAPJ9aKMPXTvGq3JTAORnJAz96rwRLDMkaDC5yfU0UUQVBvx1NXVm5Ift5V0E8zw6a8qN4h2zRRThVyV1PLcktLIzZPYninNDTfcRqXbbuzgHiiikZ7UdLtp3ZypRge6cZqFf2iW0gCFiD/ANYNFFOlGJgT3FFFFJT/2Q==' },
+      { id: 'matcha_coconut', name: 'Matcha มะพร้าว', category: 'มัทฉะ', price: 65, hasRoast: false, hasMilk: false, img: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCABEAEQDASIAAhEBAxEB/8QAGgAAAwEBAQEAAAAAAAAAAAAAAAQFAwYCAf/EAC8QAAIBAwMCBQIGAwEAAAAAAAECAwAEEQUSIRMxIkFRYXGBkQYUIyQyoTNCUvD/xAAYAQADAQEAAAAAAAAAAAAAAAAAAQIDBP/EAB0RAQEBAQADAAMAAAAAAAAAAAABESECEiIxQVH/2gAMAwEAAhEDEQA/AELxv30vya8Wh/RPzWV3J++krbTraeaM9OJjz3xiuaOihzWTU+NOkz4/sK+SWCDzZT781WwvWpxrznBzTUljKD4fF9KWkikj/kjD6VSWl1eSXJ8Zwo7KKWvpI1ghjXknlvmg1iVWS7iVzhS3JoTkNQR2SRASIzOeTRW8rxhyAoYDjNFTfCIy/wAXzp9rCzTGMZHLO/NbmNVjLM4TC558vY+lQ9Ovp2mCtN1I2/kHzj65pXWtQWPUpWthmNsHO0kE+f0zSu/ptKvlpDtwQwODnvx61WhtYI12tGXc9jnPHrXFaTq8m5w4dnds7jV6XU57ezidScYwOfei/PaXneGb2PUtxjt3ijA5OCAQPcV5tZzIhju2tzKO21e/0qXL+JGQF+irM/DFu5rJNdWRHfpRRFR3UAMfg1EsnWZzV7WyIR0jCM2dy4/upEmkpM6mMtuzwBzmrWjNbT2ebqRfzEpJXf5Dyxmn7GxlSQ5SNVJ5YAZxWk2tZmdc8mg3TKCGjA9GODRV/wDNw2xKPEVJOeWHNFMkk6SB/luy2PJV4+5r70rdYumg37BnxDv680vc6jJECRyMZB7gjPr519tZGnkNw4j6QPYYG0ewrH6tXchiGKAjwLtz9KbmtxJpf8c7XPA+M1lAqmNSh4IHceVVNNUG0njYhuQavN4nymxxtxbKpPfB/qslthnsfbNdFeWMWTgd6VaBIlwBzREetawJi1jjdQw2jg05a6ibKNESASIDzkkMBXgcAAlSMdmFZ7greJciluNs4S/ELSXepdW2d+kUXbtH/vOivc036h2RED0LU9Rsc4t/LbZj6YC/wDJBwPj0ry17JIcL4F8wKqX/wCtKxhVWHCkMuCvPBA9xWtjpctw4AgVTjjC9/mr5+cTjXSZbuSHIiaVV7lR2q9Y3SxK/UDJuX/YEGktRvX0yNbK1IiRF8TLwWbzNY219fTxlV3vu7lhmlc1Xca3V5GWOHBHyKlXmoxxjhssRwBzVDUtJ6iq6RkkjncMD7mo82lPGpYwuB6gZFEmB7ttXfOJTz5+9Mte9Q7hx/dRntm5K4rJevuwCUA9aMhbV43Z88H5oqWruFAPJ9aKMPXTvGq3JTAORnJAz96rwRLDMkaDC5yfU0UUQVBvx1NXVm5Ift5V0E8zw6a8qN4h2zRRThVyV1PLcktLIzZPYninNDTfcRqXbbuzgHiiikZ7UdLtp3ZypRge6cZqFf2iW0gCFiD/ANYNFFOlGJgT3FFFFJT/2Q==' },
+      { id: 'green_tea', name: 'ชาเขียว', category: 'ชา & โซดา', price: 40, hasRoast: false, hasMilk: true, img: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCABEAEQDASIAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAAAAMEBQYCAf/EADMQAAIBAwMCBAIJBQEAAAAAAAECAwAEEQUSITFBEyJRcQZhMkJygYKRocHRFBUjsfDx/8QAGAEBAQEBAQAAAAAAAAAAAAAAAQACBAP/xAAcEQEAAwADAQEAAAAAAAAAAAAAAQIRAyFRMUH/2gAMAwEAAhEDEQA/AKC41C7WwaAuyx5GY2UfxV3ZTNLaoSQcqCDSZf6K8kuAhjk3R7t5H1h2z7VJsFgGmWwSRPGAIMa5J6/KiPCfJKHVEPZSKjSWsu1JGTahGQWIGfzqXEkkTI5EZj3c7hk+wpGoRCUy+LMMMTt2xZ2+3NXwIce3xypHIBwPnUm6/wAOiXDYzwB+orqx0szTtKs5xt+vEV/enX9nJNpbwRgO7MvT3rSGh4bTldFZVck4JyeuKsoyR0zn2rjRLTwNOjWQYaNeVPY00kKcGsyXrXBU43kfhoqmvNS23DBTwKKMTMWz310vhW8CsQfpBRke5rS6ZbzxWQimKmU8ttb/ALjFK0/WFuFybVAWPm8M459as0uIQ6OzFAD0fpWmTYbQqBgDbntzT7m1TIZSc88Zr2WMBcp70jxJGfHMZHpnmvGbeSHcSuOPE4HBweaarxq2HQZ65pcURUkl2weT86TPEhbIYt99FbTH6Xeo3qRKHtQS6jDHqOeg+dQjJcSPGkknmkI+iAKmSxJ/aWUAdd3FUTXM9qiPFIQwbylvNj869t2NKXf6RAt0yxTSbRwd2Dz3oqvbWLqJyA6kk5J2A80U7A7WMWm2Pw9Zs93cFppBwB3+yv7moU+NSObS6jY44hk8jfwaopZZLiVpJZGd26sxyTXIFEQ1rf2hmWyh8VSkgQBlPYivJJW7jJqt+F52m06SN2JMb8E+hH/tT3BA5rh5Iy0slSXcgBG3iqy7uZnXaW2g8ccVLuDiqPV5tlrKR1I2j761SNktHEZBDskJKgYBHce9RtTsNnhxrKAQMjK56+uKyGm6jcWcmYpnQemePyrRR674iBpkSVj6eU12IsacgHnbLdyJAP8AdFSDf2T+YiVT6bQaKcTODginxQmQ5P0R+tLQZI4qakq4AA2mkLT4dl8O9aEdHTp8xz/NXExHNZmCZra5SaPqpzj1FaFbqC8j3ROpPdT1FcvPXvUh3TAKcmszrMuQidiSTWh1GSOGMlmAP61mZQZ5jJJ+FfQVcNdnSixwb+1Wem2E1022JQcfPpSEwKRHPIl40kbsjLwCpwa6UuH0+5jbaY3z9kmiuYviXUI0CmVXx3dATRR2ekVQMV0ODRRWmTFYgY7eldsoIJ7iiioEOg9KQ/T78UUVF59U1ChPX5miigm9RRRRUn//2Q==' },
+      { id: 'thai_tea', name: 'ชาเย็น (ชาไทย)', category: 'ชา & โซดา', price: 40, hasRoast: false, hasMilk: true, img: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCABEAEQDASIAAhEBAxEB/8QAGgAAAwEAAwAAAAAAAAAAAAAAAAQFAwECBv/EADMQAAIBAwMCBAQFAwUAAAAAAAECAwAEEQUSITFBEyJRYRQygaEGFXGR0TOxwSNCcuHw/8QAGQEAAgMBAAAAAAAAAAAAAAAAAgMAAQQF/8QAHxEAAgIDAAMBAQAAAAAAAAAAAAECEQQhMQMyUSJB/9oADAMBAAIRAxEAPwBw2++ImKViQM4FOWGkvcWYaed/Mc7cdMGpti09qoaSZJD6gYqtaatCti+6X/UiBZ+CQBzyfaib0CkdJdEhiyVc/tS/9K9jbO4EmmvzmzvFYQTeKVA3bVPFRdVtp9QQLbyiPa247sjP7UAZ6SN8NjjkVm202yKRxtpK11GPKqzBiuASoLf2FbRTCS34/wBrEVSIzO9gjgW0uEVsBxvPUAV0iuo4L+aRmG2V1dee1PStiySp+o2sdx4KFVBC5ziivVA1uxDXJUuNUlkVgynGCpyOlFcNpax4AeFQeRuYL9qKgRlJbtgAs2e4zXfS5Fg1HY2PMm1h6g03JZ7gcykf8RS6abBHKZMuWxjlqGVtBRaTKFro4sdSluIwixvEE2J7dzWGoxhlZTkDvg4yPSqXiPJCjRt5Oh9c1kYUkfz4IxznFRv+FJWrOdPA2RhRgADAFL2hPhTDuZTTO74UqYgrL0K46fWuIjGRnw0XndgZ61ERp0aXR4WMdhS87D4wj0AFLanqCWdwHUvI54MbfL+9TLrVZ3kQIkZYkHdjkDPSioGzj8SMPzZlGQFRRx+lFI6pdSTahI/l7dRnsKKYloqwi166iCwbNzngFwQfvVLT5pGZjqW8OD5Y1+XH0pPWdYkuo5DOykCRWG0ZOQcjntTkX4isH5JYE+uKVJutBRpPZU0mUlLyMxvGFm3KT0YEdR6dK7uxD7gOfasdM1OK8nnSHzKsYYEHOeea0mBz5SB9Kx+e1I346Tictdt4ZUgn60lc38kYyuAa0dSM7jkdqnzYe4jj9WFBByb6MnGMVdC2pXPiSYaNcxgbjv8AmPrSVrKPi/EkV9gGMA1VvFXexaHHuozj6il7aBZMquGOfmA5Ht/4V0OHL6bqdMI3OpLHk7g2ftRXPgRgAOjhh1ww/wCqKu2QgX39A+8n+KUSLcQApJPQAcmr40qa8QPOBaW6ncTIfMf4rQXFtYKV02AO/e4lH9h3+wqk/hGvox+ErG4tLp3mj8NXjIAPXsf8VanIVjk157Rri4fWoTLM77yQcn1B7VevYy/sQciseQtqzdiv8ujC4BKkA4JHBqVeXHw0iy7Q5j5AboaqTY29689rTsRtXAJPeg8KuSGed1BjEWsW1zIFeJ4mPdTuH81Rhi8YAwukn6jJ+9eQhLRyBmRsewzViwu1cgRuMj3wa6BzS54Ey8FPuf5orql9cBQN5NFUQgm8n1AiW4csQcqo4Vf0Fd95bOe1FFMjwXLprbMYryJ04YOMfvXp5DknNFFYsvqOhhcYpccKa8vqLF7rDdBzRRSsf2G5PqYrWkVrHMqyvneWIyD6UUVvOcPfEyx4UNwPWiiilhn/2Q==' },
+      { id: 'apple_tea', name: 'ชาแอปเปิ้ล', category: 'ชา & โซดา', price: 40, hasRoast: false, hasMilk: false, img: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCABEAEQDASIAAhEBAxEB/8QAGgAAAwEBAQEAAAAAAAAAAAAAAAMEBQIGAf/EADIQAAIBAwMDAQQJBQAAAAAAAAECAwAEERIhMQUTQVEiMmFxBhRCYoGRodHhIzNSscH/xAAZAQADAQEBAAAAAAAAAAAAAAAAAgMBBAX/xAAfEQACAgMAAgMAAAAAAAAAAAAAAQIRAxIhEyJBUWH/2gAMAwEAAhEDEQA/ANG0nQQFWzkE4rie4YDC+yPJ9a66eoMUjFclXIpcwhCO0jBSeBmuNR6Wl1lVpfIsZJyZm2rI+kWe6pKkEr5OaRN1KCDIV9RHGKlu7y+vsEQPjGAStXjfyTaF9K6e87POx0xKcZ9TTpbSGS63bR94nGaRbJ1BQImVxFnOkEc0u5iuHuyNLKPVhgUzQtCr+VdbpHnSNlpQ5wARg4px0I51NnFcGYtLnbNZQI7jtJCucUU8dX0AKIRsN6Kz2Motfqsyl+0dIc5xUpFzdt9ps+vFaFvYg7xxGT7zbLVy9PfGJJMY+zGMfrzRxFusl6XYrFGx0q91nOAfaC4+z8c/jT1KCOMyBo5GJB7iE78cV3NbRRQP20CnHPk0hbq4RO2xcE+6xNJPIkVx47OyyxuDbgf01DMM5BAzvvxTFvGmlLImtSAGGBg+uf3rPaa8Fy0KSjUdmIFUwv2iI2YsV3ffP5VHy/p0vBS6ia86F3ruT6rCyx5yBkbVmXHTJYGIPI2r1I6qmvEMDNJI+nQMDHnc/Spb6/ggnOtIjJpyRknNW5dkqB5o28gPwGit5Opd1dUfbjX+uwxRT5C4GvYSQ2rHTqOdyVXSM+uM0666vbwOjy93U3wlVGGqISKkLZQk+CKmvV73TZdRCkMpQk8Nn/rNeVGKbSf03SxJv8AB7ustxq06Q7fDnOM+KyepdIlEi6ACST42ot2kju11MSCABvkfXFejlxjWPIzWryLXVnEz0pT08a3TZGBKx7jY4p9vYGCIzEEhV+m9bsxQsWIANInkUxBMbelRDyJzaR3lUopsxoZY4lbsSPE53yTmopVnDM+kPq5Zd61J4Yn3ZQD4xyake2ZTqRiPQHmtiMrO7GC2a2DXU3bdjkLkDaip2ecHBUN8yAf+aKTi290pTilmFg/UFwB/JDHIf7EYz+K+DrE13KBIgIUEpGg4/8Aa5mt5IYmMyhVGBnWN/v6fKuxbmMae0C0myMpOn5k43AqlXCL1Ihzk1jZf05QYVJDFjv7wAI/FaUlyAgUkZArOhiKtGzMdYXBAb3T6nFJmuGeHMyBHyQADmuV1SsWF1T4PSiaYZrPn6gFbRGQxI3PgUqWEuMnKj0zS4LCW4k0QpnH4FTVSoPTpZc5LDpZ8ndsk+Tz9qptbdrhgWBVTwPLV2tpaWf+M3el4IGyilXHUGYFIgEXjbk1pMxZJJZ27dtYY5McsRnJorI1Md8E0UAegeNdByAdwMEZrhl0jb0oooBE9wzJGxUniliMLlskt6miikM5C61JJPOK0IXPsBZQEw2nCjH3+tFFAMyREJGJYsd/WnexRAcH80UUySuC1j7fFFFFAH//2Q==' },
+      { id: 'peach_tea', name: 'ชาพีช', category: 'ชา & โซดา', price: 40, hasRoast: false, hasMilk: false, img: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCABEAEQDASIAAhEBAxEB/8QAGgAAAwEBAQEAAAAAAAAAAAAAAAQFAwIGAf/EADEQAAIBAwIFAgMIAwEAAAAAAAECAwAEERIhBRMxQVFhcSKBkQYjMkJSYqHRFBWxwf/EABkBAAMBAQEAAAAAAAAAAAAAAAECBAMABf/EAB8RAAICAwACAwAAAAAAAAAAAAABAhEDEiEiMRNBYf/aAAwDAQACEQMRAD8ApWc6C3KNnIJxiuLi4ZVwuFHc+a74aoMMrFMlXIBrKYQ6JGlYKT0GajUTWXWNWd+ixEnJmb4RUn7RA85SykEr3OaWm4lb2+yuXI6Ypa7vL++wRbvgDAJWqI39iMz4Rw17h3uGOmJTjPk1vLZwy3nxPo/cTjNL2kfEQBCyuIs50gjrWd1BcSXrDS6erDAFFoUy4jMuuSOLOgbKfNJsDgKRg4rc6EkOptWn/tcGdnlzsDQo5HcVlIyZ00UyONctQqwDpv70UvkChp+LTKZOU2kO2rHrSxF1eN+Zs+elUbXh4YjlQtIf1NsKojhkoX75io/TGMD69aPEa9Ypwbh6RK2oK1znOM/EFx2+fzqj90iRkqY3OQeYpO/tWD28UMTctFU+e5+dcJdzqvLYuD+Viayy5NTfHj2Ruzqr5gVQEUM3cH19K6N1zJCVjDqQAV2wfOf7qe1xd84wpIuT1IFapLyyIyxbG775+lT/ADO+M3eFJdQnefZ/n3kn+JCyJnIAI2qXc8Kmt2IJGRtXq14suvEMDNLJJp0DA3xnc9thSvEOIQW1wdaQ80pqIJJzVjkRqNnlDaSg/gJ9qK9GnFGlXVEYo1/TkDFFHYGgzdtd293LJHKjKRhEO2kUW3GWWFluAEfTgcs53+VUMxEljpAx1I3NQvtHy7ZIpoUAZ2KkDbO3WsLUmFfo8ZxcffFNIffApVCGJV5Cy/lwf/ax4ddPdQgBQqrtU2eRo3ZCx22NdmhsqKMEqbKqytbkGFVbvk9zXE8k4iGUOCCWwd2pCK/YLofdcY6dvFN28wnm6YjVdl61PHG1JWVzfg2K288UKMLeWSGRjnUTkZ+VITLcqzPoEmrqyANVe4t4JPxqFJ6Y6mkpLNkOqNyp7A7n61ajzma8MtbNrNXvbjlSOSQuoD4e1FKO90DgqGPkgN/JopXBt3YymkqotT8d5Z028JnP7tj/ABUq4vp7yXXdKAAMKgGw9PSu+G29zzXBGlWXBY9vb1rm6sZtecHT4/qmjBL2ZyfeD/D7u3jXRsWztp6VjxC3BuWbP4txmkoLWdpNSxlUPU6Tv7iqd4F5Cq7a2AwO/wBK6Sv0Njk07FIYoQ41sMd6+3PEIYZQlpggjdj0pOS2bc7ge9c29hPdS8uFCx7+B70kcaUtmzfJncoapDaXWerZJ6k9flTdrDz2BbKoegB+J/n4rNbK2swBK3OlzggbAVlPfE5WIBF9OprbhL0pvc2Vs3LS3jkx1YjOTRUMOx3AJorjj0xQRplfIrOVcZOSTjvRRQOFbl2SFmU7gVwIgoLZJbHU0UUBkY6RIuWPU4qpasP9czIqx6XC4QYHufJooooDI6QiSRixY7+fWmW4dAq5AbPqaKKIo1bWkXJGBRRRXHH/2Q==' },
+      { id: 'cream_soda', name: 'ครีมโซดา', category: 'ชา & โซดา', price: 40, hasRoast: false, hasMilk: false, img: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCABEAEQDASIAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAAAAQCAwUGAf/EADEQAAIBAwMCAwcCBwAAAAAAAAECAwAEERIhMQVBE1FhFCIjMnGBkQahM0JisdHh8P/EABkBAAIDAQAAAAAAAAAAAAAAAAEDAAIEBf/EAB4RAAICAwADAQAAAAAAAAAAAAABAhEDEiEEEzFB/9oADAMBAAIRAxEAPwDStpQkGl1YbnG1Vz3DAYX3R3PnTk7arkgqWHKntmkJhCEdpGCnsM1j1p8Gvo3aX6LGScmY7Vj/AKiz4qkqQSvc5qibqUEGQr6iOMUrd3d7fYIgcjGAStPjf6UaK+l2Dzs8xOmNTjPmaultYnut20/1E4zVFtHfqBEyuIs50gjmq7mG4a7IKsnqwwKs0VK76VdbpHnSNlpQ5IAIwcVcdCudTZxUDMWkztmhRETjtHK5xRVw6toAAiHrRQpgo7QJNPGwGVUgjJ5rj2W5um3LN9eK7O3eSOM6lJAG7dqyo7BpIjI0nw+fh7D80XS+jF0W6PYIiuSFa5BzjPvBcdvv96fRIwiF1KSEkHWp5+lVezxwqdChT59zU1nmRfDYtn+ViapKdCsktX0mQiPmDSNCgnvsO/pUhMJmyF1qRhhgYNItLdLcGJJBk7EgU5DIIVwxLaBlv9UlZu1ZnWa3Rj3nQjNeSeywssecgZG1Ztx0yWBiDyNq6gdWQPiGFmkkfToGBvjO5pS+6hDb3B1pEZCmogknNPcunQUDmTbSA/IaK306mZV1RGKNeNOwxRR2BoNXxMd3IA6sM50sSMf951ZH1WJLdon4AIXSck5qMbYYlywxwKz+taY4FuI1w2oKR55H99qypJyFpdsdWbxQsjbFuf8ANSVlbKySEqPlwefvWfYXL3MagAKF2pSS4MbspJxkim5YtrgnyU6VGysxtzmJFb18zULy5m9kPuYVhlsHdqQiv2UBXORwMeVWrcCeQgDEYGw5rPGEtkY8Sl7EhCGWOJW8CR4nO+onNJSrcKzPoEmrllGrNatxBC+7KATxjk0nJash1RuR5A8/mtaOyyfT7e2a1D3cwjdiSF1AbUUuz3AOCob1IB/c0UHFt/SymkqobHVbi2yvhrKg4ydxUTcXXUXUSRARrwoGwp2O1CvqY5PnV4iAOpjtVlFLoiKC0iSNQqrk/tSHUrYC4LcZ3rSG3uqMUt1CRWUA4PYbd/ShJEnDdUKW0MGoa2GO+9e3d9DDLotQCMbseBSUkDEE5IHlmowWM1zKEiQnH4H1pcYVLZsyw8dwnu2MJc5O7ZJ7nn7UzawmdgTlVPA7tQtpbWf8VvFk4IGwFV3F+zApEAi8bcmnGu2PyTWdu3hrAj4+ZiM5NFY2pm3AJoqUGzomQIuRzkVCRcZOTmiiiRC1wzJExUnIFViIAFskt5miiqhKtAcEknnFadu2OnlkUJhtOFGPv9aKKKAZCxCRyWLHfz9aY9ghAzg/miiiAbt7WIRDaiiioQ//2Q==' },
+      { id: 'coco', name: 'CoCo (โกโก้)', category: 'ชา & โซดา', price: 40, hasRoast: false, hasMilk: true, img: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCABEAEQDASIAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAAAAQCAwUBBv/EACoQAAIBAwMDAwQDAQAAAAAAAAECAAMEERIhMQVBURMicRQjYYEyYqGx/8QAFgEBAQEAAAAAAAAAAAAAAAAAAQAC/8QAFhEBAQEAAAAAAAAAAAAAAAAAABEB/9oADAMBAAIRAxEAPwD1XUeqi2c0qQ1OOT2Ey/qry5b2u36lXo1Kzl25Y5Jm102ki0gBjYf7Akktbwrqe4cD5nFUD+d3VBzjEdu7Vs5SqR/WZ9W3q52GSfHaG7rWZidNlYnF3UGPJllajWYfaumP7iqWLliawZewjtG3a2IZn1DwZVbmF6r3NvQzrc/2BzOWfWqtJgtf3p57iPPVBUhVGlhxM1rQuThDGsx6NHWogdTlSMgwmd096ltbCkVOxOMwlVCgSq47IIzaKKOoajkzpXC57eZWWB2B38wpiypVfn/s6l2NGMYij3bg6GUE8Zi7OE3yVI3hTGjUuRjJJkfqVIBJ+SZnG5SpgHODCtWVUKjfMUdtW9S5YZ9qjMbpewHfJmRb1CtN2L6RsPmXLWe4pAI+PdhjwcQqjUyvmEXT0aY07nB5JhGiFbes1JCjbltseJaNjiJ0CDVG/EaLDMCSuxhjF3cucn4jV3tmLV24AHI3kVYGH5kjktvIgfqTDajk+IhbTKGkA6535ly+noK02wfzBKIe3QGVPbsv8TmZK2klXSc5O8Jy3DimQQeYTTJNNQOd5o0ANALGLVaZpV2osvuU4jNsgGWbPwYGIXoiLHJmhejKg8ZmcZFydHMiTBWwwPiLLVG1MLxgSJcDbk+Iv9SXGF2/M6r42G/5hDTdDUUJz3hHun2Y+lBqA5Y5hNM0dXt6Zt2r4xUQbMJgvXqaF3xvCEtWHq3voZPIEy35hCGNIE7GcBhCLKasZq9Ht6dev9wE6d8doQinoBsIQhIP/9k=' }
+    ];
+
+    const CATEGORIES = ['ทั้งหมด', 'กาแฟ', 'มัทฉะ', 'ชา & โซดา'];
+    const SWEETNESS_LEVELS = [
+      { id: 'หวาน 100%', label: 'หวาน 100%', sub: 'ปกติ' },
+      { id: 'หวาน 50%', label: 'หวาน 50%', sub: 'หวานน้อย' },
+      { id: 'หวาน 0%', label: 'หวาน 0%', sub: 'ไม่หวาน' }
+    ];
+    const ROAST_LEVELS = [
+      { id: 'คั่วกลาง', label: 'คั่วกลาง' },
+      { id: 'คั่วเข้ม', label: 'คั่วเข้ม' }
+    ];
+    const MILK_LEVELS = [
+      { id: 'นมสด', label: 'นมสด', extra: 0, sub: 'ราคาปกติ' },
+      { id: 'นมโอ๊ต', label: 'นมโอ๊ต', extra: 15, sub: '+15฿' }
+    ];
+
+    // =========================================================================
+    // 2. STATE & STORAGE KEYS
+    // =========================================================================
+    const KEY_NAME = 'sundays_customer_name_v2';
+    const KEY_ORDERS = 'sundays_orders_cache_v2';
+    const KEY_LINK = 'sundays_web_link_v2';
+
+    const state = {
+      category: 'ทั้งหมด',
+      customerName: '',
+      webLink: '',
+      orders: [],
+      activeDrink: null,
+      modal: {
+        sweetness: 'หวาน 100%',
+        roast: 'คั่วกลาง',
+        milk: 'นมสด',
+        qty: 1
+      },
+      db: null,
+      user: null,
+      appId: 'default-app-id',
+      firebaseOk: false
+    };
+
+    // =========================================================================
+    // 3. INITIALIZE MENU & SAVED INPUTS IMMEDIATELY ON DOMContentLoaded
+    // =========================================================================
+    function getDefaultUrl() {
+      try {
+        return window.location.href.split('#')[0];
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function loadSavedPreferences() {
+      try {
+        state.customerName = localStorage.getItem(KEY_NAME) || '';
+        const savedLink = localStorage.getItem(KEY_LINK);
+        state.webLink = savedLink && savedLink.trim() ? savedLink.trim() : getDefaultUrl();
+        const cachedOrders = localStorage.getItem(KEY_ORDERS);
+        if (cachedOrders) {
+          const parsed = JSON.parse(cachedOrders);
+          if (Array.isArray(parsed)) state.orders = parsed;
+        }
+      } catch (_) {
+        state.webLink = getDefaultUrl();
+      }
+      document.getElementById('globalCustomerName').value = state.customerName;
+      document.getElementById('modalCustomerName').value = state.customerName;
+      document.getElementById('editableWebLink').value = state.webLink;
+    }
+
+    function saveOrdersCache() {
+      try {
+        localStorage.setItem(KEY_ORDERS, JSON.stringify(state.orders));
+      } catch (_) {}
+    }
+
+    window.saveCustomerName = function (val) {
+      state.customerName = val;
+      document.getElementById('globalCustomerName').value = val;
+      document.getElementById('modalCustomerName').value = val;
+      try {
+        localStorage.setItem(KEY_NAME, val);
+      } catch (_) {}
+    };
+
+    window.updateWebLink = function (val) {
+      state.webLink = val.trim();
+      try {
+        localStorage.setItem(KEY_LINK, state.webLink);
+      } catch (_) {}
+      renderLinePreview();
+    };
+
+    window.resetWebLink = function () {
+      const url = getDefaultUrl();
+      state.webLink = url;
+      document.getElementById('editableWebLink').value = url;
+      try {
+        localStorage.setItem(KEY_LINK, url);
+      } catch (_) {}
+      renderLinePreview();
+      showToast('รีเซ็ตเป็นลิงก์หน้าเว็บปัจจุบันแล้ว');
+    };
+
+    // =========================================================================
+    // 4. RENDER CATEGORY TABS & 2-COLUMN MENU GRID
+    // =========================================================================
+    function renderCategories() {
+      const wrap = document.getElementById('categoryTabs');
+      wrap.innerHTML = CATEGORIES.map((cat) => {
+        const active = state.category === cat;
+        return `
+          <button
+            type="button"
+            onclick="selectCategory('${cat}')"
+            class="px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+              active
+                ? 'bg-espresso-800 text-white shadow-2xs'
+                : 'bg-white text-espresso-700 border border-latte-300 hover:bg-latte-200'
+            }"
+          >${cat}</button>
+        `;
+      }).join('');
+    }
+
+    window.selectCategory = function (cat) {
+      state.category = cat;
+      renderCategories();
+      renderMenuGrid();
+    };
+
+    function renderMenuGrid() {
+      const grid = document.getElementById('menuGrid');
+      const items = state.category === 'ทั้งหมด'
+        ? MENU_ITEMS
+        : MENU_ITEMS.filter((m) => m.category === state.category);
+
+      grid.innerHTML = items.map((item) => {
+        const tags = [];
+        if (item.hasRoast) tags.push('คั่วกลาง/เข้ม');
+        if (item.hasMilk) tags.push('นมโอ๊ต +15฿');
+        const subText = tags.length ? tags.join(' • ') : 'เลือกความหวานได้';
+
+        return `
+          <div
+            onclick="openCustomModal('${item.id}')"
+            class="bg-white rounded-2xl p-2.5 border border-latte-200 shadow-2xs hover:border-caramel-600 transition cursor-pointer active:scale-[0.98] flex flex-col justify-between"
+          >
+            <div>
+              <div class="w-full aspect-square rounded-xl overflow-hidden bg-latte-100 border border-latte-200 mb-2">
+                <img src="${item.img}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />
+              </div>
+              <h3 class="font-bold text-xs sm:text-sm text-espresso-800 leading-snug line-clamp-1">${escapeHtml(item.name)}</h3>
+              <p class="text-[11px] text-espresso-600 font-body mt-0.5 line-clamp-1">${subText}</p>
+            </div>
+            <div class="mt-2.5 pt-2 border-t border-latte-100 flex items-center justify-between">
+              <span class="font-bold text-sm text-espresso-800">${item.price} ฿</span>
+              <span class="px-2.5 py-1 rounded-xl bg-tea-700 text-white text-[11px] font-semibold shadow-2xs">+ สั่ง</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. CUSTOMIZATION BOTTOM-SHEET MODAL
+    // =========================================================================
+    function calcUnitPrice(drink, milk) {
+      return drink.price + (drink.hasMilk && milk === 'นมโอ๊ต' ? 15 : 0);
+    }
+
+    window.openCustomModal = function (drinkId) {
+      const drink = MENU_ITEMS.find((m) => m.id === drinkId);
+      if (!drink) return;
+
+      state.activeDrink = drink;
+      state.modal = {
+        sweetness: 'หวาน 100%',
+        roast: drink.hasRoast ? 'คั่วกลาง' : '',
+        milk: drink.hasMilk ? 'นมสด' : '',
+        qty: 1
+      };
+
+      document.getElementById('modalDrinkImg').src = drink.img;
+      document.getElementById('modalDrinkImg').alt = drink.name;
+      document.getElementById('modalDrinkCat').textContent = drink.category;
+      document.getElementById('modalDrinkName').textContent = drink.name;
+      document.getElementById('modalDrinkBasePrice').textContent = `เริ่มต้น ${drink.price} ฿`;
+      document.getElementById('modalCustomerName').value = state.customerName;
+
+      document.getElementById('roastBlock').classList.toggle('hidden', !drink.hasRoast);
+      document.getElementById('milkBlock').classList.toggle('hidden', !drink.hasMilk);
+
+      renderModalChoices();
+      updateModalSummary();
+
+      const modal = document.getElementById('customModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeCustomModal = function () {
+      const modal = document.getElementById('customModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    function renderModalChoices() {
+      document.getElementById('sweetnessGroup').innerHTML = SWEETNESS_LEVELS.map((s) => {
+        const active = state.modal.sweetness === s.id;
+        return `
+          <button
+            type="button"
+            onclick="pickOption('sweetness', '${s.id}')"
+            class="py-2 px-2 rounded-2xl border text-center transition ${
+              active
+                ? 'border-tea-700 bg-tea-700/10 text-tea-800 font-bold'
+                : 'border-latte-300 bg-white text-espresso-700'
+            }"
+          >
+            <div class="text-xs">${s.label}</div>
+            <div class="text-[10px] opacity-75 font-body">${s.sub}</div>
+          </button>
+        `;
+      }).join('');
+
+      if (state.activeDrink?.hasRoast) {
+        document.getElementById('roastGroup').innerHTML = ROAST_LEVELS.map((r) => {
+          const active = state.modal.roast === r.id;
+          return `
+            <button
+              type="button"
+              onclick="pickOption('roast', '${r.id}')"
+              class="py-2.5 px-3 rounded-2xl border text-center text-xs transition ${
+                active
+                  ? 'border-tea-700 bg-tea-700/10 text-tea-800 font-bold'
+                  : 'border-latte-300 bg-white text-espresso-700 font-medium'
+              }"
+            >${r.label}</button>
+          `;
+        }).join('');
+      }
+
+      if (state.activeDrink?.hasMilk) {
+        document.getElementById('milkGroup').innerHTML = MILK_LEVELS.map((m) => {
+          const active = state.modal.milk === m.id;
+          return `
+            <button
+              type="button"
+              onclick="pickOption('milk', '${m.id}')"
+              class="py-2 px-3 rounded-2xl border text-center transition ${
+                active
+                  ? 'border-tea-700 bg-tea-700/10 text-tea-800 font-bold'
+                  : 'border-latte-300 bg-white text-espresso-700'
+              }"
+            >
+              <div class="text-xs">${m.label}</div>
+              <div class="text-[10px] ${m.extra > 0 ? 'text-tea-700 font-semibold' : 'opacity-70'} font-body">${m.sub}</div>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    window.pickOption = function (key, value) {
+      state.modal[key] = value;
+      renderModalChoices();
+      updateModalSummary();
+    };
+
+    window.adjustModalQty = function (delta) {
+      const next = state.modal.qty + delta;
+      if (next < 1 || next > 30) return;
+      state.modal.qty = next;
+      updateModalSummary();
+    };
+
+    function updateModalSummary() {
+      if (!state.activeDrink) return;
+      document.getElementById('modalQtyValue').textContent = state.modal.qty;
+      const unit = calcUnitPrice(state.activeDrink, state.modal.milk);
+      document.getElementById('modalTotalUnitLabel').textContent = `${unit * state.modal.qty} ฿`;
+    }
+
+    // =========================================================================
+    // 6. SUBMIT ORDER -> SAVE TO FIRESTORE + FALLBACK -> OPEN LINE COPY POPUP
+    // =========================================================================
+    window.submitCustomerOrder = async function () {
+      if (!state.activeDrink) return;
+      const nameInput = document.getElementById('modalCustomerName');
+      const customerName = nameInput.value.trim();
+      if (!customerName) {
+        nameInput.focus();
+        showToast('กรุณากรอกชื่อลูกค้าก่อนยืนยันครับ');
+        return;
+      }
+
+      saveCustomerName(customerName);
+
+      const drink = state.activeDrink;
+      const unitPrice = calcUnitPrice(drink, state.modal.milk);
+      const details = [];
+      if (drink.hasRoast && state.modal.roast) details.push(state.modal.roast);
+      if (drink.hasMilk && state.modal.milk === 'นมโอ๊ต') details.push('นมโอ๊ต');
+      if (state.modal.sweetness) details.push(state.modal.sweetness);
+
+      const btn = document.getElementById('confirmOrderBtn');
+      btn.disabled = true;
+
+      const now = Date.now();
+      const newRecords = [];
+      for (let i = 0; i < state.modal.qty; i++) {
+        newRecords.push({
+          customerName,
+          menuName: drink.name,
+          details: details.join(', '),
+          price: unitPrice,
+          createdAt: now + i
+        });
+      }
+
+      try {
+        if (state.firebaseOk && state.db && state.user) {
+          const colRef = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'sunday_coffee_orders');
+          for (const rec of newRecords) {
+            await addDoc(colRef, rec);
+          }
+        } else {
+          const localAdds = newRecords.map((r, idx) => ({ id: `local_${now}_${idx}`, ...r }));
+          state.orders = [...state.orders, ...localAdds];
+          saveOrdersCache();
+          renderOrdersAndPreview();
+        }
+
+        closeCustomModal();
+        // Ensure immediate preview has the newly submitted items even before snapshot fires
+        const previewList = state.orders.length > 0
+          ? state.orders
+          : newRecords.map((r, idx) => ({ id: `tmp_${idx}`, ...r }));
+        document.getElementById('modalLineMessageBox').textContent = buildExactLineMessage(previewList);
+        const successModal = document.getElementById('successCopyModal');
+        successModal.classList.remove('hidden');
+        successModal.classList.add('flex');
+      } catch (err) {
+        console.error('Order submit error:', err);
+        showToast('บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.closeSuccessModal = function () {
+      const successModal = document.getElementById('successCopyModal');
+      successModal.classList.add('hidden');
+      successModal.classList.remove('flex');
+    };
+
+    // =========================================================================
+    // 7. EXACT LINE MESSAGE OUTPUT (NO GRAND TOTAL PRICE)
+    // =========================================================================
+    function buildExactLineMessage(ordersArray = state.orders) {
+      const link = (state.webLink || getDefaultUrl() || '').trim();
+      const header = [
+        `☕️ออเดอร์ Sunday's Coffee & Tea`,
+        `กาแฟ 40/กาแฟนม 45`,
+        `ชาเขียว/เย็น 40`,
+        `มัฉชะ 55/มัฉชะลาเต้60`,
+        `โกโก้ 40`,
+        `🚚พร้อมส่งวันพรุ่งนี้ค้าบบ`,
+        `ระดับความหวาน : หวาน 100% / 50% / 0% `,
+        `กาแฟคั่ว : กลาง/เข้ม`,
+        `นม: นมสด/นมโอ๊ด`,
+        `👉 ดูเมนูพร้อมสั่งอัตโนมัติได้ที่: ${link}`
+      ].join('\n');
+
+      if (!ordersArray || ordersArray.length === 0) {
+        return `${header}\n\n1. `;
+      }
+
+      const lines = ordersArray.map((item, idx) => {
+        const detailPart = item.details ? ` (${item.details})` : '';
+        return `${idx + 1}. ${item.customerName} ${item.menuName}${detailPart} ${item.price}`;
+      });
+
+      return `${header}\n\n${lines.join('\n')}`;
+    }
+
+    function renderLinePreview() {
+      const msg = buildExactLineMessage(state.orders);
+      document.getElementById('lineMessagePreview').textContent = msg;
+      const modalBox = document.getElementById('modalLineMessageBox');
+      if (modalBox) modalBox.textContent = msg;
+    }
+
+    function renderOrdersAndPreview() {
+      const uniqueNames = new Set(
+        state.orders.map((o) => (o.customerName || '').trim()).filter(Boolean)
+      );
+      const totalCups = state.orders.length;
+
+      document.getElementById('headerCupCount').textContent = totalCups;
+      document.getElementById('sectionOrderSummary').textContent = `${uniqueNames.size} คน / ${totalCups} แก้ว`;
+
+      const listEl = document.getElementById('liveOrdersList');
+      if (totalCups === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-6 bg-latte-50 rounded-2xl border border-dashed border-latte-300">
+            <p class="text-xs font-bold text-espresso-800">ยังไม่มีรายการสั่งในรอบนี้</p>
+            <p class="text-[11px] text-espresso-600 font-body mt-0.5">กดเลือกเมนูด้านบนเพื่อเพิ่มคิวแรกได้เลยครับ</p>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = state.orders.map((item, idx) => {
+          const detailText = item.details ? ` (${escapeHtml(item.details)})` : '';
+          return `
+            <div class="bg-latte-50 border border-latte-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <p class="text-xs sm:text-sm text-espresso-800 min-w-0 flex-1">
+                <span class="font-bold text-caramel-700">${idx + 1}.</span>
+                <span class="font-bold">${escapeHtml(item.customerName)}</span>
+                <span>${escapeHtml(item.menuName)}${detailText}</span>
+                <span class="font-bold text-tea-700">${item.price}</span>
+              </p>
+              <button
+                type="button"
+                onclick="confirmDeleteItem('${item.id}', '${escapeHtml(item.customerName)} - ${escapeHtml(item.menuName)}')"
+                title="ลบรายการนี้"
+                class="p-1.5 rounded-xl text-espresso-600/60 hover:text-red-600 hover:bg-red-50 transition shrink-0"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderLinePreview();
+    }
+
+    // =========================================================================
+    // 8. DELETE SINGLE ORDER & RESET ROUND (CUSTOM DIALOG, NO alert/confirm)
+    // =========================================================================
+    function openConfirm(title, desc, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmDesc').textContent = desc;
+      const okBtn = document.getElementById('confirmOkBtn');
+      okBtn.onclick = async () => {
+        closeConfirmDialog();
+        await onConfirm();
+      };
+      const dlg = document.getElementById('confirmDialog');
+      dlg.classList.remove('hidden');
+      dlg.classList.add('flex');
+    }
+
+    window.closeConfirmDialog = function () {
+      const dlg = document.getElementById('confirmDialog');
+      dlg.classList.add('hidden');
+      dlg.classList.remove('flex');
+    };
+
+    window.confirmDeleteItem = function (id, label) {
+      openConfirm('ลบรายการนี้?', `ต้องการลบ "${label}" ออกจากคิวใช่หรือไม่?`, async () => {
+        try {
+          if (state.firebaseOk && state.db && state.user && !String(id).startsWith('local_')) {
+            await deleteDoc(doc(state.db, 'artifacts', state.appId, 'public', 'data', 'sunday_coffee_orders', id));
+          } else {
+            state.orders = state.orders.filter((o) => o.id !== id);
+            saveOrdersCache();
+            renderOrdersAndPreview();
+          }
+          showToast('ลบรายการเรียบร้อย');
+        } catch (err) {
+          console.error(err);
+          showToast('ลบไม่สำเร็จ กรุณาลองใหม่');
+        }
+      });
+    };
+
+    window.openResetDialog = function () {
+      if (state.orders.length === 0) {
+        showToast('ยังไม่มีรายการในคิวครับ');
+        return;
+      }
+      openConfirm(
+        'รีเซ็ตรอบใหม่?',
+        `ต้องการล้างรายการสั่งซื้อทั้งหมด (${state.orders.length} แก้ว) เพื่อเริ่มรอบใหม่ใช่หรือไม่?`,
+        async () => {
+          try {
+            if (state.firebaseOk && state.db && state.user) {
+              const colRef = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'sunday_coffee_orders');
+              const snap = await getDocs(colRef);
+              const tasks = [];
+              snap.forEach((d) => tasks.push(deleteDoc(d.ref)));
+              await Promise.all(tasks);
+            }
+            state.orders = [];
+            saveOrdersCache();
+            renderOrdersAndPreview();
+            showToast('รีเซ็ตรอบใหม่เรียบร้อยแล้ว');
+          } catch (err) {
+            console.error(err);
+            showToast('รีเซ็ตไม่สำเร็จ กรุณาลองใหม่');
+          }
+        }
+      );
+    };
+
+    // =========================================================================
+    // 9. SAFE FIREBASE INITIALIZATION (NON-BLOCKING)
+    // =========================================================================
+    async function initFirebaseSafely() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          document.getElementById('syncText').textContent = 'พร้อมสั่ง (บันทึกบนเครื่อง)';
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        state.appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'default-app-id';
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        state.db = db;
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        state.user = auth.currentUser;
+        if (!state.user) return;
+
+        state.firebaseOk = true;
+        document.getElementById('syncText').textContent = 'ซิงก์คิวออนไลน์สด';
+
+        const colRef = collection(db, 'artifacts', state.appId, 'public', 'data', 'sunday_coffee_orders');
+        onSnapshot(
+          colRef,
+          (snapshot) => {
+            const list = [];
+            snapshot.forEach((d) => {
+              list.push({ id: d.id, ...d.data() });
+            });
+            list.sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
+            state.orders = list;
+            saveOrdersCache();
+            renderOrdersAndPreview();
+          },
+          (err) => {
+            console.error('Firestore listener error:', err);
+            document.getElementById('syncText').textContent = 'โหมดออฟไลน์สำรอง';
+          }
+        );
+      } catch (err) {
+        console.error('Firebase init skipped/failed:', err);
+        document.getElementById('syncText').textContent = 'พร้อมสั่ง (โหมดสำรอง)';
+      }
+    }
+
+    // =========================================================================
+    // 10. CLIPBOARD (LINE BROWSER SAFE), SCROLL & TOAST HELPERS
+    // =========================================================================
+    window.copyLineMessage = function (fromModal = false) {
+      const text = fromModal
+        ? document.getElementById('modalLineMessageBox').textContent
+        : buildExactLineMessage(state.orders);
+
+      const helper = document.getElementById('clipboardHelper');
+      helper.value = text;
+      helper.select();
+      helper.setSelectionRange(0, 99999);
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (_) {}
+
+      if (!copied && navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      showToast('คัดลอกข้อความแล้ว! เปิด LINE แล้วกดวางได้เลย');
+    };
+
+    window.scrollToOrders = function () {
+      const el = document.getElementById('ordersSection');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('opacity-0', '-translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 11. BOOTSTRAP ON DOMContentLoaded
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedPreferences();
+      renderCategories();
+      renderMenuGrid();
+      renderOrdersAndPreview();
+      initFirebaseSafely();
+    });
+  </script>
+</body>
+</html>
