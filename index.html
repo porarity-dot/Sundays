@@ -284,6 +284,13 @@
   </div>
   <textarea id="clipboardHelper" class="fixed -left-[9999px] top-0 opacity-0" readonly></textarea>
 
+  <script>
+    // Shared order list for every customer: paste your Firebase web config here
+    // (Firebase console > Project settings > Your apps > Web app > firebaseConfig).
+    // Leave empty to keep orders only on each customer's own phone.
+    window.__firebase_config = window.__firebase_config || '';
+    window.__app_id = window.__app_id || 'sundays';
+  </script>
   <script type="module">
     // Firebase is loaded only when a config is provided (see initFirebaseSafely),
     // so the page still works on static hosts in local-storage mode.
