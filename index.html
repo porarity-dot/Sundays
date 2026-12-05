@@ -306,7 +306,7 @@
       </div>
       <p class="text-base font-bold bg-espresso-900/25 rounded-2xl px-4 py-3">⚠️ ถ้าไม่วางในกลุ่ม ร้านจะไม่เห็นออเดอร์ของคุณ</p>
       <div class="w-full space-y-3">
-        <a href="https://line.me/R/" class="block w-full bg-white text-[#06C755] font-bold text-xl py-5 rounded-2xl shadow-xl active:scale-[0.98] transition">เปิด LINE เลย</a>
+        <a href="https://line.me/R/nv/chat" onclick="return openLineApp()" class="block w-full bg-white text-[#06C755] font-bold text-xl py-5 rounded-2xl shadow-xl active:scale-[0.98] transition">เปิด LINE เลย</a>
         <button type="button" onclick="closeLineReminder()" class="w-full border-2 border-white/80 text-white font-semibold text-base py-4 rounded-2xl active:scale-[0.98] transition">วางในกลุ่มแล้ว ✓</button>
       </div>
     </div>
@@ -1070,6 +1070,13 @@ ${g}</svg>`;
       el.classList.remove('hidden');
       el.classList.add('flex');
     }
+
+    // Opens the chat list in the LINE app. Phones: universal link; computers: LINE desktop via line://
+    window.openLineApp = function () {
+      const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      window.location.href = mobile ? 'https://line.me/R/nv/chat' : 'line://nv/chat';
+      return false;
+    };
 
     window.closeLineReminder = function () {
       const el = document.getElementById('lineReminder');
