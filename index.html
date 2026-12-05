@@ -40,6 +40,35 @@
       to { transform: translateY(0); opacity: 1; }
     }
     .animate-slide-up { animation: slideUp 0.22s ease-out forwards; }
+    /* ---- Magic UI-style effects (plain CSS, light on mobile) ---- */
+    /* animated shiny text */
+    .mu-shiny { background: linear-gradient(110deg, #fff 35%, #F2C994 50%, #fff 65%); background-size: 250% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent; animation: mu-shine 4.5s linear infinite; }
+    @keyframes mu-shine { from { background-position: 125% 0; } to { background-position: -125% 0; } }
+    /* shimmer button: a soft light sweep across the button */
+    .mu-shimmer { position: relative; overflow: hidden; isolation: isolate; }
+    .mu-shimmer::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.38) 50%, transparent 70%);
+      transform: translateX(-120%); animation: mu-sweep 2.8s ease-in-out infinite; }
+    .mu-shimmer > * { position: relative; z-index: 1; }
+    @keyframes mu-sweep { 0%, 35% { transform: translateX(-120%); } 75%, 100% { transform: translateX(120%); } }
+    /* blur-fade entrance for menu cards */
+    .mu-fade { animation: mu-fade .45s ease-out both; }
+    @keyframes mu-fade { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+    /* magic card: light lift on hover (computers) */
+    @media (hover: hover) { .mu-card { transition: transform .2s ease, box-shadow .2s ease; } .mu-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px -12px rgba(62,39,35,.35); } }
+    /* border beam: a light travelling around the warning popup's border */
+    @property --mu-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+    .mu-beam { position: relative; }
+    .mu-beam::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 4px; pointer-events: none;
+      background: conic-gradient(from var(--mu-angle), transparent 0 75%, #fff 85%, #FFE58A 90%, transparent 100%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+      animation: mu-spin 3s linear infinite; }
+    @keyframes mu-spin { to { --mu-angle: 360deg; } }
+    @media (prefers-reduced-motion: reduce) {
+      .mu-shiny, .mu-shimmer::after, .mu-fade, .mu-beam::before { animation: none; }
+      .mu-shiny { color: #fff; background: none; }
+    }
   </style>
 </head>
 <body class="min-h-screen pb-16 antialiased selection:bg-tea-700 selection:text-white">
@@ -54,7 +83,7 @@
             <span id="syncDot" class="w-2 h-2 rounded-full bg-green-400"></span>
             <span id="syncText">พร้อมรับออเดอร์</span>
           </div>
-          <h1 class="text-2xl font-bold tracking-tight text-white">Sunday's</h1>
+          <h1 class="text-2xl font-bold tracking-tight text-white mu-shiny">Sunday's</h1>
           <p class="text-xs text-latte-200 font-body mt-0.5">กดเลือกเมนู &bull; บันทึกคิวอัตโนมัติ &bull; คัดลอกวางใน LINE</p>
         </div>
         <button
@@ -141,7 +170,7 @@
           <button
             type="button"
             onclick="copyLineMessage()"
-            class="w-full bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md shadow-green-600/20 flex items-center justify-center gap-2 transition active:scale-[0.98]"
+            class="mu-shimmer w-full bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md shadow-green-600/20 flex items-center justify-center gap-2 transition active:scale-[0.98]"
           >
             <span>📋 คัดลอกข้อความส่งใน LINE</span>
           </button>
@@ -216,7 +245,7 @@
           type="button"
           id="confirmOrderBtn"
           onclick="submitCustomerOrder()"
-          class="flex-1 bg-tea-700 hover:bg-tea-800 text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md shadow-tea-700/20 flex items-center justify-between transition active:scale-[0.98]"
+          class="mu-shimmer flex-1 bg-tea-700 hover:bg-tea-800 text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md shadow-tea-700/20 flex items-center justify-between transition active:scale-[0.98]"
         >
           <span>ยืนยันออเดอร์ &amp; บันทึก</span>
           <span id="modalTotalUnitLabel">40 ฿</span>
@@ -246,7 +275,7 @@
         <button
           type="button"
           onclick="copyLineMessage(true)"
-          class="w-full bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 transition active:scale-[0.98]"
+          class="mu-shimmer w-full bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 transition active:scale-[0.98]"
         >
           <span>📋 คัดลอกข้อความส่งใน LINE</span>
         </button>
@@ -292,7 +321,7 @@
   <div id="lineReminder" role="alertdialog" aria-modal="true" aria-labelledby="lrTitle"
     class="fixed inset-0 z-[60] hidden items-center justify-center bg-espresso-900/75 backdrop-blur-xs">
     <!-- 80% of the visible screen (dvh excludes the phone browser bars); everything fits without scrolling -->
-    <div class="lr-in w-[80vw] max-w-xl bg-[#FFC928] text-[#2B1B00] rounded-[1.75rem] border-[5px] border-[#2B1B00] shadow-2xl flex flex-col items-center justify-between text-center px-5 py-[3dvh] overflow-hidden" style="height:80vh;height:80dvh">
+    <div class="lr-in mu-beam w-[80vw] max-w-xl bg-[#FFC928] text-[#2B1B00] rounded-[1.75rem] border-[5px] border-[#2B1B00] shadow-2xl flex flex-col items-center justify-between text-center px-5 py-[3dvh] overflow-hidden" style="height:80vh;height:80dvh">
       <div class="lr-pulse leading-none" style="font-size:clamp(2.2rem,8dvh,4.5rem)" aria-hidden="true">⚠️</div>
       <div>
         <p class="font-semibold" style="font-size:clamp(.85rem,2.2dvh,1.1rem)">✅ คัดลอกข้อความแล้ว</p>
@@ -558,7 +587,7 @@ ${g}</svg>`;
     }
 
     function renderMenuCards(items) {
-      return items.map((item) => {
+      return items.map((item, idx) => {
         const tags = [];
         if (item.hasRoast) tags.push('คั่วกลาง/เข้ม');
         if (item.hasMilk) tags.push('นมโอ๊ต +10฿');
@@ -567,7 +596,8 @@ ${g}</svg>`;
         return `
           <div
             onclick="openCustomModal('${item.id}')"
-            class="bg-white rounded-2xl p-2.5 border border-latte-200 shadow-2xs hover:border-caramel-600 transition cursor-pointer active:scale-[0.98] flex flex-col justify-between"
+            style="animation-delay:${Math.min(idx, 8) * 45}ms"
+            class="mu-fade mu-card bg-white rounded-2xl p-2.5 border border-latte-200 shadow-2xs hover:border-caramel-600 cursor-pointer active:scale-[0.98] flex flex-col justify-between"
           >
             <div>
               <div class="w-full aspect-square rounded-xl overflow-hidden bg-latte-100 border border-latte-200 mb-2">
