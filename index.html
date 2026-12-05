@@ -88,7 +88,7 @@
 
     <!-- 2-COLUMN MENU GRID -->
     <main class="px-4 pt-4">
-      <div id="menuGrid" class="grid grid-cols-2 gap-3"></div>
+      <div id="menuGrid" class="space-y-7"></div>
     </main>
 
     <!-- LIVE ORDERED LIST & LINE MESSAGE SECTION -->
@@ -291,19 +291,20 @@
   </style>
   <div id="lineReminder" role="alertdialog" aria-modal="true" aria-labelledby="lrTitle"
     class="fixed inset-0 z-[60] hidden items-center justify-center bg-espresso-900/75 backdrop-blur-xs">
-    <div class="lr-in w-[80vw] h-[80vh] max-w-xl bg-[#FFC928] text-[#2B1B00] rounded-[2rem] border-[6px] border-[#2B1B00] shadow-2xl flex flex-col items-center justify-center text-center gap-5 px-6 py-6 overflow-y-auto">
-      <div class="lr-pulse text-7xl leading-none" aria-hidden="true">⚠️</div>
+    <!-- 80% of the visible screen (dvh excludes the phone browser bars); everything fits without scrolling -->
+    <div class="lr-in w-[80vw] max-w-xl bg-[#FFC928] text-[#2B1B00] rounded-[1.75rem] border-[5px] border-[#2B1B00] shadow-2xl flex flex-col items-center justify-between text-center px-5 py-[3dvh] overflow-hidden" style="height:80vh;height:80dvh">
+      <div class="lr-pulse leading-none" style="font-size:clamp(2.2rem,8dvh,4.5rem)" aria-hidden="true">⚠️</div>
       <div>
-        <p class="text-lg font-semibold">✅ คัดลอกข้อความแล้ว</p>
-        <h2 id="lrTitle" class="mt-2 text-[2.4rem] sm:text-5xl leading-[1.15] font-bold">อย่าลืม!<br>วางข้อความใน<br>กลุ่ม LINE ด้วยนะ</h2>
+        <p class="font-semibold" style="font-size:clamp(.85rem,2.2dvh,1.1rem)">✅ คัดลอกข้อความแล้ว</p>
+        <h2 id="lrTitle" class="mt-1 font-bold leading-[1.15]" style="font-size:clamp(1.45rem,5dvh,2.8rem)">อย่าลืม!<br>วางข้อความใน<br>กลุ่ม LINE ด้วยนะ</h2>
       </div>
-      <div class="w-full max-w-sm bg-white/60 rounded-3xl p-4 text-left space-y-2.5 border-2 border-[#2B1B00]/20">
-        <div class="flex items-center gap-3 text-lg font-semibold"><span class="shrink-0 w-9 h-9 rounded-full bg-[#2B1B00] text-[#FFC928] flex items-center justify-center font-bold">1</span>เปิดกลุ่ม LINE</div>
-        <div class="flex items-center gap-3 text-lg font-semibold"><span class="shrink-0 w-9 h-9 rounded-full bg-[#2B1B00] text-[#FFC928] flex items-center justify-center font-bold">2</span>กดค้างที่ช่องพิมพ์ → "วาง"</div>
-        <div class="flex items-center gap-3 text-lg font-semibold"><span class="shrink-0 w-9 h-9 rounded-full bg-[#2B1B00] text-[#FFC928] flex items-center justify-center font-bold">3</span>กดส่ง</div>
+      <div class="w-full max-w-sm bg-white/60 rounded-2xl px-4 py-[1.5dvh] text-left space-y-[1dvh] border-2 border-[#2B1B00]/20 font-semibold" style="font-size:clamp(.85rem,2.3dvh,1.1rem)">
+        <div class="flex items-center gap-2.5"><span class="shrink-0 w-7 h-7 rounded-full bg-[#2B1B00] text-[#FFC928] flex items-center justify-center font-bold text-sm">1</span>เปิดกลุ่ม LINE</div>
+        <div class="flex items-center gap-2.5"><span class="shrink-0 w-7 h-7 rounded-full bg-[#2B1B00] text-[#FFC928] flex items-center justify-center font-bold text-sm">2</span>กดค้างที่ช่องพิมพ์ → "วาง"</div>
+        <div class="flex items-center gap-2.5"><span class="shrink-0 w-7 h-7 rounded-full bg-[#2B1B00] text-[#FFC928] flex items-center justify-center font-bold text-sm">3</span>กดส่ง</div>
       </div>
-      <p class="text-base font-bold">ถ้าไม่วางในกลุ่ม ร้านจะไม่เห็นออเดอร์ของคุณ</p>
-      <button type="button" onclick="closeLineReminder()" class="w-full max-w-sm bg-[#2B1B00] text-[#FFC928] font-bold text-xl py-5 rounded-2xl shadow-xl active:scale-[0.98] transition">รับทราบ</button>
+      <p class="font-bold" style="font-size:clamp(.8rem,2.1dvh,1rem)">ถ้าไม่วางในกลุ่ม ร้านจะไม่เห็นออเดอร์ของคุณ</p>
+      <button type="button" onclick="closeLineReminder()" class="w-full max-w-sm shrink-0 bg-[#2B1B00] text-[#FFC928] font-bold text-xl py-[1.8dvh] min-h-[48px] rounded-2xl shadow-xl active:scale-[0.98] transition">รับทราบ</button>
     </div>
   </div>
 
@@ -340,12 +341,12 @@
       { id: 'matcha', name: 'Matcha (มัทฉะเพียว)', category: 'มัทฉะ', price: 55, hasRoast: false, hasMilk: false },
       { id: 'matcha_latte', name: 'Matcha Latte', category: 'มัทฉะ', price: 60, hasRoast: false, hasMilk: true },
       { id: 'matcha_coconut', name: 'Matcha มะพร้าว', category: 'มัทฉะ', price: 65, hasRoast: false, hasMilk: false },
-      { id: 'green_tea', name: 'ชาเขียว', category: 'ชา & โซดา', price: 40, hasRoast: false, hasMilk: true },
-      { id: 'thai_tea', name: 'ชาเย็น (ชาไทย)', category: 'ชา & โซดา', price: 40, hasRoast: false, hasMilk: true },
-      { id: 'apple_tea', name: 'ชาแอปเปิ้ล', category: 'ชา & โซดา', price: 40, hasRoast: false, hasMilk: false },
-      { id: 'peach_tea', name: 'ชาพีช', category: 'ชา & โซดา', price: 40, hasRoast: false, hasMilk: false },
-      { id: 'cream_soda', name: 'ครีมโซดา', category: 'ชา & โซดา', price: 40, hasRoast: false, hasMilk: false },
-      { id: 'coco', name: 'CoCo (โกโก้)', category: 'ชา & โซดา', price: 40, hasRoast: false, hasMilk: true }
+      { id: 'green_tea', name: 'ชาเขียว', category: 'ชา', price: 40, hasRoast: false, hasMilk: true },
+      { id: 'thai_tea', name: 'ชาเย็น (ชาไทย)', category: 'ชา', price: 40, hasRoast: false, hasMilk: true },
+      { id: 'apple_tea', name: 'ชาแอปเปิ้ล', category: 'ชา', price: 40, hasRoast: false, hasMilk: false },
+      { id: 'peach_tea', name: 'ชาพีช', category: 'ชา', price: 40, hasRoast: false, hasMilk: false },
+      { id: 'cream_soda', name: 'ครีมโซดา', category: 'โกโก้ & โซดา', price: 40, hasRoast: false, hasMilk: false },
+      { id: 'coco', name: 'CoCo (โกโก้)', category: 'โกโก้ & โซดา', price: 40, hasRoast: false, hasMilk: true }
     ];
 
     // =========================================================================
@@ -405,7 +406,7 @@ ${g}</svg>`;
     MENU_ITEMS.forEach((it) => { it.img = PHOTOS.includes(it.id) ? `images/${it.id}.jpg` : drinkArt(it.id); });
 
     const RESET_PIN = '888';
-    const CATEGORIES = ['ทั้งหมด', 'กาแฟ', 'มัทฉะ', 'ชา & โซดา'];
+    const CATEGORIES = ['ทั้งหมด', 'กาแฟ', 'ชา', 'มัทฉะ', 'โกโก้ & โซดา'];
     const SWEETNESS_LEVELS = [
       { id: 'หวาน 100%', label: 'หวาน 100%', sub: 'ปกติ' },
       { id: 'หวาน 50%', label: 'หวาน 50%', sub: 'หวานน้อย' },
@@ -538,11 +539,25 @@ ${g}</svg>`;
 
     function renderMenuGrid() {
       const grid = document.getElementById('menuGrid');
-      const items = state.category === 'ทั้งหมด'
-        ? MENU_ITEMS
-        : MENU_ITEMS.filter((m) => m.category === state.category);
+      const cats = state.category === 'ทั้งหมด' ? CATEGORIES.slice(1) : [state.category];
+      grid.innerHTML = cats.map((cat) => {
+        const items = MENU_ITEMS.filter((m) => m.category === cat);
+        if (!items.length) return '';
+        const prices = items.map((m) => m.price);
+        const lo = Math.min(...prices), hi = Math.max(...prices);
+        return `
+          <section>
+            <div class="flex items-baseline justify-between gap-3 mb-3 pb-2 border-b-2 border-espresso-800">
+              <h2 class="text-xl font-bold text-espresso-800">${escapeHtml(cat)} <span class="text-sm font-semibold text-espresso-600">(${items.length})</span></h2>
+              <span class="text-sm font-semibold text-espresso-600 whitespace-nowrap">${lo === hi ? lo : lo + '–' + hi} ฿</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3">${renderMenuCards(items)}</div>
+          </section>`;
+      }).join('');
+    }
 
-      grid.innerHTML = items.map((item) => {
+    function renderMenuCards(items) {
+      return items.map((item) => {
         const tags = [];
         if (item.hasRoast) tags.push('คั่วกลาง/เข้ม');
         if (item.hasMilk) tags.push('นมโอ๊ต +15฿');
