@@ -419,7 +419,7 @@ ${g}</svg>`;
     ];
     const MILK_LEVELS = [
       { id: 'นมสด', label: 'นมสด', extra: 0, sub: 'ราคาปกติ' },
-      { id: 'นมโอ๊ต', label: 'นมโอ๊ต', extra: 15, sub: '+15฿' }
+      { id: 'นมโอ๊ต', label: 'นมโอ๊ต', extra: 10, sub: '+10฿' }
     ];
 
     // =========================================================================
@@ -561,7 +561,7 @@ ${g}</svg>`;
       return items.map((item) => {
         const tags = [];
         if (item.hasRoast) tags.push('คั่วกลาง/เข้ม');
-        if (item.hasMilk) tags.push('นมโอ๊ต +15฿');
+        if (item.hasMilk) tags.push('นมโอ๊ต +10฿');
         const subText = tags.length ? tags.join(' • ') : 'เลือกความหวานได้';
 
         return `
@@ -589,7 +589,7 @@ ${g}</svg>`;
     // 5. CUSTOMIZATION BOTTOM-SHEET MODAL
     // =========================================================================
     function calcUnitPrice(drink, milk) {
-      return drink.price + (drink.hasMilk && milk === 'นมโอ๊ต' ? 15 : 0);
+      return drink.price + (drink.hasMilk && milk === 'นมโอ๊ต' ? 10 : 0);
     }
 
     window.openCustomModal = function (drinkId) {
