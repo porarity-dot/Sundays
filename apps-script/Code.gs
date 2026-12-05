@@ -2,18 +2,37 @@
  * Sunday's Coffee & Tea - order list backend on Google Sheets.
  *
  * Setup (once):
- * 1. Create a Google Sheet, then Extensions > Apps Script.
+ * 1. Open the Google Sheet, then Extensions > Apps Script.
  * 2. Replace everything in Code.gs with this file and press Save.
  * 3. Deploy > New deployment > type "Web app".
  *    Execute as: Me. Who has access: Anyone. Then Deploy and allow access.
+ *    (Later edits: Deploy > Manage deployments > edit > Version: New version, so the URL stays the same.)
  * 4. Copy the Web app URL (ends with /exec) into SHEET_API_URL in index.html.
  *
- * Each order (one cup) is one row in the "Orders" tab.
- * Deleting rows in the sheet by hand also removes them from the website.
+ * "Orders" tab  = today's round (what the website shows; cleared by the reset button with the PIN).
+ * "บันทึกการขาย" = permanent sales log. Every cup ordered on the website is also written there
+ *                 (columns A-H; price/cost/profit come from the sheet's own formulas), so the
+ *                 daily summary and analysis tabs update automatically. Reset does NOT touch it.
  */
 const SHEET_NAME = 'Orders';
 const RESET_PIN = '888'; // must match RESET_PIN in index.html
-const HEADERS = ['id', 'createdAt', 'เวลา', 'ชื่อลูกค้า', 'เมนู', 'รายละเอียด', 'ราคา'];
+const HEADERS = ['id', 'createdAt', 'เวลา', 'ชื่อลูกค้า', 'เมนู', 'รายละเอียด', 'ราคา', 'แถวบันทึกการขาย'];
+const TZ = 'Asia/Bangkok';
+
+// ---- sales log ("บันทึกการขาย") ----
+const SALES_SHEET = 'บันทึกการขาย';
+const SALES_FIRST_ROW = 7;      // first data row (row 6 = headers)
+const SALES_CHANNEL = 'สั่งใน LINE';
+const SALES_TEMPLATE_ROW = 60;  // a row that has the formulas (I:N) and dropdowns to copy onto new rows
+// website menu id -> menu name used in 'คำนวณต้นทุน'!P4:P17
+const SALES_MENU = {
+  americano: 'Americano', esyen: 'ES-YEN', latte: 'Latte',
+  americano_orange: 'Americano ส้ม', americano_coconut: 'Americano Coconut',
+  matcha: 'Matcha', matcha_latte: 'Matcha Latte', matcha_coconut: 'Matcha Coconut',
+  green_tea: 'Green Tea ชาเขียว', thai_tea: 'Thai Tea ชาไทย', apple_tea: 'Apple Tea ชาแอปเปิ้ล',
+  peach_tea: 'Peach Tea ชาพีช', cream_soda: 'Cream Soda', coco: 'CoCo'
+};
+const SALES_SWEET = { 'หวาน 100%': 'หวานปกติ (100%)', 'หวาน 50%': 'หวานน้อย (50%)', 'หวาน 0%': 'ไม่หวาน (0%)' };
 
 function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -22,7 +41,9 @@ function sheet_() {
     sh = ss.insertSheet(SHEET_NAME);
     sh.appendRow(HEADERS);
     sh.setFrozenRows(1);
-    sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
+  }
+  if (sh.getRange(1, HEADERS.length).getValue() !== HEADERS[HEADERS.length - 1]) {
+    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
   }
   return sh;
 }
@@ -51,6 +72,51 @@ function clean_(v, max) {
   return String(v == null ? '' : v).replace(/[\r\n\t]+/g, ' ').trim().slice(0, max);
 }
 
+/** First empty row of the sales log (column D = menu), starting at SALES_FIRST_ROW. */
+function salesNextRow_(sales) {
+  const last = Math.max(sales.getLastRow(), SALES_FIRST_ROW);
+  const menus = sales.getRange(SALES_FIRST_ROW, 4, last - SALES_FIRST_ROW + 1, 1).getValues();
+  let lastFilled = SALES_FIRST_ROW - 1;
+  for (let i = 0; i < menus.length; i++) if (menus[i][0] !== '') lastFilled = SALES_FIRST_ROW + i;
+  return lastFilled + 1;
+}
+
+/** Writes one cup to the sales log and returns its row number (0 if the log or menu is missing). */
+function addSale_(sales, rec, queueNo, dateStr) {
+  const menu = SALES_MENU[rec.menuId];
+  if (!sales || !menu) return 0;
+  const row = salesNextRow_(sales);
+  if (row > sales.getMaxRows()) sales.insertRowsAfter(sales.getMaxRows(), 50);
+  // make sure the new row has the dropdowns and the price/cost/profit formulas
+  if (!sales.getRange(row, 10).getFormula()) {
+    const tpl = sales.getRange(SALES_TEMPLATE_ROW, 1, 1, 14);
+    const dest = sales.getRange(row, 1, 1, 14);
+    tpl.copyTo(dest, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+    tpl.copyTo(dest, SpreadsheetApp.CopyPasteType.PASTE_DATA_VALIDATION, false);
+    sales.getRange(SALES_TEMPLATE_ROW, 9, 1, 6).copyTo(sales.getRange(row, 9, 1, 6), SpreadsheetApp.CopyPasteType.PASTE_FORMULA, false);
+  }
+  const name = clean_(rec.customerName, 60);
+  sales.getRange(row, 1, 1, 8).setValues([[
+    dateStr,
+    SALES_CHANNEL,
+    queueNo + '. ' + name,
+    menu,
+    rec.milk ? clean_(rec.milk, 20) : 'ไม่ใส่นม',
+    rec.roast ? clean_(rec.roast, 20) : '-',
+    SALES_SWEET[rec.sweetness] || 'หวานปกติ (100%)',
+    1
+  ]]);
+  return row;
+}
+
+/** Clears a cup from the sales log (keeps the row and its formulas so nothing else shifts). */
+function removeSale_(sales, row, customerName) {
+  if (!sales || !row || row < SALES_FIRST_ROW) return;
+  const c = String(sales.getRange(row, 3).getValue());
+  if (c.indexOf(customerName) === -1) return; // row was edited by hand: leave it alone
+  sales.getRange(row, 1, 1, 8).clearContent();
+}
+
 function doGet() {
   return json_({ ok: true, orders: listOrders_() });
 }
@@ -61,30 +127,38 @@ function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents || '{}');
     const sh = sheet_();
+    const sales = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SALES_SHEET);
 
     if (body.action === 'add') {
       const records = (body.records || []).slice(0, 20);
-      const tz = 'Asia/Bangkok';
-      const rows = records.map(r => {
+      const existing = listOrders_().length;
+      const rows = records.map((r, i) => {
         const createdAt = Number(r.createdAt) || Date.now();
+        const salesRow = addSale_(sales, r, existing + i + 1, Utilities.formatDate(new Date(createdAt), TZ, 'yyyy-MM-dd'));
         return [
           Utilities.getUuid(),
           createdAt,
-          Utilities.formatDate(new Date(createdAt), tz, 'dd/MM/yyyy HH:mm'),
+          Utilities.formatDate(new Date(createdAt), TZ, 'dd/MM/yyyy HH:mm'),
           clean_(r.customerName, 60),
           clean_(r.menuName, 60),
           clean_(r.details, 120),
-          Number(r.price) || 0
+          Number(r.price) || 0,
+          salesRow || ''
         ];
       });
       if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEADERS.length).setValues(rows);
     } else if (body.action === 'delete') {
-      const ids = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues() : [];
-      for (let i = ids.length - 1; i >= 0; i--) {
-        if (String(ids[i][0]) === String(body.id)) sh.deleteRow(i + 2);
+      const n = sh.getLastRow() - 1;
+      const data = n > 0 ? sh.getRange(2, 1, n, HEADERS.length).getValues() : [];
+      for (let i = data.length - 1; i >= 0; i--) {
+        if (String(data[i][0]) === String(body.id)) {
+          removeSale_(sales, Number(data[i][7]), String(data[i][3]));
+          sh.deleteRow(i + 2);
+        }
       }
     } else if (body.action === 'reset') {
       if (String(body.pin) !== RESET_PIN) return json_({ ok: false, error: 'wrong pin' });
+      // start a new round: clears today's list only; the sales log keeps everything
       if (sh.getLastRow() > 1) sh.deleteRows(2, sh.getLastRow() - 1);
     } else {
       return json_({ ok: false, error: 'unknown action' });

@@ -737,7 +737,12 @@ ${g}</svg>`;
           menuName: drink.name,
           details: details.join(', '),
           price: unitPrice,
-          createdAt: now + i
+          createdAt: now + i,
+          // structured fields for the "บันทึกการขาย" sales log in Google Sheets
+          menuId: drink.id,
+          milk: drink.hasMilk ? state.modal.milk : '',
+          roast: drink.hasRoast ? state.modal.roast : '',
+          sweetness: state.modal.sweetness || ''
         });
       }
 
