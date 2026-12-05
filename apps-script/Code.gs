@@ -32,7 +32,8 @@ const SALES_MENU = {
   green_tea: 'Green Tea ชาเขียว', thai_tea: 'Thai Tea ชาไทย', apple_tea: 'Apple Tea ชาแอปเปิ้ล',
   peach_tea: 'Peach Tea ชาพีช', cream_soda: 'Cream Soda', coco: 'CoCo'
 };
-const SALES_SWEET = { 'หวาน 100%': 'หวานปกติ (100%)', 'หวาน 50%': 'หวานน้อย (50%)', 'หวาน 0%': 'ไม่หวาน (0%)' };
+// the sales log has no 25% option: it is logged as หวานน้อย (50%) with "หวาน 25%" noted in column C (same as before)
+const SALES_SWEET = { 'หวาน 100%': 'หวานปกติ (100%)', 'หวาน 50%': 'หวานน้อย (50%)', 'หวาน 25%': 'หวานน้อย (50%)', 'หวาน 0%': 'ไม่หวาน (0%)' };
 
 function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -99,7 +100,7 @@ function addSale_(sales, rec, queueNo, dateStr) {
   sales.getRange(row, 1, 1, 8).setValues([[
     dateStr,
     SALES_CHANNEL,
-    queueNo + '. ' + name,
+    queueNo + '. ' + name + (rec.sweetness === 'หวาน 25%' ? ' | หวาน 25%' : ''),
     menu,
     rec.milk ? clean_(rec.milk, 20) : 'ไม่ใส่นม',
     rec.roast ? clean_(rec.roast, 20) : '-',

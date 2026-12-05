@@ -189,7 +189,7 @@
         <!-- Sweetness -->
         <div>
           <label class="block text-xs font-bold text-espresso-800 mb-1.5">ระดับความหวาน</label>
-          <div id="sweetnessGroup" class="grid grid-cols-3 gap-2"></div>
+          <div id="sweetnessGroup" class="grid grid-cols-4 gap-2"></div>
         </div>
 
         <!-- Roast (only if hasRoast) -->
@@ -409,6 +409,7 @@ ${g}</svg>`;
     const CATEGORIES = ['ทั้งหมด', 'กาแฟ', 'ชา', 'มัทฉะ', 'โกโก้ & โซดา'];
     const SWEETNESS_LEVELS = [
       { id: 'หวาน 0%', label: 'หวาน 0%', sub: 'ไม่หวาน' },
+      { id: 'หวาน 25%', label: 'หวาน 25%', sub: 'หวานนิดเดียว' },
       { id: 'หวาน 50%', label: 'หวาน 50%', sub: 'หวานน้อย' },
       { id: 'หวาน 100%', label: 'หวาน 100%', sub: 'ปกติ' }
     ];
@@ -796,7 +797,7 @@ ${g}</svg>`;
         `มัฉชะ 55/มัฉชะลาเต้60`,
         `โกโก้ 40`,
         `🚚พร้อมส่งวันพรุ่งนี้ค้าบบ`,
-        `ระดับความหวาน : หวาน 100% / 50% / 0% `,
+        `ระดับความหวาน : หวาน 0% / 25% / 50% / 100%`,
         `กาแฟคั่ว : กลาง/เข้ม`,
         `นม: นมสด/นมโอ๊ด`,
         `👉 ดูเมนูพร้อมสร้างคำสั่งอัตโนมัติได้ที่: ${link}`
