@@ -456,7 +456,7 @@ ${g}</svg>`;
     // =========================================================================
     function getDefaultUrl() {
       try {
-        return window.location.href.split('#')[0];
+        return window.location.origin + window.location.pathname;
       } catch (_) {
         return '';
       }
