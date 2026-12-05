@@ -285,9 +285,10 @@
   <textarea id="clipboardHelper" class="fixed -left-[9999px] top-0 opacity-0" readonly></textarea>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, doc, addDoc, deleteDoc, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    // Firebase is loaded only when a config is provided (see initFirebaseSafely),
+    // so the page still works on static hosts in local-storage mode.
+    let initializeApp, getAuth, signInAnonymously, signInWithCustomToken;
+    let getFirestore, collection, doc, addDoc, deleteDoc, getDocs, onSnapshot;
 
     // =========================================================================
     // 1. ALL 14 MENU ITEMS WITH EXACT BASE64 IMAGES & PRICES
@@ -827,6 +828,13 @@
           return;
         }
         const firebaseConfig = JSON.parse(__firebase_config);
+        const FB = 'https://www.gstatic.com/firebasejs/11.6.1/';
+        const [fbApp, fbAuth, fbStore] = await Promise.all([
+          import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js')
+        ]);
+        ({ initializeApp } = fbApp);
+        ({ getAuth, signInAnonymously, signInWithCustomToken } = fbAuth);
+        ({ getFirestore, collection, doc, addDoc, deleteDoc, getDocs, onSnapshot } = fbStore);
         state.appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'default-app-id';
 
         const app = initializeApp(firebaseConfig);
