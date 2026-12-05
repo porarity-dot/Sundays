@@ -63,7 +63,7 @@ function doPost(e) {
 
     if (body.action === 'add') {
       const records = (body.records || []).slice(0, 20);
-      const tz = Session.getScriptTimeZone() || 'Asia/Bangkok';
+      const tz = 'Asia/Bangkok';
       const rows = records.map(r => {
         const createdAt = Number(r.createdAt) || Date.now();
         return [
