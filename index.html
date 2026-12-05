@@ -285,11 +285,10 @@
   <textarea id="clipboardHelper" class="fixed -left-[9999px] top-0 opacity-0" readonly></textarea>
 
   <script>
-    // Shared order list for every customer: paste your Firebase web config here
-    // (Firebase console > Project settings > Your apps > Web app > firebaseConfig).
+    // Shared order list for every customer, stored in Google Sheets.
+    // Paste the Apps Script Web app URL (ends with /exec) here. See apps-script/Code.gs.
     // Leave empty to keep orders only on each customer's own phone.
-    window.__firebase_config = window.__firebase_config || '';
-    window.__app_id = window.__app_id || 'sundays';
+    window.SHEET_API_URL = '';
   </script>
   <script type="module">
     // Firebase is loaded only when a config is provided (see initFirebaseSafely),
@@ -410,7 +409,8 @@ ${g}</svg>`;
       db: null,
       user: null,
       appId: 'default-app-id',
-      firebaseOk: false
+      firebaseOk: false,
+      sheetOk: false
     };
 
     // =========================================================================
@@ -694,7 +694,9 @@ ${g}</svg>`;
       }
 
       try {
-        if (state.firebaseOk && state.db && state.user) {
+        if (state.sheetOk) {
+          applySheetOrders(await sheetCall({ action: 'add', records: newRecords }));
+        } else if (state.firebaseOk && state.db && state.user) {
           const colRef = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'sunday_coffee_orders');
           for (const rec of newRecords) {
             await addDoc(colRef, rec);
@@ -837,7 +839,9 @@ ${g}</svg>`;
     window.confirmDeleteItem = function (id, label) {
       openConfirm('ลบรายการนี้?', `ต้องการลบ "${label}" ออกจากคิวใช่หรือไม่?`, async () => {
         try {
-          if (state.firebaseOk && state.db && state.user && !String(id).startsWith('local_')) {
+          if (state.sheetOk && !String(id).startsWith('local_')) {
+            applySheetOrders(await sheetCall({ action: 'delete', id }));
+          } else if (state.firebaseOk && state.db && state.user && !String(id).startsWith('local_')) {
             await deleteDoc(doc(state.db, 'artifacts', state.appId, 'public', 'data', 'sunday_coffee_orders', id));
           } else {
             state.orders = state.orders.filter((o) => o.id !== id);
@@ -862,7 +866,9 @@ ${g}</svg>`;
         `ต้องการล้างรายการสั่งซื้อทั้งหมด (${state.orders.length} แก้ว) เพื่อเริ่มรอบใหม่ใช่หรือไม่?`,
         async () => {
           try {
-            if (state.firebaseOk && state.db && state.user) {
+            if (state.sheetOk) {
+              await sheetCall({ action: 'reset' });
+            } else if (state.firebaseOk && state.db && state.user) {
               const colRef = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'sunday_coffee_orders');
               const snap = await getDocs(colRef);
               const tasks = [];
@@ -880,6 +886,47 @@ ${g}</svg>`;
         }
       );
     };
+
+    // =========================================================================
+    // 8b. GOOGLE SHEETS BACKEND (Apps Script web app)
+    // =========================================================================
+    async function sheetCall(body) {
+      const url = window.SHEET_API_URL;
+      const res = body
+        // text/plain keeps this a "simple" request, so the browser sends no CORS preflight
+        ? await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+        : await fetch(url + (url.includes('?') ? '&' : '?') + 'action=list&t=' + Date.now());
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Sheet error');
+      return data.orders || [];
+    }
+
+    function applySheetOrders(list) {
+      list.sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
+      state.orders = list;
+      saveOrdersCache();
+      renderOrdersAndPreview();
+    }
+
+    async function initSheetSafely() {
+      if (!window.SHEET_API_URL) return false;
+      try {
+        applySheetOrders(await sheetCall());
+        state.sheetOk = true;
+        document.getElementById('syncText').textContent = 'ซิงก์คิวออนไลน์สด';
+        const poll = async () => {
+          if (document.hidden) return;
+          try { applySheetOrders(await sheetCall()); } catch (e) { console.warn('Sheet poll failed', e); }
+        };
+        setInterval(poll, 8000);
+        document.addEventListener('visibilitychange', poll);
+        return true;
+      } catch (err) {
+        console.error('Sheet init failed:', err);
+        document.getElementById('syncText').textContent = 'เชื่อมต่อ Google Sheet ไม่ได้ (บันทึกบนเครื่อง)';
+        return false;
+      }
+    }
 
     // =========================================================================
     // 9. SAFE FIREBASE INITIALIZATION (NON-BLOCKING)
@@ -998,7 +1045,7 @@ ${g}</svg>`;
       renderCategories();
       renderMenuGrid();
       renderOrdersAndPreview();
-      initFirebaseSafely();
+      initSheetSafely().then((ok) => { if (!ok) initFirebaseSafely(); });
     });
   </script>
 </body>
