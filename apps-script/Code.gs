@@ -12,6 +12,7 @@
  * Deleting rows in the sheet by hand also removes them from the website.
  */
 const SHEET_NAME = 'Orders';
+const RESET_PIN = '888'; // must match RESET_PIN in index.html
 const HEADERS = ['id', 'createdAt', 'เวลา', 'ชื่อลูกค้า', 'เมนู', 'รายละเอียด', 'ราคา'];
 
 function sheet_() {
@@ -83,6 +84,7 @@ function doPost(e) {
         if (String(ids[i][0]) === String(body.id)) sh.deleteRow(i + 2);
       }
     } else if (body.action === 'reset') {
+      if (String(body.pin) !== RESET_PIN) return json_({ ok: false, error: 'wrong pin' });
       if (sh.getLastRow() > 1) sh.deleteRows(2, sh.getLastRow() - 1);
     } else {
       return json_({ ok: false, error: 'unknown action' });

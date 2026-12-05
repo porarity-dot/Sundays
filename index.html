@@ -268,9 +268,33 @@
         <h3 id="confirmTitle" class="text-base font-bold text-espresso-800">ยืนยัน</h3>
         <p id="confirmDesc" class="text-xs text-espresso-600 font-body mt-1 leading-relaxed"></p>
       </div>
+      <div id="confirmPinWrap" class="hidden">
+        <label for="confirmPin" class="block text-xs font-semibold text-espresso-800 mb-1.5">รหัสร้าน</label>
+        <input id="confirmPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="ใส่รหัสเพื่อรีเซ็ต"
+          class="w-full px-3.5 py-3 rounded-xl border border-latte-300 bg-latte-50 text-base tracking-[0.3em] text-center focus:outline-none focus:ring-2 focus:ring-caramel-600" />
+        <p id="confirmPinError" class="hidden text-xs text-red-600 mt-1.5 text-center">รหัสไม่ถูกต้อง</p>
+      </div>
       <div class="flex gap-2.5">
         <button type="button" onclick="closeConfirmDialog()" class="flex-1 py-2.5 rounded-xl bg-latte-100 text-espresso-800 font-semibold text-xs">ยกเลิก</button>
         <button type="button" id="confirmOkBtn" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white font-semibold text-xs">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REMINDER AFTER COPY: PASTE INTO LINE GROUP -->
+  <div id="lineReminder" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-espresso-900/70 backdrop-blur-xs">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center space-y-4 animate-slide-up">
+      <div class="mx-auto w-16 h-16 rounded-2xl bg-[#06C755] flex items-center justify-center shadow-md">
+        <svg viewBox="0 0 24 24" class="w-9 h-9" fill="#fff" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.6 1.1-.5 6-3.5 8.2-6.1C21.6 14.2 22 12.7 22 11c0-4.4-4.5-8-10-8z"/></svg>
+      </div>
+      <div>
+        <h3 class="text-lg font-bold text-espresso-800">คัดลอกข้อความแล้ว ✅</h3>
+        <p class="text-base font-semibold text-tea-700 mt-1">อย่าลืมวางข้อความในกลุ่ม LINE ด้วยนะ!</p>
+        <p class="text-xs text-espresso-600 font-body mt-2 leading-relaxed">เปิดกลุ่ม LINE → กดค้างที่ช่องพิมพ์ → กด "วาง" → ส่ง<br>ถ้าไม่วางในกลุ่ม ร้านจะไม่เห็นออเดอร์ของคุณ</p>
+      </div>
+      <div class="space-y-2">
+        <a href="https://line.me/R/" class="block w-full bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-sm py-3.5 rounded-2xl shadow-md">เปิด LINE</a>
+        <button type="button" onclick="closeLineReminder()" class="w-full bg-latte-100 hover:bg-latte-200 text-espresso-800 font-semibold text-sm py-3 rounded-2xl">รับทราบ</button>
       </div>
     </div>
   </div>
@@ -372,6 +396,7 @@ ${g}</svg>`;
     }
     MENU_ITEMS.forEach((it) => { it.img = PHOTOS.includes(it.id) ? `images/${it.id}.jpg` : drinkArt(it.id); });
 
+    const RESET_PIN = '888';
     const CATEGORIES = ['ทั้งหมด', 'กาแฟ', 'มัทฉะ', 'ชา & โซดา'];
     const SWEETNESS_LEVELS = [
       { id: 'หวาน 100%', label: 'หวาน 100%', sub: 'ปกติ' },
@@ -817,17 +842,32 @@ ${g}</svg>`;
     // =========================================================================
     // 8. DELETE SINGLE ORDER & RESET ROUND (CUSTOM DIALOG, NO alert/confirm)
     // =========================================================================
-    function openConfirm(title, desc, onConfirm) {
+    function openConfirm(title, desc, onConfirm, opts = {}) {
       document.getElementById('confirmTitle').textContent = title;
       document.getElementById('confirmDesc').textContent = desc;
+      const pinWrap = document.getElementById('confirmPinWrap');
+      const pinInput = document.getElementById('confirmPin');
+      const pinError = document.getElementById('confirmPinError');
+      pinWrap.classList.toggle('hidden', !opts.pin);
+      pinError.classList.add('hidden');
+      pinInput.value = '';
       const okBtn = document.getElementById('confirmOkBtn');
       okBtn.onclick = async () => {
+        const pin = pinInput.value.trim();
+        if (opts.pin && pin !== RESET_PIN) {
+          pinError.classList.remove('hidden');
+          pinInput.value = '';
+          pinInput.focus();
+          return;
+        }
         closeConfirmDialog();
-        await onConfirm();
+        await onConfirm(pin);
       };
+      pinInput.onkeydown = (e) => { if (e.key === 'Enter') okBtn.click(); };
       const dlg = document.getElementById('confirmDialog');
       dlg.classList.remove('hidden');
       dlg.classList.add('flex');
+      if (opts.pin) setTimeout(() => pinInput.focus(), 50);
     }
 
     window.closeConfirmDialog = function () {
@@ -864,10 +904,10 @@ ${g}</svg>`;
       openConfirm(
         'รีเซ็ตรอบใหม่?',
         `ต้องการล้างรายการสั่งซื้อทั้งหมด (${state.orders.length} แก้ว) เพื่อเริ่มรอบใหม่ใช่หรือไม่?`,
-        async () => {
+        async (pin) => {
           try {
             if (state.sheetOk) {
-              await sheetCall({ action: 'reset' });
+              await sheetCall({ action: 'reset', pin });
             } else if (state.firebaseOk && state.db && state.user) {
               const colRef = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'sunday_coffee_orders');
               const snap = await getDocs(colRef);
@@ -883,7 +923,8 @@ ${g}</svg>`;
             console.error(err);
             showToast('รีเซ็ตไม่สำเร็จ กรุณาลองใหม่');
           }
-        }
+        },
+        { pin: true }
       );
     };
 
@@ -1008,7 +1049,19 @@ ${g}</svg>`;
       if (!copied && navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(text).catch(() => {});
       }
-      showToast('คัดลอกข้อความแล้ว! เปิด LINE แล้วกดวางได้เลย');
+      showLineReminder();
+    };
+
+    function showLineReminder() {
+      const el = document.getElementById('lineReminder');
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    window.closeLineReminder = function () {
+      const el = document.getElementById('lineReminder');
+      el.classList.add('hidden');
+      el.classList.remove('flex');
     };
 
     window.scrollToOrders = function () {
