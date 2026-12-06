@@ -124,11 +124,11 @@
     @keyframes sd-draw { to { stroke-dashoffset: 0; } }
     .sd-ripple { position:absolute; inset:0; border-radius:9999px; border:1.5px solid rgba(47,158,85,.35); background: rgba(95,191,122,.10); animation: sd-ripple 2s ease-out infinite; }
     @keyframes sd-ripple { from { transform: scale(.7); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
-    .sd-gradtext { background: linear-gradient(90deg, #963A40, #D9737A, #C8913E, #D9737A, #963A40); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sd-grad 5s linear infinite; }
+    .sd-gradtext { background: linear-gradient(90deg, #1F7A41, #3FAE63, #8BC34A, #3FAE63, #1F7A41); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sd-grad 5s linear infinite; }
     @keyframes sd-grad { to { background-position: 300% 0; } }
     .sd-rise { animation: sd-rise .5s ease-out both; }
     @keyframes sd-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-    @media (prefers-reduced-motion: reduce) { .sd-beam::before, .sd-ripple, .sd-gradtext, .sd-rise, .sd-checkbg, .sd-draw { animation: none; } .sd-draw { stroke-dashoffset: 0; } .sd-gradtext { color:#B34A4F; background:none; } }
+    @media (prefers-reduced-motion: reduce) { .sd-beam::before, .sd-ripple, .sd-gradtext, .sd-rise, .sd-checkbg, .sd-draw { animation: none; } .sd-draw { stroke-dashoffset: 0; } .sd-gradtext { color:#2F9E55; background:none; } }
   </style>
 </head>
 <body class="min-h-screen pb-28 antialiased selection:bg-tea-700 selection:text-white">
@@ -441,7 +441,7 @@
             <svg width="38" height="38" viewBox="0 0 24 24" fill="none"><path class="sd-draw" d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
         </div>
-        <p class="sd-rise mt-5 text-[11px] tracking-[0.32em] text-rose-500 font-semibold" style="animation-delay:.15s">ORDER CONFIRMED</p>
+        <p class="sd-rise mt-5 text-[11px] tracking-[0.32em] text-[#2F9E55] font-semibold" style="animation-delay:.15s">ORDER CONFIRMED</p>
         <h2 id="lrTitle" class="sd-rise sd-gradtext mt-1.5 text-[26px] leading-tight font-bold" style="animation-delay:.25s">ส่งออเดอร์เรียบร้อยแล้ว</h2>
         <p class="sd-rise mt-2 text-[17px] text-espresso-700 font-medium" style="animation-delay:.35s">ขอบคุณครับ <span class="text-rose-500">♡</span></p>
         <div class="sd-rise mt-4 inline-flex items-center gap-2 bg-white border border-latte-200 rounded-full pl-1.5 pr-3.5 py-1.5 shadow-[0_6px_16px_-12px_rgba(120,60,50,.5)]" style="animation-delay:.45s">
