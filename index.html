@@ -223,46 +223,43 @@
 
         <!-- LINE Message Preview & Copy Box -->
         <div class="p-4 bg-latte-50 border-t border-latte-200 space-y-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="editableWebLink" class="text-xs font-bold text-espresso-800">
+                🔗 ลิงก์เพื่อนชวนมาสั่งด้วย
+              </label>
+              <button
+                type="button"
+                onclick="resetWebLink()"
+                class="text-[11px] font-semibold text-rose-600 hover:underline"
+              >
+                ใช้ลิงก์หน้านี้
+              </button>
+            </div>
+            <input
+              type="text"
+              id="editableWebLink"
+              oninput="updateWebLink(this.value)"
+              class="w-full bg-white border border-latte-300 rounded-xl px-3 py-2 text-xs text-espresso-800 focus:outline-none focus:border-rose-600"
+            />
+          </div>
+
           <details class="sd-details group bg-white border border-latte-200 rounded-2xl">
             <summary class="list-none cursor-pointer select-none px-4 py-3 flex items-center justify-between gap-2 text-[13px] font-semibold text-espresso-800">
               <span>💬 ดูตัวอย่างข้อความ LINE</span>
               <span class="text-espresso-600 transition-transform group-open:rotate-180">⌄</span>
             </summary>
             <div class="px-4 pb-4 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <label for="editableWebLink" class="text-xs font-bold text-espresso-800">
-                  🔗 ลิงก์เว็บในข้อความชวนสั่ง:
-                </label>
-                <button
-                  type="button"
-                  onclick="resetWebLink()"
-                  class="text-[11px] font-semibold text-caramel-700 hover:underline"
-                >
-                  ใช้ลิงก์หน้านี้
-                </button>
-              </div>
-              <input
-                type="text"
-                id="editableWebLink"
-                oninput="updateWebLink(this.value)"
-                class="w-full bg-white border border-latte-300 rounded-xl px-3 py-2 text-xs text-espresso-800 focus:outline-none focus:border-caramel-600"
-              />
-
-              <div>
-                <p class="text-xs font-bold text-espresso-800 mb-1.5">ตัวอย่างข้อความสำหรับวางในกลุ่ม LINE:</p>
-                <pre id="lineMessagePreview" class="bg-espresso-900 text-latte-100 text-xs p-3.5 rounded-2xl whitespace-pre-wrap leading-relaxed font-sans border border-espresso-700 select-all overflow-x-auto"></pre>
-              </div>
-
+              <pre id="lineMessagePreview" class="bg-espresso-900 text-latte-100 text-xs p-3.5 rounded-2xl whitespace-pre-wrap leading-relaxed font-sans border border-espresso-700 select-all overflow-x-auto"></pre>
+              <button
+                type="button"
+                onclick="copyLineMessage()"
+                class="mu-shimmer w-full bg-[#278A50] hover:bg-[#1E6E3F] text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md shadow-fresh-600/20 flex items-center justify-center gap-2 transition active:scale-[0.98]"
+              >
+                <span>📋 คัดลอกข้อความ</span>
+              </button>
             </div>
           </details>
-
-          <button
-            type="button"
-            onclick="copyLineMessage()"
-            class="mu-shimmer w-full bg-[#278A50] hover:bg-[#1E6E3F] text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md shadow-fresh-600/20 flex items-center justify-center gap-2 transition active:scale-[0.98]"
-          >
-            <span>📋 คัดลอกข้อความ</span>
-          </button>
           <p id="liffStatus" class="hidden text-[10px] text-espresso-600/70 text-center font-mono break-all"></p>
         </div>
       </div>
