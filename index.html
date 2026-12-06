@@ -115,6 +115,22 @@
     @keyframes sd-pop { from { transform: scale(0); } to { transform: scale(1); } }
     .sd-shine-text { background: linear-gradient(100deg, #B64B50 30%, #F0B6A8 50%, #B64B50 70%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: mu-shine 3.2s linear infinite; }
     .sd-name-input { caret-color: #C8656A; letter-spacing: .01em; }
+    /* Magic UI: order-list header */
+    .lb-head { position: relative; background: linear-gradient(115deg, #963A40, #B64B50 35%, #C8656A 55%, #B64B50 75%, #963A40); background-size: 220% 100%; animation: lb-flow 8s ease-in-out infinite alternate; }
+    .lb-head::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .18;
+      background-image: radial-gradient(rgba(255,255,255,.9) 1px, transparent 1.2px); background-size: 14px 14px;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%, #000 70%, transparent); mask-image: linear-gradient(90deg, transparent, #000 45%, #000 70%, transparent); }
+    @keyframes lb-flow { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+    .lb-spark { position: absolute; color: #FFE3B0; font-size: 11px; pointer-events: none; animation: sd-twinkle 2.4s ease-in-out infinite; }
+    .lb-trophy { display: inline-block; filter: drop-shadow(0 0 6px rgba(255,214,120,.8)); animation: lb-bob 2.6s ease-in-out infinite; }
+    @keyframes lb-bob { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-2px) rotate(6deg) scale(1.08); } }
+    .lb-pill { position: relative; background: rgba(255,255,255,.18); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+    .lb-pill::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+      background: conic-gradient(from var(--mu-angle), transparent 0 70%, #FFE58A 82%, #fff 88%, transparent 100%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+      animation: mu-spin 3s linear infinite; }
+    .lb-bump { animation: sd-bump .45s ease; }
+    @media (prefers-reduced-motion: reduce) { .lb-head, .lb-spark, .lb-trophy, .lb-pill::before { animation: none; } }
     /* pop-up name card follows the drink's accent colour */
     #modalNameCard.sd-name { background: linear-gradient(120deg, var(--acc), var(--acc-b), var(--acc)); background-size: 200% 100%; box-shadow: 0 10px 24px -14px var(--acc); }
     #modalNameCard .sd-avatar { background: linear-gradient(140deg, var(--acc-b) 0%, var(--acc) 55%, var(--acc-dark) 100%); box-shadow: 0 6px 14px -6px var(--acc); }
@@ -224,15 +240,16 @@
     <section id="ordersSection" class="px-4 pt-7 pb-6 space-y-4">
       <div class="bg-white rounded-3xl border border-latte-300 shadow-xs overflow-hidden">
         <!-- Section Header -->
-        <div class="px-4 py-4 bg-rose-600 text-white flex items-center justify-between gap-2">
+        <div class="lb-head mu-shimmer px-4 py-4 text-white flex items-center justify-between gap-2">
+          <span class="lb-spark" style="left:58%;top:18%">✦</span><span class="lb-spark" style="left:72%;top:62%;animation-delay:.8s">✧</span><span class="lb-spark" style="left:44%;top:70%;animation-delay:1.6s">✦</span>
           <div>
-            <h2 class="text-base font-bold">🏆 คิวคนสั่งรอบนี้ <span class="ml-1 text-[12px] font-semibold bg-white/20 rounded-full px-2 py-0.5 align-middle"><span id="sectionOrderSummary">0 คน / 0 แก้ว</span></span></h2>
-            <p class="text-xs text-white/80 font-body mt-0.5">เรียงตามลำดับการสั่ง &bull; อัปเดตอัตโนมัติ</p>
+            <h2 class="text-base font-bold flex items-center gap-1.5"><span class="lb-trophy">🏆</span> คิวคนสั่งรอบนี้ <span class="lb-pill ml-1 text-[12px] font-semibold rounded-full px-2.5 py-0.5"><span id="sectionOrderSummary" class="inline-block">0 คน / 0 แก้ว</span></span></h2>
+            <p class="text-xs text-white/85 font-body mt-1 flex items-center gap-1.5">เรียงตามลำดับการสั่ง &bull; <span class="relative inline-flex w-2 h-2"><span class="absolute inset-0 rounded-full bg-[#7CE0A0] animate-ping opacity-75"></span><span class="relative w-2 h-2 rounded-full bg-[#7CE0A0]"></span></span> อัปเดตอัตโนมัติ</p>
           </div>
           <button
             type="button"
             onclick="openResetDialog()"
-            class="text-[11px] font-medium bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/30 px-2.5 py-1.5 rounded-xl transition shrink-0"
+            class="relative z-[1] text-[11px] font-medium bg-white/15 hover:bg-white/25 text-white/90 border border-white/30 backdrop-blur-sm px-2.5 py-1.5 rounded-xl transition shrink-0 active:scale-95"
           >
             รีเซ็ตรอบใหม่
           </button>
@@ -1132,7 +1149,8 @@ ${g}</svg>`;
 
       document.getElementById('headerCupCount').textContent = totalCups;
       const bar = document.getElementById('barCupCount'); if (bar) bar.textContent = totalCups;
-      document.getElementById('sectionOrderSummary').textContent = `${uniqueNames.size} คน / ${totalCups} แก้ว`;
+      { const sumEl = document.getElementById('sectionOrderSummary'); const txt = `${uniqueNames.size} คน / ${totalCups} แก้ว`;
+        if (sumEl.textContent !== txt) { sumEl.textContent = txt; sumEl.classList.remove('lb-bump'); void sumEl.offsetWidth; sumEl.classList.add('lb-bump'); } }
 
       const listEl = document.getElementById('liveOrdersList');
       if (totalCups === 0) {
