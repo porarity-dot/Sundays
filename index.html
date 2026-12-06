@@ -228,6 +228,7 @@
           >
             <span>📋 คัดลอกข้อความส่งใน LINE</span>
           </button>
+          <p id="liffStatus" class="hidden text-[10px] text-espresso-600/70 text-center font-mono break-all"></p>
         </div>
       </div>
     </section>
@@ -1259,19 +1260,35 @@ ${g}</svg>`;
     const LIFF_ID = '2013022292-DKPrc4SS';
     const LIFF_URL = 'https://liff.line.me/' + LIFF_ID;
     let liffReady = false;
+    function liffStatus(msg) {
+      const el = document.getElementById('liffStatus');
+      if (!el) return;
+      el.textContent = 'LINE: ' + msg;
+      el.classList.remove('hidden');
+    }
+    function liffSummary() {
+      try {
+        const ctx = window.liff.getContext() || {};
+        return `client=${window.liff.isInClient()} type=${ctx.type || '-'} login=${window.liff.isLoggedIn()} v=${window.liff.getVersion ? window.liff.getVersion() : '?'}`;
+      } catch (e) { return 'ctx error ' + (e.message || e); }
+    }
     function initLiff() {
       if (!/\bLine\//i.test(navigator.userAgent)) return;
+      liffStatus('loading SDK…');
       const sc = document.createElement('script');
       sc.src = 'https://static.line-scdn.net/liff/edge/2/sdk.js';
+      sc.onerror = () => liffStatus('SDK load failed');
       sc.onload = () => {
         window.liff.init({ liffId: LIFF_ID }).then(() => {
           liffReady = window.liff.isInClient();
+          liffStatus('ready ' + liffSummary());
+          if (window.liff.permission) window.liff.permission.query('chat_message.write').then((st) => liffStatus('ready ' + liffSummary() + ' perm=' + st.state)).catch((e) => liffStatus('ready ' + liffSummary() + ' perm? ' + (e.code || e.message)));
           if (liffReady && state.webLink === getDefaultUrl()) {
             state.webLink = LIFF_URL;
             document.getElementById('editableWebLink').value = LIFF_URL;
             renderLinePreview();
           }
-        }).catch((e) => console.warn('LIFF init failed', e));
+        }).catch((e) => { console.warn('LIFF init failed', e); liffStatus('init failed: ' + (e.code || '') + ' ' + (e.message || e)); });
       };
       document.head.appendChild(sc);
     }
@@ -1299,6 +1316,7 @@ ${g}</svg>`;
       if (!copied && navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(text).catch(() => {});
       }
+      if (window.liff && !liffCanSend()) liffStatus('not sending: ' + (liffReady ? '' : 'not LIFF client ') + liffSummary());
       if (liffCanSend() && text.length <= 5000) {
         try {
           if (window.liff.permission) {
@@ -1315,6 +1333,7 @@ ${g}</svg>`;
         } catch (e) {
           console.warn('LIFF send failed, falling back to copy', e);
           showToast('ส่งอัตโนมัติไม่ได้ (' + ((e && (e.code || e.message)) || 'error') + ') คัดลอกให้แล้ว วางเองในกลุ่มนะครับ');
+          liffStatus('send failed: ' + ((e && (e.code + ' ' + e.message)) || e) + ' | ' + liffSummary());
         }
       }
       showLineReminder();
