@@ -1287,20 +1287,6 @@ ${g}</svg>`;
         ? document.getElementById('modalLineMessageBox').textContent
         : buildExactLineMessage(state.orders);
 
-      if (liffCanSend() && text.length <= 5000) {
-        try {
-          await window.liff.sendMessages([{ type: 'text', text }]);
-          showToast('ส่งออเดอร์เข้ากลุ่ม LINE แล้ว ✓');
-          document.getElementById('doneMsg').innerHTML = 'ส่งออเดอร์เข้ากลุ่ม LINE ให้แล้ว<br/>กำลังปิดหน้านี้...';
-          const d = document.getElementById('doneScreen');
-          d.classList.remove('hidden'); d.classList.add('flex');
-          setTimeout(() => { try { window.liff.closeWindow(); } catch (_) {} }, 1500);
-          return;
-        } catch (e) {
-          console.warn('LIFF send failed, falling back to copy', e);
-        }
-      }
-
       const helper = document.getElementById('clipboardHelper');
       helper.value = text;
       helper.select();
@@ -1312,6 +1298,24 @@ ${g}</svg>`;
 
       if (!copied && navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(text).catch(() => {});
+      }
+      if (liffCanSend() && text.length <= 5000) {
+        try {
+          if (window.liff.permission) {
+            const st = await window.liff.permission.query('chat_message.write');
+            if (st.state === 'prompt') await window.liff.permission.requestAll();
+          }
+          await window.liff.sendMessages([{ type: 'text', text }]);
+          showToast('ส่งออเดอร์เข้ากลุ่ม LINE แล้ว ✓');
+          document.getElementById('doneMsg').innerHTML = 'ส่งออเดอร์เข้ากลุ่ม LINE ให้แล้ว<br/>กำลังปิดหน้านี้...';
+          const d = document.getElementById('doneScreen');
+          d.classList.remove('hidden'); d.classList.add('flex');
+          setTimeout(() => { try { window.liff.closeWindow(); } catch (_) {} }, 1500);
+          return;
+        } catch (e) {
+          console.warn('LIFF send failed, falling back to copy', e);
+          showToast('ส่งอัตโนมัติไม่ได้ (' + ((e && (e.code || e.message)) || 'error') + ') คัดลอกให้แล้ว วางเองในกลุ่มนะครับ');
+        }
       }
       showLineReminder();
     };
