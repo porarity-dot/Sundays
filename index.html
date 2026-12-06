@@ -109,6 +109,8 @@
     .sd-cupmascot { animation: sd-bob 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
     @keyframes sd-bob { 0%,100% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(4deg) translateY(-3px); } }
     @media (prefers-reduced-motion: reduce) { .sd-cupmascot { animation: none; } }
+    .sd-pop-in { animation: sd-pop-in .22s cubic-bezier(.2,.9,.3,1.15) both; }
+    @keyframes sd-pop-in { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
   </style>
 </head>
 <body class="min-h-screen pb-28 antialiased selection:bg-tea-700 selection:text-white">
@@ -253,8 +255,8 @@
     </div>
   </div>
 
-  <div id="customModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-espresso-900/60 backdrop-blur-xs">
-    <div class="bg-latte-50 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col shadow-2xl animate-slide-up overflow-hidden">
+  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-espresso-900/60 backdrop-blur-xs">
+    <div class="sd-pop-in bg-latte-50 w-full max-w-lg rounded-[28px] max-h-[88vh] max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden">
       <!-- Modal Header -->
       <div class="px-5 pt-5 pb-4 bg-white border-b border-latte-200 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3.5 min-w-0">
