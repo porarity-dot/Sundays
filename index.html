@@ -123,6 +123,8 @@
     #modalNameCard .sd-name-input { caret-color: var(--acc); }
     .sd-has-name .sd-avatar::before { animation: none; opacity: 0; }
     .sd-has-name .sd-twinkle { display: none; }
+    .sd-has-name .sd-avatar { background: radial-gradient(circle at 35% 30%, #fff 0%, #FDF1EE 70%, #F7E1DE 100%); box-shadow: 0 6px 14px -6px rgba(182,75,80,.5), inset 0 0 0 2px rgba(255,255,255,.9); }
+    #modalNameCard.sd-has-name .sd-avatar { background: radial-gradient(circle at 35% 30%, #fff 0%, var(--acc-faint) 70%, var(--acc-soft) 100%); box-shadow: 0 6px 14px -6px var(--acc), inset 0 0 0 2px rgba(255,255,255,.9); }
     @media (prefers-reduced-motion: reduce) { .sd-avatar::before, .sd-twinkle, .sd-shine-text, #nameCard:focus-within .sd-avatar, #modalNameCard:focus-within .sd-avatar { animation: none; } .sd-shine-text { color:#B64B50; background:none; } }
     .sd-send { background: linear-gradient(180deg, #C8656A 0%, #B64B50 100%); box-shadow: 0 10px 22px -10px rgba(182,75,80,.7), inset 0 1px 0 rgba(255,255,255,.25); }
     .sd-cupmascot { animation: sd-bob 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
@@ -189,7 +191,7 @@
         <div class="sd-paper rounded-[20px] px-3.5 py-3 flex items-center gap-3">
           <div id="nameAvatar" class="sd-avatar shrink-0 relative w-12 h-12 rounded-full text-white grid place-items-center" aria-hidden="true">
             <svg id="nameAvatarIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.6 4.6-5.5 8-5.5s6.5 1.9 8 5.5"/></svg>
-            <span id="nameAvatarInitial" class="hidden font-serif text-[22px] font-bold leading-none"></span>
+            <span id="nameAvatarInitial" class="hidden text-[28px] leading-none"></span>
             <span class="sd-twinkle absolute -top-1 -right-1 text-[13px] text-[#E9A99B]">✦</span>
             <span id="nameAvatarCheck" class="hidden absolute -bottom-0.5 -right-0.5 w-[18px] h-[18px] rounded-full bg-fresh-600 border-2 border-white grid place-items-center">
               <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
@@ -313,7 +315,7 @@
           <div class="sd-paper rounded-[20px] px-3 py-2.5 flex items-center gap-3">
             <div id="modalNameAvatar" class="sd-avatar shrink-0 relative w-11 h-11 rounded-full text-white grid place-items-center" aria-hidden="true">
               <svg id="modalNameAvatarIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.6 4.6-5.5 8-5.5s6.5 1.9 8 5.5"/></svg>
-              <span id="modalNameAvatarInitial" class="hidden font-serif text-[20px] font-bold leading-none"></span>
+              <span id="modalNameAvatarInitial" class="hidden text-[25px] leading-none"></span>
               <span class="sd-twinkle absolute -top-1 -right-1 text-[12px] text-[#E9A99B]">✦</span>
               <span id="modalNameAvatarCheck" class="hidden absolute -bottom-0.5 -right-0.5 w-[18px] h-[18px] rounded-full bg-fresh-600 border-2 border-white grid place-items-center">
                 <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
@@ -674,6 +676,13 @@ ${g}</svg>`;
     function updateNameCard(val, typed) {
       ['', 'modal'].forEach((p) => paintNameCard(p, val, typed));
     }
+    // cute animal avatar, always the same animal for the same name
+    const ANIMALS = ['🐱', '🐶', '🐰', '🐻', '🐼', '🐨', '🦊', '🐹', '🐯', '🦁', '🐷', '🐸', '🐧', '🐥', '🐮', '🐵'];
+    function animalFor(name) {
+      let h = 0;
+      for (const ch of name.trim().toLowerCase()) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+      return ANIMALS[h % ANIMALS.length];
+    }
     function paintNameCard(p, val, typed) {
       const g = (k) => document.getElementById(p ? p + k[0].toUpperCase() + k.slice(1) : k);
       const card = g('nameCard'); if (!card) return;
@@ -681,7 +690,7 @@ ${g}</svg>`;
       const had = card.classList.contains('sd-has-name');
       card.classList.toggle('sd-has-name', !!name);
       const ini = g('nameAvatarInitial');
-      ini.textContent = name ? Array.from(name)[0].toUpperCase() : '';
+      ini.textContent = name ? animalFor(name) : '';
       ini.classList.toggle('hidden', !name);
       g('nameAvatarIcon').classList.toggle('hidden', !!name);
       const chk = g('nameAvatarCheck');
