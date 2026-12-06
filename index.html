@@ -125,14 +125,14 @@
     @keyframes av-spark { 0%,100% { opacity: 0; transform: scale(.3) rotate(0); } 50% { opacity: 1; transform: scale(1.15) rotate(45deg); } }
     .av-ring { position: relative; }
     .av-ring::after { content: ''; position: absolute; inset: -3px; border-radius: 9999px; padding: 2px; pointer-events: none;
-      background: conic-gradient(from var(--mu-angle), transparent 0 55%, #FFD1DC 70%, #fff 78%, #FF8FB1 88%, transparent 100%);
+      background: conic-gradient(from var(--mu-angle), transparent 0 55%, #FFE58A 70%, #fff 78%, #FFC83D 88%, transparent 100%);
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
       animation: mu-spin 3.2s linear infinite; }
     .av-pop { animation: av-pop .5s cubic-bezier(.3,1.6,.5,1) both; }
     @keyframes av-pop { 0% { transform: scale(.2) rotate(-25deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
     .sd-has-name .sd-avatar { overflow: visible; }
     .sd-has-name .sd-avatar::after { content: ''; position: absolute; inset: -3px; border-radius: 9999px; padding: 2px; pointer-events: none;
-      background: conic-gradient(from var(--mu-angle), transparent 0 55%, #FFD1DC 70%, #fff 78%, #FF8FB1 88%, transparent 100%);
+      background: conic-gradient(from var(--mu-angle), transparent 0 55%, #FFE58A 70%, #fff 78%, #FFC83D 88%, transparent 100%);
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
       animation: mu-spin 3.2s linear infinite; }
     @media (prefers-reduced-motion: reduce) { .av-svg .av-bob, .av-svg .av-blink, .av-svg .av-spark, .av-ring::after, .av-pop, .sd-has-name .sd-avatar::after { animation: none; } }
