@@ -837,7 +837,7 @@ ${g}</svg>`;
       const d = -((animalIndex(name) * 0.37) % 4).toFixed(2);
       if (AVATAR_STYLE === 'image') {
         const n = String(animalIndex(name) % 20).padStart(2, '0');
-        return `<img class="av-img" style="--av-d:${d}s" src="images/av/${n}.jpg?v=1" alt="" draggable="false" />`;
+        return `<img class="av-img" style="--av-d:${d}s" src="images/av/${n}.jpg?v=2" alt="" draggable="false" />`;
       }
       if (AVATAR_STYLE === 'bold') {
         const i = animalIndex(name) % COOL_ANIMALS.length, a = COOL_ANIMALS[i];
