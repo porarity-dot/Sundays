@@ -133,23 +133,23 @@
     .sd-details summary::-webkit-details-marker { display: none; }
   </style>
 </head>
-<body class="min-h-screen pb-28 antialiased selection:bg-tea-700 selection:text-white">
+<body class="min-h-screen pb-10 antialiased selection:bg-tea-700 selection:text-white">
 
   <div class="max-w-lg mx-auto min-h-screen bg-latte-100 shadow-sm relative">
 
     <!-- TOP BAR -->
     <div class="sticky top-0 z-30 bg-latte-100/90 backdrop-blur-md px-4 py-2.5 grid grid-cols-[1fr_auto_1fr] items-center">
       <div>
-        <div class="inline-flex max-w-full items-center gap-1.5 bg-rose-100 text-espresso-700 text-[11px] font-medium px-2.5 py-1 rounded-full">
-          <span id="syncDot" class="w-2 h-2 rounded-full bg-fresh-600"></span>
-          <span id="syncText" class="whitespace-nowrap truncate max-w-[92px]">พร้อมรับออเดอร์</span>
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-medium text-espresso-600" title="สถานะการเชื่อมต่อ">
+          <span class="relative flex w-2 h-2"><span class="absolute inset-0 rounded-full bg-fresh-500 opacity-60 animate-ping"></span><span id="syncDot" class="relative w-2 h-2 rounded-full bg-fresh-600"></span></span>
+          <span id="syncText" class="whitespace-nowrap">เปิดรับออเดอร์</span>
         </div>
       </div>
       <h1 class="font-serif text-[28px] leading-none font-bold text-rose-600 tracking-tight">Sunday's</h1>
       <div class="flex justify-end">
-        <button type="button" onclick="scrollToOrders()" aria-label="ดูคิวที่สั่งแล้ว" class="relative w-10 h-10 grid place-items-center rounded-full text-espresso-800 active:scale-95 transition">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-          <span id="headerCupCount" class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold grid place-items-center">0</span>
+        <button type="button" onclick="scrollToOrders()" aria-label="ดูรายการที่สั่งแล้ว" class="relative inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-semibold rounded-full pl-3 pr-2 py-1.5 shadow-sm shadow-rose-600/30 active:scale-95 transition whitespace-nowrap">
+          ดูรายการ
+          <span id="headerCupCount" class="min-w-[20px] h-[20px] px-1 rounded-full bg-white text-rose-600 text-[11px] font-bold grid place-items-center">0</span>
         </button>
       </div>
     </div>
@@ -267,19 +267,6 @@
   </div>
 
   <!-- BOTTOM-SHEET CUSTOMIZATION MODAL -->
-  <!-- BOTTOM BAR -->
-  <div id="bottomBar" class="fixed bottom-0 inset-x-0 z-40 px-3 pt-2 pointer-events-none">
-    <div class="max-w-lg mx-auto pointer-events-auto bg-white rounded-full shadow-[0_10px_30px_-8px_rgba(120,60,50,.35)] border border-latte-200 flex items-center gap-3 pl-5 pr-1.5 py-1.5">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#482B25" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 12h11.3l2-8.5H6.2"/></svg>
-      <div class="leading-tight min-w-0">
-        <p class="text-[13px] font-semibold text-espresso-800">ออเดอร์รอบนี้</p>
-        <p class="text-[11px] text-espresso-600"><span id="barCupCount">0</span> แก้ว</p>
-      </div>
-      <button type="button" onclick="scrollToOrders()" class="ml-auto bg-rose-600 hover:bg-rose-700 text-white text-[13px] font-semibold rounded-full pl-5 pr-4 py-3 flex items-center gap-2 active:scale-95 transition">
-        ดูรายการสั่งซื้อ <span aria-hidden="true">›</span>
-      </button>
-    </div>
-  </div>
 
   <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-espresso-900/60 backdrop-blur-xs">
     <div class="sd-pop-in bg-latte-50 w-full max-w-lg rounded-[28px] max-h-[88vh] max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden">
@@ -1278,7 +1265,7 @@ ${g}</svg>`;
         applySheetOrders(await sheetCall());
         if (state.sheetOk) return true;
         state.sheetOk = true;
-        document.getElementById('syncText').textContent = 'ซิงก์คิวออนไลน์สด';
+        document.getElementById('syncText').textContent = 'เปิดรับออเดอร์'; document.getElementById('syncDot').className = 'relative w-2 h-2 rounded-full bg-fresh-600'; document.getElementById('syncDot').previousElementSibling.classList.remove('hidden');
         const poll = async () => {
           if (document.hidden) return;
           try { applySheetOrders(await sheetCall()); } catch (e) { console.warn('Sheet poll failed', e); }
@@ -1288,7 +1275,7 @@ ${g}</svg>`;
         return true;
       } catch (err) {
         console.error('Sheet init failed:', err);
-        document.getElementById('syncText').textContent = 'กำลังเชื่อมต่อ Google Sheet ใหม่...';
+        document.getElementById('syncText').textContent = 'กำลังเชื่อมต่อ…';
         // retry instead of staying offline for the whole visit
         setTimeout(() => initSheetSafely(attempt + 1), Math.min(3000 * (attempt + 1), 15000));
         return false;
@@ -1301,7 +1288,7 @@ ${g}</svg>`;
     async function initFirebaseSafely() {
       try {
         if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          document.getElementById('syncText').textContent = 'พร้อมสั่ง (บันทึกบนเครื่อง)';
+          document.getElementById('syncText').textContent = 'ออฟไลน์'; document.getElementById('syncDot').className = 'relative w-2 h-2 rounded-full bg-espresso-600/40'; document.getElementById('syncDot').previousElementSibling.classList.add('hidden');
           return;
         }
         const firebaseConfig = JSON.parse(__firebase_config);
@@ -1329,7 +1316,7 @@ ${g}</svg>`;
         if (!state.user) return;
 
         state.firebaseOk = true;
-        document.getElementById('syncText').textContent = 'ซิงก์คิวออนไลน์สด';
+        document.getElementById('syncText').textContent = 'เปิดรับออเดอร์'; document.getElementById('syncDot').className = 'relative w-2 h-2 rounded-full bg-fresh-600'; document.getElementById('syncDot').previousElementSibling.classList.remove('hidden');
 
         const colRef = collection(db, 'artifacts', state.appId, 'public', 'data', 'sunday_coffee_orders');
         onSnapshot(
@@ -1346,12 +1333,12 @@ ${g}</svg>`;
           },
           (err) => {
             console.error('Firestore listener error:', err);
-            document.getElementById('syncText').textContent = 'โหมดออฟไลน์สำรอง';
+            document.getElementById('syncText').textContent = 'ออฟไลน์'; document.getElementById('syncDot').className = 'relative w-2 h-2 rounded-full bg-espresso-600/40'; document.getElementById('syncDot').previousElementSibling.classList.add('hidden');
           }
         );
       } catch (err) {
         console.error('Firebase init skipped/failed:', err);
-        document.getElementById('syncText').textContent = 'พร้อมสั่ง (โหมดสำรอง)';
+        document.getElementById('syncText').textContent = 'ออฟไลน์'; document.getElementById('syncDot').className = 'relative w-2 h-2 rounded-full bg-espresso-600/40'; document.getElementById('syncDot').previousElementSibling.classList.add('hidden');
       }
     }
 
