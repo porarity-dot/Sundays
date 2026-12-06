@@ -72,7 +72,7 @@
     .opt-on { animation: opt-pop .38s cubic-bezier(.3,1.5,.5,1) both; }
     @keyframes opt-pop { 0% { transform: scale(.9); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
     .opt-on::after { content: ''; position: absolute; inset: -2px; border-radius: inherit; padding: 2px; pointer-events: none;
-      background: conic-gradient(from var(--mu-angle), transparent 0 60%, #F7E1DE 72%, #fff 80%, #C8656A 88%, transparent 100%);
+      background: conic-gradient(from var(--mu-angle), transparent 0 60%, var(--acc-soft, #F7E1DE) 72%, #fff 80%, var(--acc, #C8656A) 88%, transparent 100%);
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
       animation: mu-spin 2.4s linear infinite; }
     .opt-icon-on { display: inline-block; animation: sd-wiggle .6s ease-in-out, opt-float 2.2s ease-in-out .6s infinite; }
@@ -115,6 +115,12 @@
     @keyframes sd-pop { from { transform: scale(0); } to { transform: scale(1); } }
     .sd-shine-text { background: linear-gradient(100deg, #B64B50 30%, #F0B6A8 50%, #B64B50 70%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: mu-shine 3.2s linear infinite; }
     .sd-name-input { caret-color: #C8656A; letter-spacing: .01em; }
+    /* pop-up name card follows the drink's accent colour */
+    #modalNameCard.sd-name { background: linear-gradient(120deg, var(--acc), var(--acc-b), var(--acc)); background-size: 200% 100%; box-shadow: 0 10px 24px -14px var(--acc); }
+    #modalNameCard .sd-avatar { background: linear-gradient(140deg, var(--acc-b) 0%, var(--acc) 55%, var(--acc-dark) 100%); box-shadow: 0 6px 14px -6px var(--acc); }
+    #modalNameCard .sd-avatar::before { border-color: var(--acc-b); }
+    #modalNameCard .sd-shine-text { background-image: linear-gradient(100deg, var(--acc-dark) 30%, var(--acc-b) 50%, var(--acc-dark) 70%); }
+    #modalNameCard .sd-name-input { caret-color: var(--acc); }
     .sd-has-name .sd-avatar::before { animation: none; opacity: 0; }
     .sd-has-name .sd-twinkle { display: none; }
     @media (prefers-reduced-motion: reduce) { .sd-avatar::before, .sd-twinkle, .sd-shine-text, #nameCard:focus-within .sd-avatar, #modalNameCard:focus-within .sd-avatar { animation: none; } .sd-shine-text { color:#B64B50; background:none; } }
@@ -282,7 +288,7 @@
   <!-- BOTTOM-SHEET CUSTOMIZATION MODAL -->
 
   <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 bg-espresso-900/60 backdrop-blur-xs">
-    <div class="sd-pop-in bg-latte-50 w-full max-w-lg rounded-[28px] max-h-[96vh] max-h-[96dvh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="sd-pop-in bg-[color:var(--acc-bg)] transition-colors duration-300 w-full max-w-lg rounded-[28px] max-h-[96vh] max-h-[96dvh] flex flex-col shadow-2xl overflow-hidden">
       <!-- Modal Header -->
       <div class="px-4 pt-3.5 pb-3 bg-white border-b border-latte-200 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3.5 min-w-0">
@@ -290,7 +296,7 @@
           <div class="min-w-0">
             <span id="modalDrinkCat" class="text-[13px] font-medium px-2.5 py-0.5 rounded-full bg-latte-200 text-espresso-700"></span>
             <h2 id="modalDrinkName" class="text-[20px] font-semibold text-espresso-800 mt-1 leading-tight"></h2>
-            <p id="modalDrinkBasePrice" class="text-[15px] font-semibold text-rose-600 mt-0.5"></p>
+            <p id="modalDrinkBasePrice" class="text-[15px] font-semibold text-[color:var(--acc-dark)] mt-0.5"></p>
           </div>
         </div>
         <button type="button" onclick="closeCustomModal()" class="p-2 rounded-full bg-latte-100 hover:bg-latte-200 text-espresso-700 shrink-0">
@@ -315,7 +321,7 @@
             </div>
             <div class="flex-1 min-w-0">
               <label id="modalNameLabel" for="modalCustomerName" class="block text-[13px] font-semibold tracking-wide"></label>
-              <input type="text" id="modalCustomerName" oninput="saveCustomerName(this.value)" autocomplete="nickname" placeholder="เช่น นัท, หวานใจ" class="sd-name-input w-full bg-transparent text-[17px] font-bold text-rose-700 placeholder:font-normal placeholder:text-[15px] placeholder-espresso-600/40 focus:outline-none" />
+              <input type="text" id="modalCustomerName" oninput="saveCustomerName(this.value)" autocomplete="nickname" placeholder="เช่น นัท, หวานใจ" class="sd-name-input w-full bg-transparent text-[17px] font-bold text-[color:var(--acc-dark)] placeholder:font-normal placeholder:text-[15px] placeholder-espresso-600/40 focus:outline-none" />
             </div>
             <span id="modalNameChip" class="shrink-0 text-[13px] leading-tight text-right"></span>
           </div>
@@ -351,7 +357,7 @@
           type="button"
           id="confirmOrderBtn"
           onclick="submitCustomerOrder()"
-          class="mu-shimmer flex-1 h-14 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-[17px] px-4 rounded-2xl shadow-md shadow-rose-600/25 flex items-center justify-center transition active:scale-[0.98]"
+          class="mu-shimmer flex-1 h-14 bg-[color:var(--acc)] hover:brightness-95 text-white font-semibold text-[17px] px-4 rounded-2xl shadow-md flex items-center justify-center transition active:scale-[0.98]"
         >
           <span>ยืนยันออเดอร์</span>
           <span id="modalTotalUnitLabel" class="hidden"></span>
@@ -806,11 +812,30 @@ ${g}</svg>`;
       return drink.price + (drink.hasMilk && milk === 'นมโอ๊ต' ? 10 : 0);
     }
 
+    // Per-drink accent colour (pop-up tints to match the drink)
+    const ACCENT = {
+      americano: '#5B3A2C', esyen: '#8A5A3C', latte: '#A87B55', americano_orange: '#D9821F', americano_coconut: '#6E4B3A',
+      matcha: '#4F7A32', matcha_latte: '#6A8F45', matcha_coconut: '#5C8A44', green_tea: '#6F9A4A',
+      thai_tea: '#D96A28', apple_tea: '#C2492B', peach_tea: '#E0874A', cream_soda: '#3E9E58', coco: '#6B3F2A'
+    };
+    function applyAccent(id) {
+      const c = ACCENT[id] || '#B64B50';
+      const el = document.getElementById('customModal');
+      const mix = (pct, base) => `color-mix(in srgb, ${c} ${pct}%, ${base})`;
+      el.style.setProperty('--acc', c);
+      el.style.setProperty('--acc-dark', mix(80, '#000'));
+      el.style.setProperty('--acc-b', mix(55, '#fff'));
+      el.style.setProperty('--acc-soft', mix(12, '#fff'));
+      el.style.setProperty('--acc-faint', mix(7, '#fff'));
+      el.style.setProperty('--acc-bg', mix(6, '#FFFCFA'));
+    }
+
     window.openCustomModal = function (drinkId) {
       const drink = MENU_ITEMS.find((m) => m.id === drinkId);
       if (!drink) return;
 
       state.activeDrink = drink;
+      applyAccent(drink.id);
       state.modal = {
         sweetness: drink.noSweet ? '' : 'หวาน 0%',
         roast: drink.hasRoast ? 'คั่วกลาง' : '',
@@ -845,16 +870,16 @@ ${g}</svg>`;
     };
 
     function renderModalChoices() {
-      document.getElementById('sweetnessGroup').innerHTML = SWEETNESS_LEVELS.map((s) => {
+      document.getElementById('sweetnessGroup').innerHTML = SWEETNESS_LEVELS.map((s, idx) => {
         const active = state.modal.sweetness === s.id;
         return `
           <button type="button" onclick="pickOption('sweetness', '${s.id}')"
-            class="relative ${s.tint} rounded-[20px] border-2 py-3 px-0.5 flex flex-col items-center text-center transition active:scale-95 ${
-              active ? 'opt-on border-rose-600/40 shadow-lg shadow-rose-600/25' : 'border-transparent'
+            style="background:color-mix(in srgb, var(--acc) ${[5, 10, 16, 23, 32][idx]}%, #fff)" class="relative rounded-[20px] border-2 py-3 px-0.5 flex flex-col items-center text-center transition active:scale-95 ${
+              active ? 'opt-on border-[color:var(--acc-b)] shadow-lg' : 'border-transparent'
             }">
-            ${active ? '<span class="opt-check absolute -top-1.5 -right-1.5 w-5 h-5 z-10 rounded-full bg-rose-600 text-white flex items-center justify-center shadow ring-2 ring-white"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>' : ''}
+            ${active ? '<span class="opt-check absolute -top-1.5 -right-1.5 w-5 h-5 z-10 rounded-full bg-[color:var(--acc)] text-white flex items-center justify-center shadow ring-2 ring-white"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>' : ''}
             <span class="text-[17px] font-normal text-espresso-800 tabular-nums leading-none mb-1.5">${s.label.replace('หวาน ', '')}</span>
-            <span class="text-[13px] font-light leading-tight whitespace-nowrap tracking-tighter ${active ? 'opt-blur font-normal' : ''} ${active ? 'text-rose-700' : 'text-espresso-800'}">${s.name}</span>
+            <span class="text-[13px] font-light leading-tight whitespace-nowrap tracking-tighter ${active ? 'opt-blur font-normal' : ''} ${active ? 'text-[color:var(--acc-dark)]' : 'text-espresso-800'}">${s.name}</span>
           </button>`;
       }).join('');
 
@@ -866,9 +891,9 @@ ${g}</svg>`;
               type="button"
               onclick="pickOption('roast', '${r.id}')"
               class="relative py-2 px-3 rounded-2xl border-2 flex flex-col items-center transition active:scale-95 ${
-                active ? 'opt-on border-rose-600/40 bg-rose-50 shadow-lg shadow-rose-600/20' : 'border-transparent bg-latte-200/60'
+                active ? 'opt-on border-[color:var(--acc-b)] bg-[color:var(--acc-soft)] shadow-lg' : 'border-transparent bg-[color:var(--acc-faint)]'
               }"
-            >${active ? '<span class="opt-check absolute -top-1.5 -right-1.5 w-5 h-5 z-10 rounded-full bg-rose-600 text-white flex items-center justify-center shadow ring-2 ring-white"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>' : ''}<span class="text-[17px] font-normal leading-tight ${active ? 'text-rose-700' : 'text-espresso-800'}">${r.label}</span><span class="text-[13px] font-light text-espresso-600/80 leading-tight mt-0.5 ${active ? 'opt-blur' : ''}">${r.sub}</span></button>
+            >${active ? '<span class="opt-check absolute -top-1.5 -right-1.5 w-5 h-5 z-10 rounded-full bg-[color:var(--acc)] text-white flex items-center justify-center shadow ring-2 ring-white"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>' : ''}<span class="text-[17px] font-normal leading-tight ${active ? 'text-[color:var(--acc-dark)]' : 'text-espresso-800'}">${r.label}</span><span class="text-[13px] font-light text-espresso-600/80 leading-tight mt-0.5 ${active ? 'opt-blur' : ''}">${r.sub}</span></button>
           `;
         }).join('');
       }
@@ -881,10 +906,10 @@ ${g}</svg>`;
               type="button"
               onclick="pickOption('milk', '${m.id}')"
               class="relative py-2 px-3 rounded-2xl border-2 flex flex-col items-center justify-center transition active:scale-95 ${
-                active ? 'opt-on border-rose-600/40 bg-rose-50 shadow-lg shadow-rose-600/20' : 'border-transparent bg-latte-200/60'
+                active ? 'opt-on border-[color:var(--acc-b)] bg-[color:var(--acc-soft)] shadow-lg' : 'border-transparent bg-[color:var(--acc-faint)]'
               }"
-            >${active ? '<span class="opt-check absolute -top-1.5 -right-1.5 w-5 h-5 z-10 rounded-full bg-rose-600 text-white flex items-center justify-center shadow ring-2 ring-white"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>' : ''}
-              <div class="text-[17px] font-normal leading-tight ${active ? 'text-rose-700' : 'text-espresso-800'}">${m.label}</div>
+            >${active ? '<span class="opt-check absolute -top-1.5 -right-1.5 w-5 h-5 z-10 rounded-full bg-[color:var(--acc)] text-white flex items-center justify-center shadow ring-2 ring-white"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>' : ''}
+              <div class="text-[17px] font-normal leading-tight ${active ? 'text-[color:var(--acc-dark)]' : 'text-espresso-800'}">${m.label}</div>
               <div class="text-[13px] font-light leading-tight text-espresso-600/80 mt-0.5">${m.sub}</div>
             </button>
           `;
