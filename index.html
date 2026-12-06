@@ -778,8 +778,10 @@ ${g}</svg>`;
       }
 
       try {
-        if (state.sheetOk) {
+        if (window.SHEET_API_URL && (state.sheetOk || !state.firebaseOk)) {
+          // always try the Sheet (even if the first load failed), so orders are never kept only on this phone
           applySheetOrders(await sheetCall({ action: 'add', records: newRecords }));
+          if (!state.sheetOk) initSheetSafely();
         } else if (state.firebaseOk && state.db && state.user) {
           const colRef = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'sunday_coffee_orders');
           for (const rec of newRecords) {
@@ -1009,10 +1011,11 @@ ${g}</svg>`;
       renderOrdersAndPreview();
     }
 
-    async function initSheetSafely() {
-      if (!window.SHEET_API_URL) return false;
+    async function initSheetSafely(attempt = 0) {
+      if (!window.SHEET_API_URL || state.sheetOk) return state.sheetOk;
       try {
         applySheetOrders(await sheetCall());
+        if (state.sheetOk) return true;
         state.sheetOk = true;
         document.getElementById('syncText').textContent = 'ซิงก์คิวออนไลน์สด';
         const poll = async () => {
@@ -1024,7 +1027,9 @@ ${g}</svg>`;
         return true;
       } catch (err) {
         console.error('Sheet init failed:', err);
-        document.getElementById('syncText').textContent = 'เชื่อมต่อ Google Sheet ไม่ได้ (บันทึกบนเครื่อง)';
+        document.getElementById('syncText').textContent = 'กำลังเชื่อมต่อ Google Sheet ใหม่...';
+        // retry instead of staying offline for the whole visit
+        setTimeout(() => initSheetSafely(attempt + 1), Math.min(3000 * (attempt + 1), 15000));
         return false;
       }
     }
