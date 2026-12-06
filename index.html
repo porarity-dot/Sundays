@@ -207,7 +207,7 @@
         <div class="sd-paper rounded-[20px] px-3.5 py-3 flex items-center gap-3">
           <div id="nameAvatar" class="sd-avatar shrink-0 relative w-12 h-12 rounded-full text-white grid place-items-center" aria-hidden="true">
             <svg id="nameAvatarIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.6 4.6-5.5 8-5.5s6.5 1.9 8 5.5"/></svg>
-            <span id="nameAvatarInitial" class="hidden text-[28px] leading-none"></span>
+            <span id="nameAvatarInitial" class="hidden absolute inset-0 rounded-full overflow-hidden"></span>
             <span class="sd-twinkle absolute -top-1 -right-1 text-[13px] text-[#E9A99B]">✦</span>
             <span id="nameAvatarCheck" class="hidden absolute -bottom-0.5 -right-0.5 w-[18px] h-[18px] rounded-full bg-fresh-600 border-2 border-white grid place-items-center">
               <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
@@ -332,7 +332,7 @@
           <div class="sd-paper rounded-[20px] px-3 py-2.5 flex items-center gap-3">
             <div id="modalNameAvatar" class="sd-avatar shrink-0 relative w-11 h-11 rounded-full text-white grid place-items-center" aria-hidden="true">
               <svg id="modalNameAvatarIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.6 4.6-5.5 8-5.5s6.5 1.9 8 5.5"/></svg>
-              <span id="modalNameAvatarInitial" class="hidden text-[25px] leading-none"></span>
+              <span id="modalNameAvatarInitial" class="hidden absolute inset-0 rounded-full overflow-hidden"></span>
               <span class="sd-twinkle absolute -top-1 -right-1 text-[12px] text-[#E9A99B]">✦</span>
               <span id="modalNameAvatarCheck" class="hidden absolute -bottom-0.5 -right-0.5 w-[18px] h-[18px] rounded-full bg-fresh-600 border-2 border-white grid place-items-center">
                 <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
@@ -693,12 +693,36 @@ ${g}</svg>`;
     function updateNameCard(val, typed) {
       ['', 'modal'].forEach((p) => paintNameCard(p, val, typed));
     }
-    // cute animal avatar, always the same animal for the same name
-    const ANIMALS = ['🐱', '🐶', '🐰', '🐻', '🐼', '🐨', '🦊', '🐹', '🐯', '🦁', '🐷', '🐸', '🐧', '🐥', '🐮', '🐵'];
-    function animalFor(name) {
+    // Flat vector animal avatars (no emoji): same animal for the same name
+    const AV_EYE = '#3B2420', AV_BLUSH = '#F2A3A0';
+    const avFace = (y = 22, gap = 5) => `<circle cx="${20 - gap}" cy="${y}" r="1.7" fill="${AV_EYE}"/><circle cx="${20 + gap}" cy="${y}" r="1.7" fill="${AV_EYE}"/><circle cx="${20 - gap - .6}" cy="${y - .6}" r=".55" fill="#fff"/><circle cx="${20 + gap - .6}" cy="${y - .6}" r=".55" fill="#fff"/><ellipse cx="${20 - gap - 2.6}" cy="${y + 3.6}" rx="2.3" ry="1.4" fill="${AV_BLUSH}" opacity=".7"/><ellipse cx="${20 + gap + 2.6}" cy="${y + 3.6}" rx="2.3" ry="1.4" fill="${AV_BLUSH}" opacity=".7"/>`;
+    const avMouth = (y) => `<path d="M18.2 ${y} q1.8 1.6 3.6 0" fill="none" stroke="${AV_EYE}" stroke-width="1.1" stroke-linecap="round"/>`;
+    const ANIMAL_SVGS = [
+      // cat
+      { bg: '#FDEBDD', g: `<path d="M9 20 L10.5 7 L18 13 Z M31 20 L29.5 7 L22 13 Z" fill="#E9A66B"/><path d="M11 16 L11.8 10 L15.5 13 Z M29 16 L28.2 10 L24.5 13 Z" fill="#F7C9B5"/><circle cx="20" cy="23" r="11.5" fill="#E9A66B"/><path d="M14 14 q2 3 0 5 M20 12.5 v4 M26 14 q-2 3 0 5" stroke="#D48A50" stroke-width="1.4" fill="none" stroke-linecap="round"/>${avFace(22.5)}<path d="M19 26.2 h2 l-1 1.2 z" fill="#C9605F"/>${avMouth(27.6)}` },
+      // bear
+      { bg: '#F3E4D8', g: `<circle cx="11" cy="13.5" r="4.6" fill="#A8775A"/><circle cx="29" cy="13.5" r="4.6" fill="#A8775A"/><circle cx="11" cy="13.5" r="2.3" fill="#E5C2A6"/><circle cx="29" cy="13.5" r="2.3" fill="#E5C2A6"/><circle cx="20" cy="23" r="11.5" fill="#A8775A"/><ellipse cx="20" cy="27.2" rx="5.4" ry="4" fill="#E5C2A6"/>${avFace(21.5)}<ellipse cx="20" cy="25.6" rx="1.9" ry="1.3" fill="${AV_EYE}"/>${avMouth(27.8)}` },
+      // bunny
+      { bg: '#FCE4EA', g: `<ellipse cx="15" cy="10" rx="3.3" ry="8.5" fill="#FFFFFF"/><ellipse cx="25" cy="10" rx="3.3" ry="8.5" fill="#FFFFFF"/><ellipse cx="15" cy="10.5" rx="1.5" ry="6" fill="#F6B9C2"/><ellipse cx="25" cy="10.5" rx="1.5" ry="6" fill="#F6B9C2"/><circle cx="20" cy="24.5" r="10.5" fill="#FFFFFF"/>${avFace(23.5, 4.6)}<path d="M19 27 h2 l-1 1.1 z" fill="#E38A9A"/>${avMouth(28.6)}` },
+      // panda
+      { bg: '#E4F2EA', g: `<circle cx="11" cy="14" r="4.4" fill="#3B2420"/><circle cx="29" cy="14" r="4.4" fill="#3B2420"/><circle cx="20" cy="23" r="11.5" fill="#FFFFFF"/><ellipse cx="15" cy="22.5" rx="3.2" ry="4" transform="rotate(-20 15 22.5)" fill="#3B2420"/><ellipse cx="25" cy="22.5" rx="3.2" ry="4" transform="rotate(20 25 22.5)" fill="#3B2420"/><circle cx="15.3" cy="22" r="1.3" fill="#fff"/><circle cx="24.7" cy="22" r="1.3" fill="#fff"/><ellipse cx="20" cy="26.4" rx="1.8" ry="1.2" fill="#3B2420"/><ellipse cx="12" cy="27" rx="2.2" ry="1.3" fill="${AV_BLUSH}" opacity=".7"/><ellipse cx="28" cy="27" rx="2.2" ry="1.3" fill="${AV_BLUSH}" opacity=".7"/>${avMouth(28.4)}` },
+      // fox
+      { bg: '#FFE6D2', g: `<path d="M8.5 21 L10 6.5 L18.5 13 Z M31.5 21 L30 6.5 L21.5 13 Z" fill="#E57B3A"/><path d="M10.6 15.5 L11.3 9.5 L15.5 13 Z M29.4 15.5 L28.7 9.5 L24.5 13 Z" fill="#3B2420" opacity=".85"/><path d="M8.5 20 Q20 8 31.5 20 Q31 32 20 35 Q9 32 8.5 20 Z" fill="#E57B3A"/><path d="M9.5 23 Q14 25 20 33.5 Q26 25 30.5 23 Q30 31 20 35 Q10 31 9.5 23 Z" fill="#FFF4EA"/>${avFace(22)}<ellipse cx="20" cy="28.6" rx="1.6" ry="1.2" fill="${AV_EYE}"/>` },
+      // dog
+      { bg: '#FBEFD9', g: `<circle cx="20" cy="22.5" r="11.2" fill="#EBCB9C"/><ellipse cx="9.8" cy="20" rx="3.6" ry="7.8" transform="rotate(18 9.8 20)" fill="#9A6A4B"/><ellipse cx="30.2" cy="20" rx="3.6" ry="7.8" transform="rotate(-18 30.2 20)" fill="#9A6A4B"/><ellipse cx="24.5" cy="18.5" rx="3.6" ry="3.2" fill="#D9AE78"/><ellipse cx="20" cy="27" rx="5" ry="3.6" fill="#FFF3E2"/>${avFace(21.5, 4.6)}<ellipse cx="20" cy="25.4" rx="2" ry="1.4" fill="${AV_EYE}"/>${avMouth(27.6)}` },
+      // koala
+      { bg: '#E8EDF6', g: `<circle cx="9.5" cy="16" r="6.2" fill="#9EA3B4"/><circle cx="30.5" cy="16" r="6.2" fill="#9EA3B4"/><circle cx="9.5" cy="16" r="3.4" fill="#F1E2E6"/><circle cx="30.5" cy="16" r="3.4" fill="#F1E2E6"/><circle cx="20" cy="23.5" r="11" fill="#B3B7C6"/>${avFace(21.5, 5.6)}<ellipse cx="20" cy="25.5" rx="2.6" ry="3.3" fill="#3B2420"/>` },
+      // chick
+      { bg: '#FFF4D2', g: `<path d="M18.5 11 q1.5 -4 3 0 q1.5 -3 2.5 0.5" fill="none" stroke="#F2B53A" stroke-width="1.6" stroke-linecap="round"/><circle cx="20" cy="23" r="11.5" fill="#FFD45E"/>${avFace(21.5, 4.8)}<path d="M17.6 25 L22.4 25 L20 28.4 Z" fill="#F08A2C"/>` }
+    ];
+    function animalIndex(name) {
       let h = 0;
-      for (const ch of name.trim().toLowerCase()) h = (h * 31 + ch.codePointAt(0)) >>> 0;
-      return ANIMALS[h % ANIMALS.length];
+      for (const ch of (name || '').trim().toLowerCase()) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+      return h % ANIMAL_SVGS.length;
+    }
+    function animalFor(name) {
+      const a = ANIMAL_SVGS[animalIndex(name)];
+      return `<svg viewBox="0 0 40 40" width="100%" height="100%" aria-hidden="true"><rect width="40" height="40" fill="${a.bg}"/><g transform="translate(0 1.5)">${a.g}</g></svg>`;
     }
     function paintNameCard(p, val, typed) {
       const g = (k) => document.getElementById(p ? p + k[0].toUpperCase() + k.slice(1) : k);
@@ -707,7 +731,7 @@ ${g}</svg>`;
       const had = card.classList.contains('sd-has-name');
       card.classList.toggle('sd-has-name', !!name);
       const ini = g('nameAvatarInitial');
-      ini.textContent = name ? animalFor(name) : '';
+      ini.innerHTML = name ? animalFor(name) : '';
       ini.classList.toggle('hidden', !name);
       g('nameAvatarIcon').classList.toggle('hidden', !!name);
       const chk = g('nameAvatarCheck');
@@ -1175,7 +1199,7 @@ ${g}</svg>`;
               <div class="shrink-0 w-9 text-center">
                 ${top ? `<span class="text-[24px] leading-none">${medal[idx]}</span>` : `<span class="font-sans text-[17px] font-bold text-espresso-600/70 tabular-nums">${idx + 1}</span>`}
               </div>
-              <div class="shrink-0 w-10 h-10 rounded-full grid place-items-center text-[23px] leading-none" style="background:radial-gradient(circle at 35% 30%, #fff 0%, #FDF1EE 70%, #F7E1DE 100%);box-shadow:0 4px 10px -5px rgba(182,75,80,.5), inset 0 0 0 2px rgba(255,255,255,.9)">${nm ? animalFor(nm) : '🙂'}</div>
+              <div class="shrink-0 w-10 h-10 rounded-full overflow-hidden ring-2 ring-white" style="box-shadow:0 4px 10px -5px rgba(72,43,37,.45)">${animalFor(nm)}</div>
               <div class="min-w-0 flex-1">
                 <p class="text-[14px] font-bold text-espresso-800 leading-tight truncate">${escapeHtml(nm)}${item.pending ? ' <span class="text-[10px] font-medium text-rose-600 animate-pulse">กำลังบันทึก…</span>' : ''}</p>
                 <p class="text-[11.5px] text-espresso-600 font-body leading-snug line-clamp-2">${escapeHtml(item.menuName)}${item.details ? ' · ' + escapeHtml(item.details) : ''}</p>
