@@ -118,11 +118,11 @@
     .sd-dots::before { content:''; position:absolute; inset:0; background: radial-gradient(70% 55% at 50% 30%, #FFFAF7 30%, rgba(255,250,247,.6) 70%, rgba(255,250,247,0) 100%); pointer-events:none; }
     .sd-dots > * { position: relative; }
     .sd-dots > canvas { position: absolute; }
-    .sd-checkbg { background: linear-gradient(140deg, #D9737A, #B34A4F 60%, #963A40); box-shadow: 0 12px 26px -10px rgba(179,74,79,.7), inset 0 1px 0 rgba(255,255,255,.35); animation: sd-popc .5s cubic-bezier(.3,1.6,.5,1) both; }
+    .sd-checkbg { background: linear-gradient(140deg, #5FBF7A, #2F9E55 60%, #1F7A41); box-shadow: 0 12px 26px -10px rgba(47,158,85,.7), inset 0 1px 0 rgba(255,255,255,.35); animation: sd-popc .5s cubic-bezier(.3,1.6,.5,1) both; }
     @keyframes sd-popc { from { transform: scale(0); } to { transform: scale(1); } }
     .sd-draw { stroke-dasharray: 26; stroke-dashoffset: 26; animation: sd-draw .45s .35s ease-out forwards; }
     @keyframes sd-draw { to { stroke-dashoffset: 0; } }
-    .sd-ripple { position:absolute; inset:0; border-radius:9999px; border:1.5px solid rgba(179,74,79,.35); background: rgba(233,169,155,.10); animation: sd-ripple 2s ease-out infinite; }
+    .sd-ripple { position:absolute; inset:0; border-radius:9999px; border:1.5px solid rgba(47,158,85,.35); background: rgba(95,191,122,.10); animation: sd-ripple 2s ease-out infinite; }
     @keyframes sd-ripple { from { transform: scale(.7); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
     .sd-gradtext { background: linear-gradient(90deg, #963A40, #D9737A, #C8913E, #D9737A, #963A40); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sd-grad 5s linear infinite; }
     @keyframes sd-grad { to { background-position: 300% 0; } }
