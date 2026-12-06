@@ -306,13 +306,13 @@
 
         <!-- Sweetness (hidden for drinks with noSweet) -->
         <div id="sweetBlock">
-          <label class="block text-sm font-bold text-espresso-800 mb-1.5">ระดับความหวาน</label>
+          <label class="block text-[19px] font-bold text-espresso-800 mb-2">ระดับความหวาน</label>
           <div id="sweetnessGroup" class="grid grid-cols-5 gap-1.5"></div>
         </div>
 
         <!-- Roast (only if hasRoast) -->
         <div id="roastBlock" class="hidden">
-          <label class="block text-sm font-bold text-espresso-800 mb-1.5">กาแฟคั่ว</label>
+          <label class="block text-[19px] font-bold text-espresso-800 mb-2">กาแฟคั่ว</label>
           <div id="roastGroup" class="grid grid-cols-2 gap-2"></div>
         </div>
 
@@ -824,14 +824,13 @@ ${g}</svg>`;
           <button
             type="button"
             onclick="pickOption('sweetness', '${s.id}')"
-            class="py-2 px-1 rounded-2xl border text-center transition ${
+            class="py-3 px-0.5 rounded-2xl border-2 text-center transition ${
               active
                 ? 'border-tea-700 bg-tea-700/10 text-tea-800 font-bold'
                 : 'border-latte-300 bg-white text-espresso-700'
             }"
           >
-            <div class="text-[13px] leading-tight">${s.label.replace(' ', '<br>')}</div>
-            <div class="text-[12px] opacity-75 font-body">${s.sub}</div>
+            <div class="text-[19px] font-bold leading-none tracking-tight">${s.label.replace('หวาน ', '')}</div>
           </button>
         `;
       }).join('');
@@ -843,7 +842,7 @@ ${g}</svg>`;
             <button
               type="button"
               onclick="pickOption('roast', '${r.id}')"
-              class="py-2.5 px-3 rounded-2xl border text-center text-sm transition ${
+              class="py-3 px-3 rounded-2xl border-2 text-center text-[19px] transition ${
                 active
                   ? 'border-tea-700 bg-tea-700/10 text-tea-800 font-bold'
                   : 'border-latte-300 bg-white text-espresso-700 font-medium'
