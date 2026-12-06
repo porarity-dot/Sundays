@@ -130,6 +130,7 @@
     .sd-rise { animation: sd-rise .5s ease-out both; }
     @keyframes sd-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) { .sd-beam::before, .sd-ripple, .sd-gradtext, .sd-rise, .sd-checkbg, .sd-draw { animation: none; } .sd-draw { stroke-dashoffset: 0; } .sd-gradtext { color:#278A50; background:none; } }
+    .sd-details summary::-webkit-details-marker { display: none; }
   </style>
 </head>
 <body class="min-h-screen pb-28 antialiased selection:bg-tea-700 selection:text-white">
@@ -205,8 +206,8 @@
         <!-- Section Header -->
         <div class="px-4 py-4 bg-rose-600 text-white flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold">📋 รายชื่อคนสั่งแล้ว (<span id="sectionOrderSummary">0 คน / 0 แก้ว</span>)</h2>
-            <p class="text-xs text-white/80 font-body mt-0.5">บันทึกอัตโนมัติ &bull; กดปุ่มเขียวเพื่อคัดลอกวางใน LINE</p>
+            <h2 class="text-base font-bold">🏆 คิวคนสั่งรอบนี้ <span class="ml-1 text-[12px] font-semibold bg-white/20 rounded-full px-2 py-0.5 align-middle"><span id="sectionOrderSummary">0 คน / 0 แก้ว</span></span></h2>
+            <p class="text-xs text-white/80 font-body mt-0.5">เรียงตามลำดับการสั่ง &bull; อัปเดตอัตโนมัติ</p>
           </div>
           <button
             type="button"
@@ -218,33 +219,42 @@
         </div>
 
         <!-- Ordered Items Feed -->
-        <div id="liveOrdersList" class="p-4 space-y-2 max-h-80 overflow-y-auto"></div>
+        <div id="liveOrdersList" class="p-3 space-y-2 max-h-[26rem] overflow-y-auto bg-latte-50/60"></div>
 
         <!-- LINE Message Preview & Copy Box -->
         <div class="p-4 bg-latte-50 border-t border-latte-200 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <label for="editableWebLink" class="text-xs font-bold text-espresso-800">
-              🔗 ลิงก์เว็บในข้อความชวนสั่ง:
-            </label>
-            <button
-              type="button"
-              onclick="resetWebLink()"
-              class="text-[11px] font-semibold text-caramel-700 hover:underline"
-            >
-              ใช้ลิงก์หน้านี้
-            </button>
-          </div>
-          <input
-            type="text"
-            id="editableWebLink"
-            oninput="updateWebLink(this.value)"
-            class="w-full bg-white border border-latte-300 rounded-xl px-3 py-2 text-xs text-espresso-800 focus:outline-none focus:border-caramel-600"
-          />
+          <details class="sd-details group bg-white border border-latte-200 rounded-2xl">
+            <summary class="list-none cursor-pointer select-none px-4 py-3 flex items-center justify-between gap-2 text-[13px] font-semibold text-espresso-800">
+              <span>💬 ดูตัวอย่างข้อความ LINE</span>
+              <span class="text-espresso-600 transition-transform group-open:rotate-180">⌄</span>
+            </summary>
+            <div class="px-4 pb-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <label for="editableWebLink" class="text-xs font-bold text-espresso-800">
+                  🔗 ลิงก์เว็บในข้อความชวนสั่ง:
+                </label>
+                <button
+                  type="button"
+                  onclick="resetWebLink()"
+                  class="text-[11px] font-semibold text-caramel-700 hover:underline"
+                >
+                  ใช้ลิงก์หน้านี้
+                </button>
+              </div>
+              <input
+                type="text"
+                id="editableWebLink"
+                oninput="updateWebLink(this.value)"
+                class="w-full bg-white border border-latte-300 rounded-xl px-3 py-2 text-xs text-espresso-800 focus:outline-none focus:border-caramel-600"
+              />
 
-          <div>
-            <p class="text-xs font-bold text-espresso-800 mb-1.5">ตัวอย่างข้อความสำหรับวางในกลุ่ม LINE:</p>
-            <pre id="lineMessagePreview" class="bg-espresso-900 text-latte-100 text-xs p-3.5 rounded-2xl whitespace-pre-wrap leading-relaxed font-sans border border-espresso-700 select-all overflow-x-auto"></pre>
-          </div>
+              <div>
+                <p class="text-xs font-bold text-espresso-800 mb-1.5">ตัวอย่างข้อความสำหรับวางในกลุ่ม LINE:</p>
+                <pre id="lineMessagePreview" class="bg-espresso-900 text-latte-100 text-xs p-3.5 rounded-2xl whitespace-pre-wrap leading-relaxed font-sans border border-espresso-700 select-all overflow-x-auto"></pre>
+              </div>
+
+            </div>
+          </details>
 
           <button
             type="button"
@@ -1077,22 +1087,31 @@ ${g}</svg>`;
           </div>
         `;
       } else {
+        const medal = ['🥇', '🥈', '🥉'];
+        const tier = [
+          'bg-gradient-to-r from-[#FFF4D6] to-white border-[#EBC46A]',
+          'bg-gradient-to-r from-[#F1F1F4] to-white border-[#C9C9D2]',
+          'bg-gradient-to-r from-[#F8E6DA] to-white border-[#D9A27E]'
+        ];
         listEl.innerHTML = state.orders.map((item, idx) => {
-          const detailText = item.details ? ` (${escapeHtml(item.details)})` : '';
+          const nm = (item.customerName || '').trim();
+          const top = idx < 3;
           return `
-            <div class="bg-latte-50 border border-latte-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
-              <p class="text-xs sm:text-sm text-espresso-800 min-w-0 flex-1">
-                <span class="font-bold text-caramel-700">${idx + 1}.</span>
-                <span class="font-bold">${escapeHtml(item.customerName)}</span>
-                <span>${escapeHtml(item.menuName)}${detailText}</span>
-                <span class="font-bold text-tea-700">${item.price}</span>
-                ${item.pending ? '<span class="text-[11px] text-caramel-700 font-body animate-pulse">กำลังบันทึก…</span>' : ''}
-              </p>
+            <div style="animation-delay:${Math.min(idx, 10) * 35}ms" class="mu-fade relative flex items-center gap-3 rounded-2xl border px-3 py-2.5 ${top ? tier[idx] + ' shadow-[0_6px_16px_-12px_rgba(72,43,37,.45)]' : 'bg-white border-latte-200'}">
+              <div class="shrink-0 w-9 text-center">
+                ${top ? `<span class="text-[24px] leading-none">${medal[idx]}</span>` : `<span class="font-sans text-[17px] font-bold text-espresso-600/70 tabular-nums">${idx + 1}</span>`}
+              </div>
+              <div class="shrink-0 w-9 h-9 rounded-full grid place-items-center text-white font-bold text-[15px] ${top ? 'bg-rose-600' : 'bg-rose-500/80'}">${escapeHtml(Array.from(nm)[0] || '?').toUpperCase()}</div>
+              <div class="min-w-0 flex-1">
+                <p class="text-[14px] font-bold text-espresso-800 leading-tight truncate">${escapeHtml(nm)}${item.pending ? ' <span class="text-[10px] font-medium text-rose-600 animate-pulse">กำลังบันทึก…</span>' : ''}</p>
+                <p class="text-[11.5px] text-espresso-600 font-body leading-snug line-clamp-2">${escapeHtml(item.menuName)}${item.details ? ' · ' + escapeHtml(item.details) : ''}</p>
+              </div>
+              <span class="shrink-0 font-sans text-[15px] font-bold text-rose-600 tabular-nums">฿${item.price}</span>
               <button
                 type="button"
                 onclick="confirmDeleteItem('${item.id}', '${escapeHtml(item.customerName)} - ${escapeHtml(item.menuName)}')"
                 title="ลบรายการนี้"
-                class="p-1.5 rounded-xl text-espresso-600/60 hover:text-red-600 hover:bg-red-50 transition shrink-0"
+                class="p-1 rounded-lg text-espresso-600/40 hover:text-red-600 hover:bg-red-50 transition shrink-0"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
