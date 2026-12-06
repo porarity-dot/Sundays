@@ -124,17 +124,12 @@
     .av-svg .av-spark2 { animation-delay: calc(var(--av-d, 0s) - 1.2s); }
     @keyframes av-spark { 0%,100% { opacity: 0; transform: scale(.3) rotate(0); } 50% { opacity: 1; transform: scale(1.15) rotate(45deg); } }
     .av-ring { position: relative; }
-    .av-ring::after { content: ''; position: absolute; inset: -3px; border-radius: 9999px; padding: 2px; pointer-events: none;
-      background: conic-gradient(from var(--mu-angle), transparent 0 55%, #FFE58A 70%, #fff 78%, #FFC83D 88%, transparent 100%);
-      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
-      animation: mu-spin 3.2s linear infinite; }
+    .av-ring::before, .av-ring::after { content: ''; position: absolute; inset: -4px; border-radius: 9999px; border: 2px solid rgba(255,193,61,.75); pointer-events: none; animation: sd-ring 2.2s ease-out infinite; }
+    .av-ring::after { animation-delay: 1.1s; }
     .av-pop { animation: av-pop .5s cubic-bezier(.3,1.6,.5,1) both; }
     @keyframes av-pop { 0% { transform: scale(.2) rotate(-25deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
     .sd-has-name .sd-avatar { overflow: visible; }
-    .sd-has-name .sd-avatar::after { content: ''; position: absolute; inset: -3px; border-radius: 9999px; padding: 2px; pointer-events: none;
-      background: conic-gradient(from var(--mu-angle), transparent 0 55%, #FFE58A 70%, #fff 78%, #FFC83D 88%, transparent 100%);
-      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
-      animation: mu-spin 3.2s linear infinite; }
+    .sd-has-name .sd-avatar::after { content: ''; position: absolute; inset: -5px; border-radius: 9999px; border: 2px solid rgba(255,193,61,.7); pointer-events: none; animation: sd-ring 2.2s ease-out 1.1s infinite; }
     @media (prefers-reduced-motion: reduce) { .av-svg .av-bob, .av-svg .av-blink, .av-svg .av-spark, .av-ring::after, .av-pop, .sd-has-name .sd-avatar::after { animation: none; } }
     /* Magic UI: order-list header */
     .lb-head { position: relative; background: linear-gradient(115deg, #963A40, #B64B50 35%, #C8656A 55%, #B64B50 75%, #963A40); background-size: 220% 100%; animation: lb-flow 8s ease-in-out infinite alternate; }
@@ -158,8 +153,8 @@
     #modalNameCard .sd-avatar::before { border-color: var(--acc-b); }
     #modalNameCard .sd-shine-text { background-image: linear-gradient(100deg, var(--acc-dark) 30%, var(--acc-b) 50%, var(--acc-dark) 70%); }
     #modalNameCard .sd-name-input { caret-color: var(--acc); }
-    .sd-has-name .sd-avatar::before { animation: none; opacity: 0; }
-    .sd-has-name .sd-twinkle { display: none; }
+    .sd-has-name .sd-avatar::before { border-color: rgba(255,193,61,.75); }
+    .sd-has-name .sd-twinkle { color: #FFC83D; z-index: 2; }
     .sd-has-name .sd-avatar { background: radial-gradient(circle at 35% 30%, #fff 0%, #FDF1EE 70%, #F7E1DE 100%); box-shadow: 0 6px 14px -6px rgba(182,75,80,.5), inset 0 0 0 2px rgba(255,255,255,.9); }
     #modalNameCard.sd-has-name .sd-avatar { background: radial-gradient(circle at 35% 30%, #fff 0%, var(--acc-faint) 70%, var(--acc-soft) 100%); box-shadow: 0 6px 14px -6px var(--acc), inset 0 0 0 2px rgba(255,255,255,.9); }
     @media (prefers-reduced-motion: reduce) { .sd-avatar::before, .sd-twinkle, .sd-shine-text, #nameCard:focus-within .sd-avatar, #modalNameCard:focus-within .sd-avatar { animation: none; } .sd-shine-text { color:#B64B50; background:none; } }
