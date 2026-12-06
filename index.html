@@ -187,12 +187,11 @@
     @keyframes sd-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) { .sd-beam::before, .sd-ripple, .sd-gradtext, .sd-rise, .sd-checkbg, .sd-draw { animation: none; } .sd-draw { stroke-dashoffset: 0; } .sd-gradtext { color:#278A50; background:none; } }
     .sd-details summary::-webkit-details-marker { display: none; }
-  .hot-badge{position:absolute;top:6px;left:6px;z-index:2;display:inline-flex;align-items:center;gap:3px;padding:2px 7px 2px 5px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.04em;color:#fff;background:linear-gradient(110deg,#C8494F 0%,#E9846A 45%,#FFC9A8 50%,#E9846A 55%,#C8494F 100%);background-size:250% 100%;animation:hot-shine 3s linear infinite;box-shadow:0 2px 6px -1px rgba(182,75,80,.55)}
-    .hot-badge svg{animation:hot-flick 1.4s ease-in-out infinite;transform-origin:50% 90%}
-    .hot-badge .hot-th{font-weight:400;opacity:.95;margin-left:1px}
-    @keyframes hot-shine{0%{background-position:100% 0}100%{background-position:-150% 0}}
-    @keyframes hot-flick{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.15) rotate(4deg)}}
-  
+  .hot-badge{position:absolute;top:7px;left:7px;z-index:2;display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 7px;border-radius:999px;font-size:11px;font-weight:500;letter-spacing:.02em;line-height:1.2;color:#8E3438;background:rgba(255,250,246,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(201,162,75,.55);box-shadow:0 4px 12px -4px rgba(72,43,37,.35),inset 0 1px 0 rgba(255,255,255,.9);overflow:hidden}
+    .hot-badge::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%);transform:translateX(-120%);animation:hot-sheen 4.5s ease-in-out infinite}
+    .hot-star{font-size:11px;background:linear-gradient(135deg,#E8C770,#B8862F);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 2px rgba(232,199,112,.6));animation:hot-twinkle 2.4s ease-in-out infinite}
+    @keyframes hot-sheen{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+    @keyframes hot-twinkle{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
   </style>
 </head>
 <body class="min-h-screen pb-10 antialiased selection:bg-tea-700 selection:text-white">
@@ -977,7 +976,7 @@ ${g}</svg>`;
             class="mu-fade mu-card bg-white rounded-2xl overflow-hidden border border-latte-200 shadow-[0_6px_16px_-10px_rgba(120,60,50,.35)] cursor-pointer active:scale-[0.97] flex flex-col"
           >
             <div class="relative w-full aspect-[4/5] bg-latte-100 overflow-hidden">
-              ${item.hot ? `<span class="hot-badge"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 2c.6 3.2-1.4 5-2.9 6.6C7.6 10.2 6 12 6 14.8 6 18.3 8.7 21 12 21s6-2.7 6-6.2c0-2.3-1.1-4-2.2-5.3-.3 1.5-1.1 2.6-2.3 3 .5-3.6-.3-7.4-1.5-10.5z"/></svg>HOT<span class="hot-th">นิยม</span></span>` : ''}
+              ${item.hot ? `<span class="hot-badge"><span class="hot-star">★</span>ขายดี</span>` : ''}
               <img src="${item.img}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />
             </div>
             <div class="px-2 pt-2 pb-2.5 flex-1 flex flex-col">
