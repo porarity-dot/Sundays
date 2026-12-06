@@ -1419,7 +1419,7 @@ ${g}</svg>`;
           }
           await window.liff.sendMessages([{ type: 'text', text }]);
           showToast('ส่งออเดอร์เข้ากลุ่ม LINE แล้ว ✓');
-          document.getElementById('payNote').textContent = 'ส่งข้อความเข้ากลุ่ม LINE ให้แล้ว';
+          document.getElementById('payNote').textContent = 'ทางร้านได้รับออเดอร์ในกลุ่ม LINE แล้ว';
           closeSuccessModal();
           showLineReminder();
           return;
@@ -1429,7 +1429,7 @@ ${g}</svg>`;
           liffStatus('send failed: ' + ((e && (e.code + ' ' + e.message)) || e) + ' | ' + liffSummary());
         }
       }
-      document.getElementById('payNote').textContent = '📋 คัดลอกข้อความแล้ว อย่าลืมวางในกลุ่ม LINE นะครับ';
+      document.getElementById('payNote').textContent = 'ข้อความออเดอร์พร้อมวางในกลุ่ม LINE แล้ว';
       closeSuccessModal();
       showLineReminder();
     };
