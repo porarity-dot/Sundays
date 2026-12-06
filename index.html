@@ -269,15 +269,15 @@
 
   <!-- BOTTOM-SHEET CUSTOMIZATION MODAL -->
 
-  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-espresso-900/60 backdrop-blur-xs">
-    <div class="sd-pop-in bg-latte-50 w-full max-w-lg rounded-[28px] max-h-[88vh] max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden">
+  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 bg-espresso-900/60 backdrop-blur-xs">
+    <div class="sd-pop-in bg-latte-50 w-full max-w-lg rounded-[28px] max-h-[96vh] max-h-[96dvh] flex flex-col shadow-2xl overflow-hidden">
       <!-- Modal Header -->
-      <div class="px-5 pt-5 pb-4 bg-white border-b border-latte-200 flex items-center justify-between gap-3">
+      <div class="px-4 pt-3.5 pb-3 bg-white border-b border-latte-200 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3.5 min-w-0">
-          <img id="modalDrinkImg" src="" alt="" class="w-28 h-28 rounded-3xl object-cover border border-latte-200 shrink-0 bg-latte-100 shadow-sm" />
+          <img id="modalDrinkImg" src="" alt="" class="w-20 h-20 rounded-2xl object-cover border border-latte-200 shrink-0 bg-latte-100 shadow-sm" />
           <div class="min-w-0">
             <span id="modalDrinkCat" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-latte-200 text-espresso-700"></span>
-            <h2 id="modalDrinkName" class="text-[22px] font-semibold text-espresso-800 mt-1.5 leading-snug"></h2>
+            <h2 id="modalDrinkName" class="text-[20px] font-semibold text-espresso-800 mt-1 leading-tight"></h2>
             <p id="modalDrinkBasePrice" class="text-[17px] font-semibold text-rose-600 mt-0.5"></p>
           </div>
         </div>
@@ -289,10 +289,10 @@
       </div>
 
       <!-- Modal Options -->
-      <div class="px-4 py-5 overflow-y-auto space-y-5 flex-1">
+      <div class="px-4 py-3.5 overflow-y-auto space-y-3.5 flex-1">
         <!-- Customer Name inside modal -->
         <div>
-          <label for="modalCustomerName" class="block text-[15px] font-medium text-espresso-700 mb-2">
+          <label for="modalCustomerName" class="block text-[15px] font-medium text-espresso-700 mb-1.5">
             ชื่อลูกค้า <span class="text-espresso-600/60 font-normal">(แก้วนี้)</span> <span class="text-rose-600">*</span>
           </label>
           <input
@@ -300,31 +300,31 @@
             id="modalCustomerName"
             oninput="saveCustomerName(this.value)"
             placeholder="กรอกชื่อเล่นของคุณ เช่น นัท, หวานใจ..."
-            class="w-full h-14 bg-white border-[1.5px] border-latte-300 rounded-2xl px-4 text-[17px] text-espresso-800 placeholder:text-espresso-600/50 placeholder:text-[15px] focus:outline-none focus:border-rose-600 focus:ring-4 focus:ring-rose-100 transition"
+            class="w-full h-12 bg-white border-[1.5px] border-latte-300 rounded-2xl px-4 text-[17px] text-espresso-800 placeholder:text-espresso-600/50 placeholder:text-[15px] focus:outline-none focus:border-rose-600 focus:ring-4 focus:ring-rose-100 transition"
           />
         </div>
 
         <!-- Sweetness (hidden for drinks with noSweet) -->
         <div id="sweetBlock">
-          <div class="flex items-baseline justify-between mb-2.5"><span class="text-[19px] font-semibold text-espresso-800">ระดับความหวาน</span><span class="text-[13px] text-espresso-600/70">เลือก 1 อย่าง</span></div>
+          <div class="flex items-baseline justify-between mb-2"><span class="text-[19px] font-semibold text-espresso-800">ระดับความหวาน</span><span class="text-[13px] text-espresso-600/70">เลือก 1 อย่าง</span></div>
           <div id="sweetnessGroup" class="grid grid-cols-5 gap-1.5 pt-1"></div>
         </div>
 
         <!-- Roast (only if hasRoast) -->
         <div id="roastBlock" class="hidden">
-          <div class="flex items-baseline justify-between mb-2.5"><span class="text-[19px] font-semibold text-espresso-800">กาแฟคั่ว</span><span class="text-[13px] text-espresso-600/70">เลือก 1 อย่าง</span></div>
+          <div class="flex items-baseline justify-between mb-2"><span class="text-[19px] font-semibold text-espresso-800">กาแฟคั่ว</span><span class="text-[13px] text-espresso-600/70">เลือก 1 อย่าง</span></div>
           <div id="roastGroup" class="grid grid-cols-2 gap-2.5"></div>
         </div>
 
         <!-- Milk (only if hasMilk) -->
         <div id="milkBlock" class="hidden">
-          <div class="flex items-baseline justify-between mb-2.5"><span class="text-[17px] font-semibold text-espresso-800">ชนิดนม</span><span class="text-[13px] text-espresso-600/70">เลือก 1 อย่าง</span></div>
+          <div class="flex items-baseline justify-between mb-2"><span class="text-[17px] font-semibold text-espresso-800">ชนิดนม</span><span class="text-[13px] text-espresso-600/70">เลือก 1 อย่าง</span></div>
           <div id="milkGroup" class="grid grid-cols-2 gap-2.5"></div>
         </div>
       </div>
 
       <!-- Modal Footer: Qty + Submit -->
-      <div class="p-4 bg-white border-t border-latte-200 flex items-center gap-3">
+      <div class="px-4 py-3 bg-white border-t border-latte-200 flex items-center gap-3">
         <div class="flex items-center bg-latte-100 rounded-2xl p-1 border border-latte-300">
           <button type="button" onclick="adjustModalQty(-1)" class="w-10 h-11 rounded-xl bg-white text-espresso-800 font-medium text-[20px] shadow-2xs active:scale-90">-</button>
           <span id="modalQtyValue" class="w-9 text-center font-semibold text-[18px] tabular-nums text-espresso-800">1</span>
@@ -822,14 +822,13 @@ ${g}</svg>`;
         const active = state.modal.sweetness === s.id;
         return `
           <button type="button" onclick="pickOption('sweetness', '${s.id}')"
-            class="relative ${s.tint} rounded-[22px] border-2 pt-2.5 pb-2 px-0.5 flex flex-col items-center text-center transition active:scale-95 ${
+            class="relative ${s.tint} rounded-[20px] border-2 pt-2 pb-2 px-0.5 flex flex-col items-center text-center transition active:scale-95 ${
               active ? 'border-rose-600 shadow-md shadow-rose-600/20 -translate-y-0.5' : 'border-transparent'
             }">
             ${active ? '<span class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center shadow ring-2 ring-white"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>' : ''}
             <span class="text-[17px] font-semibold text-espresso-800 tabular-nums leading-none">${s.label.replace('หวาน ', '')}</span>
-            <span class="text-[26px] leading-none my-1.5">${s.icon}</span>
+            <span class="text-[22px] leading-none my-1">${s.icon}</span>
             <span class="text-[11px] font-medium leading-tight whitespace-nowrap tracking-tight ${active ? 'text-rose-700' : 'text-espresso-800'}">${s.name}</span>
-            <span class="text-[9.5px] leading-tight whitespace-nowrap tracking-tight text-espresso-600/70 mt-0.5">(${s.sub})</span>
           </button>`;
       }).join('');
 
@@ -840,7 +839,7 @@ ${g}</svg>`;
             <button
               type="button"
               onclick="pickOption('roast', '${r.id}')"
-              class="relative py-2.5 px-3 rounded-2xl border-2 flex flex-col items-center transition active:scale-95 ${
+              class="relative py-2 px-3 rounded-2xl border-2 flex flex-col items-center transition active:scale-95 ${
                 active ? 'border-rose-600 bg-rose-50 shadow-md shadow-rose-600/15' : 'border-transparent bg-latte-200/60'
               }"
             >${active ? '<span class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center shadow ring-2 ring-white"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>' : ''}<span class="text-[19px] font-semibold leading-tight ${active ? 'text-rose-700' : 'text-espresso-800'}">${r.label}</span><span class="text-[13px] text-espresso-600/80 leading-tight mt-0.5">${r.sub}</span></button>
@@ -855,7 +854,7 @@ ${g}</svg>`;
             <button
               type="button"
               onclick="pickOption('milk', '${m.id}')"
-              class="relative py-2 px-3 rounded-2xl border-[1.5px] flex flex-col items-center justify-center transition active:scale-95 ${
+              class="relative py-1.5 px-3 rounded-2xl border-[1.5px] flex flex-col items-center justify-center transition active:scale-95 ${
                 active ? 'border-rose-600 bg-rose-50 shadow-md shadow-rose-600/15' : 'border-latte-300 bg-white'
               }"
             >
