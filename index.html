@@ -507,7 +507,7 @@
           <span class="text-[13px] text-espresso-700"><span id="doneName" class="font-semibold text-espresso-800"></span> · <span id="doneCups"></span> แก้ว</span>
         </div>
         <p id="payNote" class="sd-rise mt-3 text-[12px] text-espresso-600 font-body" style="animation-delay:.5s"></p>
-        <button type="button" onclick="finishOrderFlow()" class="sd-rise mu-shimmer mt-6 w-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-[17px] py-3.5 rounded-full shadow-lg shadow-rose-600/30 active:scale-[0.98] transition" style="animation-delay:.55s"><span>เสร็จแล้ว</span></button>
+        <button type="button" id="finishBtn" onclick="finishOrderFlow()" class="disabled:opacity-70 sd-rise mu-shimmer mt-6 w-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-[17px] py-3.5 rounded-full shadow-lg shadow-rose-600/30 active:scale-[0.98] transition" style="animation-delay:.55s"><span>เสร็จแล้ว</span></button>
         <p class="mt-5 font-serif text-[15px] font-semibold text-rose-600 leading-none">Sunday's</p>
         <p class="mt-1 text-[9px] tracking-[0.22em] text-[#A88E8A]">A LITTLE PAUSE, A LOVELY SIP</p>
       </div>
@@ -672,6 +672,7 @@ ${g}</svg>`;
       appId: 'default-app-id',
       firebaseOk: false,
       sheetOk: false,
+      cart: [], // this customer's cups, saved only when they tap "เสร็จแล้ว"
       pending: [] // orders shown right away while they are still being saved to the Sheet
     };
 
@@ -1166,42 +1167,46 @@ ${g}</svg>`;
         });
       }
 
+      // Not saved yet: the order is only saved + sent to LINE when the customer taps "เสร็จแล้ว"
+      state.cart = (state.cart || []).concat(newRecords);
+      closeCustomModal();
+      btn.disabled = false;
+      const cartItems = state.cart.map((r, idx) => ({ id: `cart_${idx}`, ...r }));
+      document.getElementById('modalLineMessageBox').textContent = buildExactLineMessage(state.orders.concat(cartItems));
+      renderMyOrderSummary(customerName, cartItems);
+      const successModal = document.getElementById('successCopyModal');
+      successModal.classList.remove('hidden');
+      successModal.classList.add('flex');
+    };
+
+    // Save the cart (Sheet / Firebase / phone). Returns true when saved.
+    async function commitCart() {
+      const newRecords = (state.cart || []).slice();
+      if (!newRecords.length) return true;
+      const now = Date.now();
       try {
         if (window.SHEET_API_URL && (state.sheetOk || !state.firebaseOk)) {
-          // show the order immediately, then save it to the Sheet in the background (with retries)
           const batch = newRecords.map((r, idx) => ({ id: `pending_${now}_${idx}`, pending: true, ...r }));
           state.pending.push(...batch);
           applySheetOrders(state.orders.filter((o) => !o.pending));
-          saveToSheetInBackground(newRecords, batch);
+          const ok = await saveToSheetInBackground(newRecords, batch);
+          if (!ok) return false;
         } else if (state.firebaseOk && state.db && state.user) {
           const colRef = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'sunday_coffee_orders');
-          for (const rec of newRecords) {
-            await addDoc(colRef, rec);
-          }
+          for (const rec of newRecords) await addDoc(colRef, rec);
         } else {
           const localAdds = newRecords.map((r, idx) => ({ id: `local_${now}_${idx}`, ...r }));
           state.orders = [...state.orders, ...localAdds];
           saveOrdersCache();
           renderOrdersAndPreview();
         }
-
-        closeCustomModal();
-        // Ensure immediate preview has the newly submitted items even before snapshot fires
-        const previewList = state.orders.length > 0
-          ? state.orders
-          : newRecords.map((r, idx) => ({ id: `tmp_${idx}`, ...r }));
-        document.getElementById('modalLineMessageBox').textContent = buildExactLineMessage(previewList);
-        renderMyOrderSummary(customerName, previewList);
-        const successModal = document.getElementById('successCopyModal');
-        successModal.classList.remove('hidden');
-        successModal.classList.add('flex');
+        state.cart = [];
+        return true;
       } catch (err) {
-        console.error('Order submit error:', err);
-        showToast('บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
-      } finally {
-        btn.disabled = false;
+        console.error('Order save error:', err);
+        return false;
       }
-    };
+    }
 
     function renderMyOrderSummary(name, list) {
       const key = (name || '').trim();
@@ -1467,25 +1472,25 @@ ${g}</svg>`;
             if (records.every((rec) => current.some((o) => sameOrder(o, rec)))) {
               state.pending = state.pending.filter((p) => !batch.includes(p));
               applySheetOrders(current);
-              return;
+              return true;
             }
           }
           const list = await sheetCall({ action: 'add', records });
           state.pending = state.pending.filter((p) => !batch.includes(p));
           applySheetOrders(list);
           if (!state.sheetOk) initSheetSafely();
-          return;
+          return true;
         } catch (err) {
           console.warn('Saving order failed, attempt ' + (attempt + 1), err);
         }
       }
       state.pending = state.pending.filter((p) => !batch.includes(p));
       applySheetOrders(state.orders.filter((o) => !o.pending));
-      showToast('บันทึกออเดอร์ไม่สำเร็จ (เน็ตหลุด) กรุณาสั่งใหม่อีกครั้ง');
+      return false;
     }
 
     window.addEventListener('beforeunload', (e) => {
-      if (state.pending.length) { e.preventDefault(); e.returnValue = ''; }
+      if (state.pending.length || (state.cart && state.cart.length)) { e.preventDefault(); e.returnValue = ''; }
     });
 
     function applySheetOrders(list) {
@@ -1652,29 +1657,30 @@ ${g}</svg>`;
         showToast('คัดลอกข้อความแล้ว ✓');
         return;
       }
-      if (window.liff && !liffCanSend()) liffStatus('not sending: ' + (liffReady ? '' : 'not LIFF client ') + liffSummary());
-      if (liffCanSend() && text.length <= 5000) {
-        try {
-          if (window.liff.permission) {
-            const st = await window.liff.permission.query('chat_message.write');
-            if (st.state === 'prompt') await window.liff.permission.requestAll();
-          }
-          await window.liff.sendMessages([{ type: 'text', text }]);
-          showToast('ส่งออเดอร์เข้ากลุ่ม LINE แล้ว ✓');
-          document.getElementById('payNote').textContent = 'ทางร้านได้รับออเดอร์ในกลุ่ม LINE แล้ว';
-          closeSuccessModal();
-          showLineReminder();
-          return;
-        } catch (e) {
-          console.warn('LIFF send failed, falling back to copy', e);
-          showToast('ส่งอัตโนมัติไม่ได้ (' + ((e && (e.code || e.message)) || 'error') + ') คัดลอกให้แล้ว วางเองในกลุ่มนะครับ');
-          liffStatus('send failed: ' + ((e && (e.code + ' ' + e.message)) || e) + ' | ' + liffSummary());
-        }
-      }
-      document.getElementById('payNote').textContent = 'ออเดอร์ส่งในกลุ่ม LINE ให้เรียบร้อยแล้ว';
+      // saving + LINE send happen on "เสร็จแล้ว"
+      state.lineText = text;
       closeSuccessModal();
       showLineReminder();
     };
+
+    async function sendCartToLine(text) {
+      if (!(window.liff && liffCanSend()) || !text || text.length > 5000) {
+        if (window.liff && !liffCanSend()) liffStatus('not sending: ' + (liffReady ? '' : 'not LIFF client ') + liffSummary());
+        return false;
+      }
+      try {
+        if (window.liff.permission) {
+          const st = await window.liff.permission.query('chat_message.write');
+          if (st.state === 'prompt') await window.liff.permission.requestAll();
+        }
+        await window.liff.sendMessages([{ type: 'text', text }]);
+        return true;
+      } catch (e) {
+        console.warn('LIFF send failed', e);
+        liffStatus('send failed: ' + ((e && (e.code + ' ' + e.message)) || e) + ' | ' + liffSummary());
+        return false;
+      }
+    }
 
     function sdConfetti() {
       const c = document.getElementById('sdConfetti');
@@ -1706,7 +1712,7 @@ ${g}</svg>`;
     function showLineReminder() {
       const nm = (state.customerName || '').trim();
       document.getElementById('doneName').textContent = nm || 'ออเดอร์ของคุณ';
-      const cups = state.orders.filter((o) => (o.customerName || '').trim() === nm).length;
+      const cups = (state.cart || []).length || state.orders.filter((o) => (o.customerName || '').trim() === nm).length;
       document.getElementById('doneCups').textContent = cups || 1;
       const el = document.getElementById('lineReminder');
       el.classList.remove('hidden');
@@ -1722,7 +1728,23 @@ ${g}</svg>`;
       el.classList.remove('flex');
     };
 
-    window.finishOrderFlow = function () {
+    window.finishOrderFlow = async function () {
+      const btn = document.getElementById('finishBtn');
+      if (btn) { btn.disabled = true; btn.querySelector('span').textContent = 'กำลังบันทึกออเดอร์…'; }
+      const text = state.lineText;
+      const saved = await commitCart();
+      if (!saved) {
+        if (btn) { btn.disabled = false; btn.querySelector('span').textContent = 'เสร็จแล้ว'; }
+        showToast('บันทึกออเดอร์ไม่สำเร็จ (เน็ตหลุด) กดเสร็จแล้วอีกครั้งนะครับ');
+        return;
+      }
+      if (btn) btn.querySelector('span').textContent = 'กำลังส่งเข้า LINE…';
+      const sent = await sendCartToLine(text);
+      if (!sent && text) {
+        // not in LINE app: copy again so the customer can paste it
+        try { const h = document.getElementById('clipboardHelper'); h.value = text; h.select(); document.execCommand('copy'); } catch (_) {}
+      }
+      if (btn) { btn.disabled = false; btn.querySelector('span').textContent = 'เสร็จแล้ว'; }
       closeLineReminder();
       const d = document.getElementById('doneScreen');
       d.classList.remove('hidden'); d.classList.add('flex');
