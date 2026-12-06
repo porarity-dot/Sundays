@@ -834,12 +834,11 @@ ${g}</svg>`;
         const active = state.modal.sweetness === s.id;
         return `
           <button type="button" onclick="pickOption('sweetness', '${s.id}')"
-            class="relative ${s.tint} rounded-[20px] border-2 pt-2 pb-2 px-0.5 flex flex-col items-center text-center transition active:scale-95 ${
+            class="relative ${s.tint} rounded-[20px] border-2 py-3 px-0.5 flex flex-col items-center text-center transition active:scale-95 ${
               active ? 'opt-on border-rose-600/40 shadow-lg shadow-rose-600/25' : 'border-transparent'
             }">
             ${active ? '<span class="opt-check absolute -top-1.5 -right-1.5 w-5 h-5 z-10 rounded-full bg-rose-600 text-white flex items-center justify-center shadow ring-2 ring-white"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>' : ''}
-            <span class="text-[17px] font-normal text-espresso-800 tabular-nums leading-none">${s.label.replace('หวาน ', '')}</span>
-            <span class="text-[20px] leading-none my-1 ${active ? 'opt-icon-on' : ''}">${s.icon}</span>
+            <span class="text-[17px] font-normal text-espresso-800 tabular-nums leading-none mb-1.5">${s.label.replace('หวาน ', '')}</span>
             <span class="text-[13px] font-light leading-tight whitespace-nowrap tracking-tighter ${active ? 'opt-blur font-normal' : ''} ${active ? 'text-rose-700' : 'text-espresso-800'}">${s.name}</span>
           </button>`;
       }).join('');
