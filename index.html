@@ -100,14 +100,14 @@
       radial-gradient(rgba(200,101,106,.07) 1px, transparent 1.2px),
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .35 0 0 0 0 .3 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
       background-size: 10px 10px, 120px 120px; }
-    #nameCard { transition: transform .25s ease, box-shadow .25s ease; }
-    #nameCard:focus-within { transform: translateY(-2px); }
+    #nameCard, #modalNameCard { transition: transform .25s ease, box-shadow .25s ease; }
+    #nameCard:focus-within, #modalNameCard:focus-within { transform: translateY(-2px); }
     .sd-avatar { background: linear-gradient(140deg, #D9737A 0%, #B64B50 55%, #963A40 100%); box-shadow: 0 6px 14px -4px rgba(182,75,80,.55), inset 0 1px 0 rgba(255,255,255,.35); }
     .sd-avatar::before { content:''; position:absolute; inset:-5px; border-radius:9999px; border:2px solid rgba(200,101,106,.45); animation: sd-ring 2.2s ease-out infinite; }
     @keyframes sd-ring { 0% { transform: scale(.85); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
     .sd-twinkle { animation: sd-twinkle 1.8s ease-in-out infinite; }
     @keyframes sd-twinkle { 0%,100% { transform: scale(.6) rotate(0); opacity:.4; } 50% { transform: scale(1.15) rotate(30deg); opacity:1; } }
-    #nameCard:focus-within .sd-avatar { animation: sd-wiggle .5s ease; }
+    #nameCard:focus-within .sd-avatar, #modalNameCard:focus-within .sd-avatar { animation: sd-wiggle .5s ease; }
     @keyframes sd-wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-12deg) scale(1.06); } 60% { transform: rotate(9deg) scale(1.06); } }
     .sd-bump { animation: sd-bump .28s ease !important; }
     @keyframes sd-bump { 50% { transform: scale(1.14); } }
@@ -117,7 +117,7 @@
     .sd-name-input { caret-color: #C8656A; letter-spacing: .01em; }
     .sd-has-name .sd-avatar::before { animation: none; opacity: 0; }
     .sd-has-name .sd-twinkle { display: none; }
-    @media (prefers-reduced-motion: reduce) { .sd-avatar::before, .sd-twinkle, .sd-shine-text, #nameCard:focus-within .sd-avatar { animation: none; } .sd-shine-text { color:#B64B50; background:none; } }
+    @media (prefers-reduced-motion: reduce) { .sd-avatar::before, .sd-twinkle, .sd-shine-text, #nameCard:focus-within .sd-avatar, #modalNameCard:focus-within .sd-avatar { animation: none; } .sd-shine-text { color:#B64B50; background:none; } }
     .sd-send { background: linear-gradient(180deg, #C8656A 0%, #B64B50 100%); box-shadow: 0 10px 22px -10px rgba(182,75,80,.7), inset 0 1px 0 rgba(255,255,255,.25); }
     .sd-cupmascot { animation: sd-bob 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
     @keyframes sd-bob { 0%,100% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(4deg) translateY(-3px); } }
@@ -302,18 +302,23 @@
 
       <!-- Modal Options -->
       <div class="px-4 py-3.5 overflow-y-auto space-y-3.5 flex-1">
-        <!-- Customer Name inside modal -->
-        <div>
-          <label for="modalCustomerName" class="block text-[17px] font-semibold text-espresso-800 mb-2">
-            ชื่อลูกค้า <span class="text-[13px] text-espresso-600/70 font-normal">(แก้วนี้)</span> <span class="text-rose-600">*</span>
-          </label>
-          <input
-            type="text"
-            id="modalCustomerName"
-            oninput="saveCustomerName(this.value)"
-            placeholder="กรอกชื่อเล่นของคุณ เช่น นัท, หวานใจ..."
-            class="w-full h-12 bg-white border-[1.5px] border-latte-300 rounded-2xl px-4 text-[17px] text-espresso-800 placeholder:text-espresso-600/50 placeholder:text-[15px] focus:outline-none focus:border-rose-600 focus:ring-4 focus:ring-rose-100 transition"
-          />
+        <!-- Customer Name inside modal (same animated card as the main page) -->
+        <div id="modalNameCard" class="relative sd-name rounded-[22px] p-[2px]">
+          <div class="sd-paper rounded-[20px] px-3 py-2.5 flex items-center gap-3">
+            <div id="modalNameAvatar" class="sd-avatar shrink-0 relative w-11 h-11 rounded-full text-white grid place-items-center" aria-hidden="true">
+              <svg id="modalNameAvatarIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.6 4.6-5.5 8-5.5s6.5 1.9 8 5.5"/></svg>
+              <span id="modalNameAvatarInitial" class="hidden font-serif text-[20px] font-bold leading-none"></span>
+              <span class="sd-twinkle absolute -top-1 -right-1 text-[12px] text-[#E9A99B]">✦</span>
+              <span id="modalNameAvatarCheck" class="hidden absolute -bottom-0.5 -right-0.5 w-[18px] h-[18px] rounded-full bg-fresh-600 border-2 border-white grid place-items-center">
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+              </span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <label id="modalNameLabel" for="modalCustomerName" class="block text-[13px] font-semibold tracking-wide"></label>
+              <input type="text" id="modalCustomerName" oninput="saveCustomerName(this.value)" autocomplete="nickname" placeholder="เช่น นัท, หวานใจ" class="sd-name-input w-full bg-transparent text-[17px] font-bold text-rose-700 placeholder:font-normal placeholder:text-[15px] placeholder-espresso-600/40 focus:outline-none" />
+            </div>
+            <span id="modalNameChip" class="shrink-0 text-[13px] leading-tight text-right"></span>
+          </div>
         </div>
 
         <!-- Sweetness (hidden for drinks with noSweet) -->
@@ -656,20 +661,29 @@ ${g}</svg>`;
     }
 
     function updateNameCard(val, typed) {
-      const card = document.getElementById('nameCard'); if (!card) return;
+      ['', 'modal'].forEach((p) => paintNameCard(p, val, typed));
+    }
+    function paintNameCard(p, val, typed) {
+      const g = (k) => document.getElementById(p ? p + k[0].toUpperCase() + k.slice(1) : k);
+      const card = g('nameCard'); if (!card) return;
       const name = (val || '').trim();
       const had = card.classList.contains('sd-has-name');
       card.classList.toggle('sd-has-name', !!name);
-      const ini = document.getElementById('nameAvatarInitial');
+      const ini = g('nameAvatarInitial');
       ini.textContent = name ? Array.from(name)[0].toUpperCase() : '';
       ini.classList.toggle('hidden', !name);
-      document.getElementById('nameAvatarIcon').classList.toggle('hidden', !!name);
-      const chk = document.getElementById('nameAvatarCheck');
+      g('nameAvatarIcon').classList.toggle('hidden', !!name);
+      const chk = g('nameAvatarCheck');
       chk.classList.toggle('hidden', !name); chk.classList.toggle('grid', !!name);
-      document.getElementById('nameLabel').innerHTML = name ? '<span class="sd-shine-text">สวัสดีครับ ออเดอร์จะใช้ชื่อนี้</span> 👋' : '<span class="sd-shine-text">ก่อนสั่ง ใส่ชื่อเล่นของคุณ</span> ✍️';
-      document.getElementById('nameChip').innerHTML = name ? '<span class="inline-block px-2 py-1 rounded-full bg-fresh-50 text-fresh-700 font-semibold">✓ จำแล้ว</span>' : 'จำชื่อ<br/>ให้อัตโนมัติ';
+      if (p) {
+        g('nameLabel').innerHTML = name ? '<span class="sd-shine-text">ชื่อลูกค้า (แก้วนี้)</span> 👋' : '<span class="sd-shine-text">ใส่ชื่อเล่นของคุณก่อนนะ</span> <span class="text-rose-600">*</span> ✍️';
+        g('nameChip').innerHTML = name ? '<span class="inline-block px-2 py-1 rounded-full bg-fresh-50 text-fresh-700 font-medium">✓ จำแล้ว</span>' : '';
+      } else {
+        g('nameLabel').innerHTML = name ? '<span class="sd-shine-text">สวัสดีครับ ออเดอร์จะใช้ชื่อนี้</span> 👋' : '<span class="sd-shine-text">ก่อนสั่ง ใส่ชื่อเล่นของคุณ</span> ✍️';
+        g('nameChip').innerHTML = name ? '<span class="inline-block px-2 py-1 rounded-full bg-fresh-50 text-fresh-700 font-semibold">✓ จำแล้ว</span>' : 'จำชื่อ<br/>ให้อัตโนมัติ';
+      }
       if (name && !had) { chk.classList.remove('sd-pop'); void chk.offsetWidth; chk.classList.add('sd-pop'); }
-      if (typed) { const av = document.getElementById('nameAvatar'); av.classList.remove('sd-bump'); void av.offsetWidth; av.classList.add('sd-bump'); }
+      if (typed) { const av = g('nameAvatar'); av.classList.remove('sd-bump'); void av.offsetWidth; av.classList.add('sd-bump'); }
     }
 
     window.saveCustomerName = function (val) {
@@ -810,6 +824,7 @@ ${g}</svg>`;
       document.getElementById('modalDrinkName').textContent = drink.name;
       document.getElementById('modalDrinkBasePrice').textContent = `เริ่มต้น ${drink.price} ฿`;
       document.getElementById('modalCustomerName').value = state.customerName;
+      paintNameCard('modal', state.customerName, false);
 
       document.getElementById('sweetBlock').classList.toggle('hidden', !!drink.noSweet);
       document.getElementById('roastBlock').classList.toggle('hidden', !drink.hasRoast);
