@@ -327,7 +327,7 @@
           </div>
         </div>
 
-        <!-- Sweetness (hidden for drinks with noSweet) -->
+        <!-- Sweetness (apple/peach tea: only หวานปกติ / ไม่ใส่น้ำเชื่อม) -->
         <div id="sweetBlock">
           <div class="flex items-baseline justify-between mb-2"><span class="text-[17px] font-semibold text-espresso-800">ระดับความหวาน</span><span class="text-[13px] text-espresso-600/70">เลือก 1 อย่าง</span></div>
           <div id="sweetnessGroup" class="grid grid-cols-5 gap-1.5 pt-1"></div>
@@ -595,6 +595,11 @@ ${g}</svg>`;
       { id: 'หวาน 100%', label: 'หวาน 100%', icon: '🍯', name: 'หวานปกติ', sub: 'สูตรร้าน', tint: 'bg-rose-100/80' },
       { id: 'หวาน 150%', label: 'หวาน 150%', icon: '✨', name: 'หวานฉ่ำ', sub: 'หวานสะใจ', tint: 'bg-rose-100' }
     ];
+    // ชาแอปเปิ้ล / ชาพีช: only normal sweetness or no syrup
+    const TEA_SWEET_LEVELS = [
+      { id: 'หวานปกติ', label: '100%', name: 'หวานปกติ' },
+      { id: 'ไม่ใส่น้ำเชื่อม', label: '0%', name: 'ไม่ใส่น้ำเชื่อม' }
+    ];
     const ROAST_LEVELS = [
       { id: 'คั่วกลาง', label: 'คั่วกลาง', sub: 'หอมละมุน ไม่ขม' },
       { id: 'คั่วเข้ม', label: 'คั่วเข้ม', sub: 'เข้มข้น ถึงใจ' }
@@ -837,7 +842,7 @@ ${g}</svg>`;
       state.activeDrink = drink;
       applyAccent(drink.id);
       state.modal = {
-        sweetness: drink.noSweet ? '' : 'หวาน 0%',
+        sweetness: drink.noSweet ? 'หวานปกติ' : 'หวาน 0%',
         roast: drink.hasRoast ? 'คั่วกลาง' : '',
         milk: drink.hasMilk ? 'นมสด' : '',
         qty: 1
@@ -851,7 +856,6 @@ ${g}</svg>`;
       document.getElementById('modalCustomerName').value = state.customerName;
       paintNameCard('modal', state.customerName, false);
 
-      document.getElementById('sweetBlock').classList.toggle('hidden', !!drink.noSweet);
       document.getElementById('roastBlock').classList.toggle('hidden', !drink.hasRoast);
       document.getElementById('milkBlock').classList.toggle('hidden', !drink.hasMilk);
 
@@ -870,11 +874,16 @@ ${g}</svg>`;
     };
 
     function renderModalChoices() {
-      document.getElementById('sweetnessGroup').innerHTML = SWEETNESS_LEVELS.map((s, idx) => {
+      const levels = state.activeDrink?.noSweet ? TEA_SWEET_LEVELS : SWEETNESS_LEVELS;
+      const tints = state.activeDrink?.noSweet ? [20, 6] : [5, 10, 16, 23, 32];
+      const sg = document.getElementById('sweetnessGroup');
+      sg.classList.toggle('grid-cols-5', !state.activeDrink?.noSweet);
+      sg.classList.toggle('grid-cols-2', !!state.activeDrink?.noSweet);
+      sg.innerHTML = levels.map((s, idx) => {
         const active = state.modal.sweetness === s.id;
         return `
           <button type="button" onclick="pickOption('sweetness', '${s.id}')"
-            style="background:color-mix(in srgb, var(--acc) ${[5, 10, 16, 23, 32][idx]}%, #fff)" class="relative rounded-[20px] border-2 py-3 px-0.5 flex flex-col items-center text-center transition active:scale-95 ${
+            style="background:color-mix(in srgb, var(--acc) ${tints[idx]}%, #fff)" class="relative rounded-[20px] border-2 py-3 px-0.5 flex flex-col items-center text-center transition active:scale-95 ${
               active ? 'opt-on border-[color:var(--acc-b)] shadow-lg' : 'border-transparent'
             }">
             ${active ? '<span class="opt-check absolute -top-1.5 -right-1.5 w-5 h-5 z-10 rounded-full bg-[color:var(--acc)] text-white flex items-center justify-center shadow ring-2 ring-white"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>' : ''}
@@ -952,7 +961,7 @@ ${g}</svg>`;
 
       const sweetText = state.modal.sweetness;
       // the sales log has no 150% level yet: count it as 100% there
-      const sweetLog = state.modal.sweetness === 'หวาน 150%' ? 'หวาน 100%' : state.modal.sweetness;
+      const sweetLog = state.activeDrink?.noSweet ? '' : (state.modal.sweetness === 'หวาน 150%' ? 'หวาน 100%' : state.modal.sweetness);
 
       saveCustomerName(customerName);
 
