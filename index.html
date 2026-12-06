@@ -140,16 +140,16 @@
     <!-- TOP BAR -->
     <div class="sticky top-0 z-30 bg-latte-100/90 backdrop-blur-md px-4 py-2.5 grid grid-cols-[1fr_auto_1fr] items-center">
       <div>
-        <div class="inline-flex items-center gap-1.5 text-[12px] font-medium text-espresso-600" title="สถานะการเชื่อมต่อ">
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-medium text-espresso-600" title="สถานะการเชื่อมต่อ">
           <span class="relative flex w-2 h-2"><span class="absolute inset-0 rounded-full bg-fresh-500 opacity-60 animate-ping"></span><span id="syncDot" class="relative w-2 h-2 rounded-full bg-fresh-600"></span></span>
           <span id="syncText" class="whitespace-nowrap">เปิดรับออเดอร์</span>
         </div>
       </div>
       <h1 class="font-serif text-[28px] leading-none font-bold text-rose-600 tracking-tight">Sunday's</h1>
       <div class="flex justify-end">
-        <button type="button" onclick="scrollToOrders()" aria-label="ดูรายการที่สั่งแล้ว" class="relative inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white text-[13px] font-semibold rounded-full pl-3 pr-2 py-1.5 shadow-sm shadow-rose-600/30 active:scale-95 transition whitespace-nowrap">
+        <button type="button" onclick="scrollToOrders()" aria-label="ดูรายการที่สั่งแล้ว" class="relative inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-semibold rounded-full pl-3 pr-2 py-1.5 shadow-sm shadow-rose-600/30 active:scale-95 transition whitespace-nowrap">
           ดูรายการ
-          <span id="headerCupCount" class="min-w-[20px] h-[20px] px-1 rounded-full bg-white text-rose-600 text-[12px] font-bold grid place-items-center">0</span>
+          <span id="headerCupCount" class="min-w-[20px] h-[20px] px-1 rounded-full bg-white text-rose-600 text-[11px] font-bold grid place-items-center">0</span>
         </button>
       </div>
     </div>
@@ -160,7 +160,7 @@
       <div class="relative min-h-[250px] flex flex-col justify-center pr-[46%]">
         <h2 class="font-serif text-[26px] leading-[1.1] font-semibold text-espresso-800">A little pause,<br/>a lovely sip.</h2>
         <svg class="mt-1 ml-10" width="110" height="14" viewBox="0 0 110 14" fill="none"><path d="M2 11 C 30 2, 70 2, 108 6" stroke="#C8656A" stroke-width="2" stroke-linecap="round"/></svg>
-        <p class="mt-3 text-[14px] text-espresso-700 font-body leading-relaxed">หยุดสักนิด... แล้วจิบความสุข<br/>กับ Sunday's <span class="text-rose-500">♡</span></p>
+        <p class="mt-3 text-[13px] text-espresso-700 font-body leading-relaxed">หยุดสักนิด... แล้วจิบความสุข<br/>กับ Sunday's <span class="text-rose-500">♡</span></p>
         <div class="flex gap-1.5 mt-5">
           <span class="w-2 h-2 rounded-full bg-rose-500"></span><span class="w-2 h-2 rounded-full bg-white/80"></span><span class="w-2 h-2 rounded-full bg-white/80"></span>
         </div>
@@ -172,16 +172,16 @@
           <div id="nameAvatar" class="sd-avatar shrink-0 relative w-12 h-12 rounded-full text-white grid place-items-center" aria-hidden="true">
             <svg id="nameAvatarIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.6 4.6-5.5 8-5.5s6.5 1.9 8 5.5"/></svg>
             <span id="nameAvatarInitial" class="hidden font-serif text-[22px] font-bold leading-none"></span>
-            <span class="sd-twinkle absolute -top-1 -right-1 text-[14px] text-[#E9A99B]">✦</span>
+            <span class="sd-twinkle absolute -top-1 -right-1 text-[13px] text-[#E9A99B]">✦</span>
             <span id="nameAvatarCheck" class="hidden absolute -bottom-0.5 -right-0.5 w-[18px] h-[18px] rounded-full bg-fresh-600 border-2 border-white grid place-items-center">
               <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
             </span>
           </div>
           <div class="flex-1 min-w-0">
-            <label id="nameLabel" for="globalCustomerName" class="block text-[12px] font-semibold tracking-wide"><span class="sd-shine-text">ก่อนสั่ง ใส่ชื่อเล่นของคุณ</span> ✍️</label>
-            <input type="text" id="globalCustomerName" oninput="saveCustomerName(this.value)" autocomplete="nickname" placeholder="เช่น นัท, หวานใจ" class="sd-name-input w-full bg-transparent text-[19px] font-bold text-rose-700 placeholder:font-semibold placeholder:text-[18px] placeholder-espresso-600/35 focus:outline-none" />
+            <label id="nameLabel" for="globalCustomerName" class="block text-[11px] font-semibold tracking-wide"><span class="sd-shine-text">ก่อนสั่ง ใส่ชื่อเล่นของคุณ</span> ✍️</label>
+            <input type="text" id="globalCustomerName" oninput="saveCustomerName(this.value)" autocomplete="nickname" placeholder="เช่น นัท, หวานใจ" class="sd-name-input w-full bg-transparent text-[19px] font-bold text-rose-700 placeholder:font-semibold placeholder:text-[17px] placeholder-espresso-600/35 focus:outline-none" />
           </div>
-          <span id="nameChip" class="shrink-0 text-[11px] text-espresso-600/70 leading-tight text-right">จำชื่อ<br/>ให้อัตโนมัติ</span>
+          <span id="nameChip" class="shrink-0 text-[10px] text-espresso-600/70 leading-tight text-right">จำชื่อ<br/>ให้อัตโนมัติ</span>
         </div>
       </div>
     </header>
@@ -189,7 +189,7 @@
     <!-- OUR MENU -->
     <div class="px-6 pt-2 text-center">
       <div class="flex items-center gap-3"><span class="sd-rule"></span><h2 class="font-serif text-[34px] font-semibold text-espresso-800 leading-none">Our Menu</h2><span class="sd-rule"></span></div>
-      <p class="mt-2 text-[11px] tracking-[0.35em] text-rose-500 font-medium">GOOD COFFEE • GOOD MOOD</p>
+      <p class="mt-2 text-[10px] tracking-[0.35em] text-rose-500 font-medium">GOOD COFFEE • GOOD MOOD</p>
     </div>
     <div class="sticky top-[60px] z-20 bg-latte-100/90 backdrop-blur-md px-4 py-3">
       <div id="categoryTabs" class="flex gap-1 overflow-x-auto no-scrollbar bg-white/70 border border-latte-300 rounded-full p-1"></div>
@@ -206,13 +206,13 @@
         <!-- Section Header -->
         <div class="px-4 py-4 bg-rose-600 text-white flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-[17px] font-bold">🏆 คิวคนสั่งรอบนี้ <span class="ml-1 text-[13px] font-semibold bg-white/20 rounded-full px-2 py-0.5 align-middle"><span id="sectionOrderSummary">0 คน / 0 แก้ว</span></span></h2>
-            <p class="text-[13px] text-white/80 font-body mt-0.5">เรียงตามลำดับการสั่ง &bull; อัปเดตอัตโนมัติ</p>
+            <h2 class="text-base font-bold">🏆 คิวคนสั่งรอบนี้ <span class="ml-1 text-[12px] font-semibold bg-white/20 rounded-full px-2 py-0.5 align-middle"><span id="sectionOrderSummary">0 คน / 0 แก้ว</span></span></h2>
+            <p class="text-xs text-white/80 font-body mt-0.5">เรียงตามลำดับการสั่ง &bull; อัปเดตอัตโนมัติ</p>
           </div>
           <button
             type="button"
             onclick="openResetDialog()"
-            class="text-[12px] font-medium bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/30 px-2.5 py-1.5 rounded-xl transition shrink-0"
+            class="text-[11px] font-medium bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/30 px-2.5 py-1.5 rounded-xl transition shrink-0"
           >
             รีเซ็ตรอบใหม่
           </button>
@@ -225,13 +225,13 @@
         <div class="p-4 bg-latte-50 border-t border-latte-200 space-y-3">
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <label for="editableWebLink" class="text-[13px] font-bold text-espresso-800">
+              <label for="editableWebLink" class="text-xs font-bold text-espresso-800">
                 🔗 ลิงก์เพื่อนชวนมาสั่งด้วย
               </label>
               <button
                 type="button"
                 onclick="copyWebLink()"
-                class="inline-flex items-center gap-1 text-[12px] font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-full px-3 py-1 active:scale-95 transition"
+                class="inline-flex items-center gap-1 text-[11px] font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-full px-3 py-1 active:scale-95 transition"
               >
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
                 คัดลอกลิงก์
@@ -241,27 +241,27 @@
               type="text"
               id="editableWebLink"
               oninput="updateWebLink(this.value)"
-              class="w-full bg-white border border-latte-300 rounded-xl px-3 py-2 text-[13px] text-espresso-800 focus:outline-none focus:border-rose-600"
+              class="w-full bg-white border border-latte-300 rounded-xl px-3 py-2 text-xs text-espresso-800 focus:outline-none focus:border-rose-600"
             />
           </div>
 
           <details class="sd-details group bg-white border border-latte-200 rounded-2xl">
-            <summary class="list-none cursor-pointer select-none px-4 py-3 flex items-center justify-between gap-2 text-[14px] font-semibold text-espresso-800">
+            <summary class="list-none cursor-pointer select-none px-4 py-3 flex items-center justify-between gap-2 text-[13px] font-semibold text-espresso-800">
               <span>💬 ดูตัวอย่างข้อความ LINE</span>
               <span class="text-espresso-600 transition-transform group-open:rotate-180">⌄</span>
             </summary>
             <div class="px-4 pb-4 space-y-3">
-              <pre id="lineMessagePreview" class="bg-espresso-900 text-latte-100 text-[13px] p-3.5 rounded-2xl whitespace-pre-wrap leading-relaxed font-sans border border-espresso-700 select-all overflow-x-auto"></pre>
+              <pre id="lineMessagePreview" class="bg-espresso-900 text-latte-100 text-xs p-3.5 rounded-2xl whitespace-pre-wrap leading-relaxed font-sans border border-espresso-700 select-all overflow-x-auto"></pre>
               <button
                 type="button"
                 onclick="copyLineMessage()"
-                class="mu-shimmer w-full bg-[#278A50] hover:bg-[#1E6E3F] text-white font-bold text-[15px] py-3.5 px-4 rounded-2xl shadow-md shadow-fresh-600/20 flex items-center justify-center gap-2 transition active:scale-[0.98]"
+                class="mu-shimmer w-full bg-[#278A50] hover:bg-[#1E6E3F] text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md shadow-fresh-600/20 flex items-center justify-center gap-2 transition active:scale-[0.98]"
               >
                 <span>📋 คัดลอกข้อความ</span>
               </button>
             </div>
           </details>
-          <p id="liffStatus" class="hidden text-[11px] text-espresso-600/70 text-center font-mono break-all"></p>
+          <p id="liffStatus" class="hidden text-[10px] text-espresso-600/70 text-center font-mono break-all"></p>
         </div>
       </div>
     </section>
@@ -276,9 +276,9 @@
         <div class="flex items-center gap-3.5 min-w-0">
           <img id="modalDrinkImg" src="" alt="" class="w-16 h-16 rounded-2xl object-cover border border-latte-200 shrink-0 bg-latte-100" />
           <div class="min-w-0">
-            <span id="modalDrinkCat" class="text-[12px] font-medium px-2.5 py-0.5 rounded-full bg-latte-200 text-espresso-700"></span>
-            <h2 id="modalDrinkName" class="text-[19px] font-bold text-espresso-800 mt-1 truncate"></h2>
-            <p id="modalDrinkBasePrice" class="text-[15px] font-bold text-tea-700"></p>
+            <span id="modalDrinkCat" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-latte-200 text-espresso-700"></span>
+            <h2 id="modalDrinkName" class="text-lg font-bold text-espresso-800 mt-1 truncate"></h2>
+            <p id="modalDrinkBasePrice" class="text-sm font-bold text-tea-700"></p>
           </div>
         </div>
         <button type="button" onclick="closeCustomModal()" class="p-2 rounded-full bg-latte-100 hover:bg-latte-200 text-espresso-700 shrink-0">
@@ -292,7 +292,7 @@
       <div class="p-5 overflow-y-auto space-y-4 flex-1">
         <!-- Customer Name inside modal -->
         <div>
-          <label for="modalCustomerName" class="block text-[13px] font-bold text-espresso-800 mb-1.5">
+          <label for="modalCustomerName" class="block text-xs font-bold text-espresso-800 mb-1.5">
             ชื่อลูกค้า <span class="text-red-500">*</span>
           </label>
           <input
@@ -300,25 +300,25 @@
             id="modalCustomerName"
             oninput="saveCustomerName(this.value)"
             placeholder="กรอกชื่อเล่นของคุณ เช่น นัท, หวานใจ..."
-            class="w-full bg-white border border-latte-300 rounded-2xl px-3.5 py-2.5 text-[15px] text-espresso-800 focus:outline-none focus:border-tea-700"
+            class="w-full bg-white border border-latte-300 rounded-2xl px-3.5 py-2.5 text-sm text-espresso-800 focus:outline-none focus:border-tea-700"
           />
         </div>
 
         <!-- Sweetness (hidden for drinks with noSweet) -->
         <div id="sweetBlock">
-          <label class="block text-[13px] font-bold text-espresso-800 mb-1.5">ระดับความหวาน</label>
+          <label class="block text-sm font-bold text-espresso-800 mb-1.5">ระดับความหวาน</label>
           <div id="sweetnessGroup" class="grid grid-cols-5 gap-1.5"></div>
         </div>
 
         <!-- Roast (only if hasRoast) -->
         <div id="roastBlock" class="hidden">
-          <label class="block text-[13px] font-bold text-espresso-800 mb-1.5">กาแฟคั่ว</label>
+          <label class="block text-sm font-bold text-espresso-800 mb-1.5">กาแฟคั่ว</label>
           <div id="roastGroup" class="grid grid-cols-2 gap-2"></div>
         </div>
 
         <!-- Milk (only if hasMilk) -->
         <div id="milkBlock" class="hidden">
-          <label class="block text-[13px] font-bold text-espresso-800 mb-1.5">ชนิดนม</label>
+          <label class="block text-xs font-bold text-espresso-800 mb-1.5">ชนิดนม</label>
           <div id="milkGroup" class="grid grid-cols-2 gap-2"></div>
         </div>
       </div>
@@ -326,15 +326,15 @@
       <!-- Modal Footer: Qty + Submit -->
       <div class="p-4 bg-white border-t border-latte-200 flex items-center gap-3">
         <div class="flex items-center bg-latte-100 rounded-2xl p-1 border border-latte-300">
-          <button type="button" onclick="adjustModalQty(-1)" class="w-9 h-9 rounded-xl bg-white text-espresso-800 font-bold text-[19px] shadow-2xs active:scale-90">-</button>
-          <span id="modalQtyValue" class="w-9 text-center font-bold text-[17px] text-espresso-800">1</span>
-          <button type="button" onclick="adjustModalQty(1)" class="w-9 h-9 rounded-xl bg-white text-espresso-800 font-bold text-[19px] shadow-2xs active:scale-90">+</button>
+          <button type="button" onclick="adjustModalQty(-1)" class="w-9 h-9 rounded-xl bg-white text-espresso-800 font-bold text-lg shadow-2xs active:scale-90">-</button>
+          <span id="modalQtyValue" class="w-9 text-center font-bold text-base text-espresso-800">1</span>
+          <button type="button" onclick="adjustModalQty(1)" class="w-9 h-9 rounded-xl bg-white text-espresso-800 font-bold text-lg shadow-2xs active:scale-90">+</button>
         </div>
         <button
           type="button"
           id="confirmOrderBtn"
           onclick="submitCustomerOrder()"
-          class="mu-shimmer flex-1 bg-tea-700 hover:bg-tea-800 text-white font-bold text-[15px] py-3.5 px-4 rounded-2xl shadow-md shadow-tea-700/20 flex items-center justify-center text-[17px] transition active:scale-[0.98]"
+          class="mu-shimmer flex-1 bg-tea-700 hover:bg-tea-800 text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md shadow-tea-700/20 flex items-center justify-center text-[16px] transition active:scale-[0.98]"
         >
           <span>ยืนยันออเดอร์</span>
           <span id="modalTotalUnitLabel" class="hidden"></span>
@@ -348,8 +348,8 @@
     <div class="sd-pop-in bg-latte-50 w-full max-w-lg rounded-[28px] max-h-[90vh] max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-white border-b border-latte-200 flex items-center justify-between">
         <div>
-          <h3 class="text-[17px] font-bold text-espresso-800">✅ บันทึกออเดอร์เรียบร้อย!</h3>
-          <p class="text-[13px] text-espresso-600 font-body">ตรวจรายการ แล้วกด "ส่งออเดอร์เลย" ด้านล่าง</p>
+          <h3 class="text-base font-bold text-espresso-800">✅ บันทึกออเดอร์เรียบร้อย!</h3>
+          <p class="text-xs text-espresso-600 font-body">ตรวจรายการ แล้วกด "ส่งออเดอร์เลย" ด้านล่าง</p>
         </div>
         <button type="button" onclick="closeSuccessModal()" class="p-2 rounded-full bg-latte-100 hover:bg-latte-200 text-espresso-700">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -359,7 +359,7 @@
       </div>
       <div class="p-4 overflow-y-auto flex-1">
         <div id="modalOrderSummary"></div>
-        <pre id="modalLineMessageBox" class="hidden bg-espresso-900 text-latte-100 text-[13px] p-3.5 rounded-2xl whitespace-pre-wrap leading-relaxed font-sans border border-espresso-700 select-all"></pre>
+        <pre id="modalLineMessageBox" class="hidden bg-espresso-900 text-latte-100 text-xs p-3.5 rounded-2xl whitespace-pre-wrap leading-relaxed font-sans border border-espresso-700 select-all"></pre>
       </div>
       <div class="p-4 bg-white border-t border-latte-200 space-y-2">
         <div class="relative pt-3 pb-1">
@@ -370,7 +370,7 @@
             class="sd-send mu-shimmer w-full text-white rounded-full pl-6 pr-20 py-3 flex flex-col items-center justify-center transition active:scale-[0.97]"
           >
             <span class="text-[19px] font-bold leading-tight">📋✨ ส่งออเดอร์เลย 💚</span>
-            <span id="sendBtnSub" class="text-[13px] text-white/85 font-body">(ส่งให้ในกลุ่ม LINE ทันที)</span>
+            <span id="sendBtnSub" class="text-[12px] text-white/85 font-body">(ส่งให้ในกลุ่ม LINE ทันที)</span>
           </button>
           <svg class="sd-cupmascot absolute -right-1 -top-4 w-[74px] h-[86px] z-10 pointer-events-none" viewBox="0 0 74 86" aria-hidden="true">
             <path d="M14 22 L60 22 L54 80 Q53 84 49 84 L25 84 Q21 84 20 80 Z" fill="#fff" stroke="#6B4A3A" stroke-width="2.5" stroke-linejoin="round"/>
@@ -381,12 +381,12 @@
             <path d="M33 64 Q37.5 68 42 64" stroke="#3B2A22" stroke-width="2.2" fill="none" stroke-linecap="round"/>
             <ellipse cx="25" cy="64" rx="3.5" ry="2.2" fill="#F2A1A1" opacity=".8"/><ellipse cx="50" cy="64" rx="3.5" ry="2.2" fill="#F2A1A1" opacity=".8"/>
           </svg>
-          <span class="sd-twinkle absolute right-[70px] -top-2 text-[15px] text-[#E8B04A] pointer-events-none" aria-hidden="true">✦</span>
+          <span class="sd-twinkle absolute right-[70px] -top-2 text-[14px] text-[#E8B04A] pointer-events-none" aria-hidden="true">✦</span>
         </div>
         <button
           type="button"
           onclick="addMoreMenu()"
-          class="w-full bg-white border-2 border-rose-600/70 text-rose-600 hover:bg-rose-50 font-bold text-[15px] py-2.5 rounded-full transition active:scale-[0.98]"
+          class="w-full bg-white border-2 border-rose-600/70 text-rose-600 hover:bg-rose-50 font-bold text-sm py-2.5 rounded-full transition active:scale-[0.98]"
         >
           ➕ เพิ่มเมนูอีก
         </button>
@@ -398,18 +398,18 @@
   <div id="confirmDialog" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-espresso-900/65 backdrop-blur-xs">
     <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
       <div>
-        <h3 id="confirmTitle" class="text-[17px] font-bold text-espresso-800">ยืนยัน</h3>
-        <p id="confirmDesc" class="text-[13px] text-espresso-600 font-body mt-1 leading-relaxed"></p>
+        <h3 id="confirmTitle" class="text-base font-bold text-espresso-800">ยืนยัน</h3>
+        <p id="confirmDesc" class="text-xs text-espresso-600 font-body mt-1 leading-relaxed"></p>
       </div>
       <div id="confirmPinWrap" class="hidden">
-        <label for="confirmPin" class="block text-[13px] font-semibold text-espresso-800 mb-1.5">รหัสร้าน</label>
+        <label for="confirmPin" class="block text-xs font-semibold text-espresso-800 mb-1.5">รหัสร้าน</label>
         <input id="confirmPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="ใส่รหัสเพื่อรีเซ็ต"
-          class="w-full px-3.5 py-3 rounded-xl border border-latte-300 bg-latte-50 text-[17px] tracking-[0.3em] text-center focus:outline-none focus:ring-2 focus:ring-caramel-600" />
-        <p id="confirmPinError" class="hidden text-[13px] text-red-600 mt-1.5 text-center">รหัสไม่ถูกต้อง</p>
+          class="w-full px-3.5 py-3 rounded-xl border border-latte-300 bg-latte-50 text-base tracking-[0.3em] text-center focus:outline-none focus:ring-2 focus:ring-caramel-600" />
+        <p id="confirmPinError" class="hidden text-xs text-red-600 mt-1.5 text-center">รหัสไม่ถูกต้อง</p>
       </div>
       <div class="flex gap-2.5">
-        <button type="button" onclick="closeConfirmDialog()" class="flex-1 py-2.5 rounded-xl bg-latte-100 text-espresso-800 font-semibold text-[13px]">ยกเลิก</button>
-        <button type="button" id="confirmOkBtn" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white font-semibold text-[13px]">ยืนยัน</button>
+        <button type="button" onclick="closeConfirmDialog()" class="flex-1 py-2.5 rounded-xl bg-latte-100 text-espresso-800 font-semibold text-xs">ยกเลิก</button>
+        <button type="button" id="confirmOkBtn" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white font-semibold text-xs">ยืนยัน</button>
       </div>
     </div>
   </div>
@@ -437,17 +437,17 @@
             <svg width="38" height="38" viewBox="0 0 24 24" fill="none"><path class="sd-draw" d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
         </div>
-        <p class="sd-rise mt-5 text-[12px] tracking-[0.32em] text-[#278A50] font-semibold" style="animation-delay:.15s">ORDER CONFIRMED</p>
+        <p class="sd-rise mt-5 text-[11px] tracking-[0.32em] text-[#278A50] font-semibold" style="animation-delay:.15s">ORDER CONFIRMED</p>
         <h2 id="lrTitle" class="sd-rise sd-gradtext mt-1.5 text-[26px] leading-tight font-bold" style="animation-delay:.25s">ส่งออเดอร์เรียบร้อยแล้ว</h2>
-        <p class="sd-rise mt-2 text-[18px] text-espresso-700 font-medium" style="animation-delay:.35s">ขอบคุณครับ <span class="text-rose-500">♡</span></p>
+        <p class="sd-rise mt-2 text-[17px] text-espresso-700 font-medium" style="animation-delay:.35s">ขอบคุณครับ <span class="text-rose-500">♡</span></p>
         <div class="sd-rise mt-4 inline-flex items-center gap-2 bg-white border border-latte-200 rounded-full pl-1.5 pr-3.5 py-1.5 shadow-[0_6px_16px_-12px_rgba(120,60,50,.5)]" style="animation-delay:.45s">
-          <span class="w-7 h-7 rounded-full bg-rose-50 grid place-items-center text-[15px]">☕</span>
-          <span class="text-[14px] text-espresso-700"><span id="doneName" class="font-semibold text-espresso-800"></span> · <span id="doneCups"></span> แก้ว</span>
+          <span class="w-7 h-7 rounded-full bg-rose-50 grid place-items-center text-[14px]">☕</span>
+          <span class="text-[13px] text-espresso-700"><span id="doneName" class="font-semibold text-espresso-800"></span> · <span id="doneCups"></span> แก้ว</span>
         </div>
-        <p id="payNote" class="sd-rise mt-3 text-[13px] text-espresso-600 font-body" style="animation-delay:.5s"></p>
-        <button type="button" onclick="finishOrderFlow()" class="sd-rise mu-shimmer mt-6 w-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-[18px] py-3.5 rounded-full shadow-lg shadow-rose-600/30 active:scale-[0.98] transition" style="animation-delay:.55s"><span>เสร็จแล้ว</span></button>
-        <p class="mt-5 font-serif text-[16px] font-semibold text-rose-600 leading-none">Sunday's</p>
-        <p class="mt-1 text-[10px] tracking-[0.22em] text-[#A88E8A]">A LITTLE PAUSE, A LOVELY SIP</p>
+        <p id="payNote" class="sd-rise mt-3 text-[12px] text-espresso-600 font-body" style="animation-delay:.5s"></p>
+        <button type="button" onclick="finishOrderFlow()" class="sd-rise mu-shimmer mt-6 w-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-[17px] py-3.5 rounded-full shadow-lg shadow-rose-600/30 active:scale-[0.98] transition" style="animation-delay:.55s"><span>เสร็จแล้ว</span></button>
+        <p class="mt-5 font-serif text-[15px] font-semibold text-rose-600 leading-none">Sunday's</p>
+        <p class="mt-1 text-[9px] tracking-[0.22em] text-[#A88E8A]">A LITTLE PAUSE, A LOVELY SIP</p>
       </div>
     </div>
   </div>
@@ -459,17 +459,17 @@
     </div>
     <h2 class="mt-6 font-serif text-[30px] font-semibold text-rose-600 leading-none">Sunday's</h2>
     <p class="mt-4 text-xl font-bold text-[#482B25]">ขอบคุณที่สั่งนะครับ ♡</p>
-    <p id="doneMsg" class="mt-2 text-[16px] text-[#8A6E6A] font-body leading-relaxed">ปิดหน้านี้ได้เลย<br/>แล้วอย่าลืมวางข้อความในกลุ่ม LINE นะครับ</p>
-    <p class="mt-6 text-[14px] text-[#A88E8A] font-body">กด ✕ หรือ "ปิด" ที่มุมบนของหน้าจอ</p>
-    <button type="button" onclick="backToMenu()" class="mt-8 text-[14px] font-semibold text-rose-600 underline underline-offset-4">กลับไปหน้าเมนู</button>
-    <p class="absolute bottom-6 text-[11px] tracking-[0.18em] text-[#A88E8A]">SUNDAY'S · A LITTLE PAUSE, A LOVELY SIP</p>
+    <p id="doneMsg" class="mt-2 text-[15px] text-[#8A6E6A] font-body leading-relaxed">ปิดหน้านี้ได้เลย<br/>แล้วอย่าลืมวางข้อความในกลุ่ม LINE นะครับ</p>
+    <p class="mt-6 text-[13px] text-[#A88E8A] font-body">กด ✕ หรือ "ปิด" ที่มุมบนของหน้าจอ</p>
+    <button type="button" onclick="backToMenu()" class="mt-8 text-[13px] font-semibold text-rose-600 underline underline-offset-4">กลับไปหน้าเมนู</button>
+    <p class="absolute bottom-6 text-[10px] tracking-[0.18em] text-[#A88E8A]">SUNDAY'S · A LITTLE PAUSE, A LOVELY SIP</p>
   </div>
 
   <!-- TOAST & CLIPBOARD HELPER -->
   <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 -translate-y-4 transition-all duration-300">
     <div class="bg-espresso-900 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 border border-latte-100/15">
       <span class="w-2 h-2 rounded-full bg-[#278A50]"></span>
-      <span id="toastMsg" class="text-[13px] font-medium"></span>
+      <span id="toastMsg" class="text-xs font-medium"></span>
     </div>
   </div>
   <textarea id="clipboardHelper" class="fixed -left-[9999px] top-0 opacity-0" readonly></textarea>
@@ -710,7 +710,7 @@ ${g}</svg>`;
           <button
             type="button"
             onclick="selectCategory('${cat}')"
-            class="shrink-0 px-4 py-2 rounded-full text-[14px] font-semibold whitespace-nowrap transition ${
+            class="shrink-0 px-4 py-2 rounded-full text-[13px] font-semibold whitespace-nowrap transition ${
               active
                 ? 'bg-rose-600 text-white shadow-sm shadow-rose-600/30'
                 : 'text-espresso-700 hover:bg-rose-50'
@@ -737,8 +737,8 @@ ${g}</svg>`;
         return `
           <section>
             <div class="flex items-baseline justify-between gap-3 mb-3">
-              <h2 class="text-[19px] font-bold text-espresso-800">${CAT_ICON[cat] || ''} ${escapeHtml(cat)} <span class="text-[13px] font-medium text-espresso-600">(${items.length})</span></h2>
-              <span class="text-[13px] font-semibold text-rose-600 whitespace-nowrap">฿${lo === hi ? lo : lo + '–' + hi}</span>
+              <h2 class="text-lg font-bold text-espresso-800">${CAT_ICON[cat] || ''} ${escapeHtml(cat)} <span class="text-xs font-medium text-espresso-600">(${items.length})</span></h2>
+              <span class="text-xs font-semibold text-rose-600 whitespace-nowrap">฿${lo === hi ? lo : lo + '–' + hi}</span>
             </div>
             <div class="grid grid-cols-3 gap-2.5">${renderMenuCards(items)}</div>
           </section>`;
@@ -762,10 +762,10 @@ ${g}</svg>`;
               <img src="${item.img}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />
             </div>
             <div class="px-2 pt-2 pb-2.5 flex-1 flex flex-col">
-              <h3 class="font-serif font-semibold text-[14px] text-espresso-800 leading-tight text-center line-clamp-2 min-h-[2.2em]">${escapeHtml(item.name)}</h3>
+              <h3 class="font-serif font-semibold text-[13px] text-espresso-800 leading-tight text-center line-clamp-2 min-h-[2.2em]">${escapeHtml(item.name)}</h3>
               <div class="mt-auto pt-2 flex items-center justify-between">
-                <span class="font-bold text-[16px] text-rose-600">฿${item.price}</span>
-                <span class="w-7 h-7 rounded-full bg-rose-600 text-white grid place-items-center text-[19px] leading-none shadow-sm shadow-rose-600/40">+</span>
+                <span class="font-bold text-[15px] text-rose-600">฿${item.price}</span>
+                <span class="w-7 h-7 rounded-full bg-rose-600 text-white grid place-items-center text-lg leading-none shadow-sm shadow-rose-600/40">+</span>
               </div>
             </div>
           </div>
@@ -830,8 +830,8 @@ ${g}</svg>`;
                 : 'border-latte-300 bg-white text-espresso-700'
             }"
           >
-            <div class="text-[12px] leading-tight">${s.label.replace(' ', '<br>')}</div>
-            <div class="text-[11px] opacity-75 font-body">${s.sub}</div>
+            <div class="text-[13px] leading-tight">${s.label.replace(' ', '<br>')}</div>
+            <div class="text-[12px] opacity-75 font-body">${s.sub}</div>
           </button>
         `;
       }).join('');
@@ -843,7 +843,7 @@ ${g}</svg>`;
             <button
               type="button"
               onclick="pickOption('roast', '${r.id}')"
-              class="py-2.5 px-3 rounded-2xl border text-center text-[13px] transition ${
+              class="py-2.5 px-3 rounded-2xl border text-center text-sm transition ${
                 active
                   ? 'border-tea-700 bg-tea-700/10 text-tea-800 font-bold'
                   : 'border-latte-300 bg-white text-espresso-700 font-medium'
@@ -866,8 +866,8 @@ ${g}</svg>`;
                   : 'border-latte-300 bg-white text-espresso-700'
               }"
             >
-              <div class="text-[13px]">${m.label}</div>
-              <div class="text-[11px] ${m.extra > 0 ? 'text-tea-700 font-semibold' : 'opacity-70'} font-body">${m.sub}</div>
+              <div class="text-xs">${m.label}</div>
+              <div class="text-[10px] ${m.extra > 0 ? 'text-tea-700 font-semibold' : 'opacity-70'} font-body">${m.sub}</div>
             </button>
           `;
         }).join('');
@@ -992,22 +992,22 @@ ${g}</svg>`;
       document.getElementById('modalOrderSummary').innerHTML = `
         <div class="bg-white rounded-3xl border border-latte-200 shadow-[0_8px_20px_-14px_rgba(120,60,50,.4)] overflow-hidden">
           <div class="px-4 pt-3.5 pb-2.5 flex items-center justify-between">
-            <p class="text-[14px] font-semibold text-espresso-700">ออเดอร์ของ <span class="text-rose-600 font-bold">${escapeHtml(key)}</span></p>
-            <span class="text-[12px] bg-rose-50 text-rose-600 font-semibold px-2.5 py-0.5 rounded-full">${cups} แก้ว</span>
+            <p class="text-[13px] font-semibold text-espresso-700">ออเดอร์ของ <span class="text-rose-600 font-bold">${escapeHtml(key)}</span></p>
+            <span class="text-[11px] bg-rose-50 text-rose-600 font-semibold px-2.5 py-0.5 rounded-full">${cups} แก้ว</span>
           </div>
           <div class="px-4 divide-y divide-dashed divide-latte-300">
             ${groups.map((g) => `
               <div class="py-2.5 flex items-start gap-3">
-                <span class="shrink-0 min-w-[30px] text-center text-[13px] font-bold text-rose-600 bg-rose-50 rounded-lg py-0.5">x${g.qty}</span>
+                <span class="shrink-0 min-w-[30px] text-center text-[12px] font-bold text-rose-600 bg-rose-50 rounded-lg py-0.5">x${g.qty}</span>
                 <div class="flex-1 min-w-0">
-                  <p class="text-[15px] font-semibold text-espresso-800 leading-snug">${escapeHtml(g.menuName)}</p>
-                  ${g.details ? `<p class="text-[12px] text-espresso-600 font-body mt-0.5">${escapeHtml(g.details)}</p>` : ''}
+                  <p class="text-[14px] font-semibold text-espresso-800 leading-snug">${escapeHtml(g.menuName)}</p>
+                  ${g.details ? `<p class="text-[11px] text-espresso-600 font-body mt-0.5">${escapeHtml(g.details)}</p>` : ''}
                 </div>
-                <span class="shrink-0 text-[15px] font-bold text-espresso-800">฿${g.price * g.qty}</span>
+                <span class="shrink-0 text-[14px] font-bold text-espresso-800">฿${g.price * g.qty}</span>
               </div>`).join('')}
           </div>
           <div class="mx-4 mt-1 mb-3.5 pt-2.5 border-t-2 border-espresso-800/80 flex items-center justify-between">
-            <span class="text-[14px] font-semibold text-espresso-700">รวมทั้งหมด</span>
+            <span class="text-[13px] font-semibold text-espresso-700">รวมทั้งหมด</span>
             <span class="font-sans text-[26px] leading-none font-bold text-rose-600 tabular-nums tracking-tight">฿${total}</span>
           </div>
         </div>`;
@@ -1077,8 +1077,8 @@ ${g}</svg>`;
       if (totalCups === 0) {
         listEl.innerHTML = `
           <div class="text-center py-6 bg-latte-50 rounded-2xl border border-dashed border-latte-300">
-            <p class="text-[13px] font-bold text-espresso-800">ยังไม่มีรายการสั่งในรอบนี้</p>
-            <p class="text-[12px] text-espresso-600 font-body mt-0.5">กดเลือกเมนูด้านบนเพื่อเพิ่มคิวแรกได้เลยครับ</p>
+            <p class="text-xs font-bold text-espresso-800">ยังไม่มีรายการสั่งในรอบนี้</p>
+            <p class="text-[11px] text-espresso-600 font-body mt-0.5">กดเลือกเมนูด้านบนเพื่อเพิ่มคิวแรกได้เลยครับ</p>
           </div>
         `;
       } else {
@@ -1094,14 +1094,14 @@ ${g}</svg>`;
           return `
             <div style="animation-delay:${Math.min(idx, 10) * 35}ms" class="mu-fade relative flex items-center gap-3 rounded-2xl border px-3 py-2.5 ${top ? tier[idx] + ' shadow-[0_6px_16px_-12px_rgba(72,43,37,.45)]' : 'bg-white border-latte-200'}">
               <div class="shrink-0 w-9 text-center">
-                ${top ? `<span class="text-[24px] leading-none">${medal[idx]}</span>` : `<span class="font-sans text-[18px] font-bold text-espresso-600/70 tabular-nums">${idx + 1}</span>`}
+                ${top ? `<span class="text-[24px] leading-none">${medal[idx]}</span>` : `<span class="font-sans text-[17px] font-bold text-espresso-600/70 tabular-nums">${idx + 1}</span>`}
               </div>
-              <div class="shrink-0 w-9 h-9 rounded-full grid place-items-center text-white font-bold text-[16px] ${top ? 'bg-rose-600' : 'bg-rose-500/80'}">${escapeHtml(Array.from(nm)[0] || '?').toUpperCase()}</div>
+              <div class="shrink-0 w-9 h-9 rounded-full grid place-items-center text-white font-bold text-[15px] ${top ? 'bg-rose-600' : 'bg-rose-500/80'}">${escapeHtml(Array.from(nm)[0] || '?').toUpperCase()}</div>
               <div class="min-w-0 flex-1">
-                <p class="text-[15px] font-bold text-espresso-800 leading-tight truncate">${escapeHtml(nm)}${item.pending ? ' <span class="text-[11px] font-medium text-rose-600 animate-pulse">กำลังบันทึก…</span>' : ''}</p>
-                <p class="text-[12.5px] text-espresso-600 font-body leading-snug line-clamp-2">${escapeHtml(item.menuName)}${item.details ? ' · ' + escapeHtml(item.details) : ''}</p>
+                <p class="text-[14px] font-bold text-espresso-800 leading-tight truncate">${escapeHtml(nm)}${item.pending ? ' <span class="text-[10px] font-medium text-rose-600 animate-pulse">กำลังบันทึก…</span>' : ''}</p>
+                <p class="text-[11.5px] text-espresso-600 font-body leading-snug line-clamp-2">${escapeHtml(item.menuName)}${item.details ? ' · ' + escapeHtml(item.details) : ''}</p>
               </div>
-              <span class="shrink-0 font-sans text-[16px] font-bold text-rose-600 tabular-nums">฿${item.price}</span>
+              <span class="shrink-0 font-sans text-[15px] font-bold text-rose-600 tabular-nums">฿${item.price}</span>
               <button
                 type="button"
                 onclick="confirmDeleteItem('${item.id}', '${escapeHtml(item.customerName)} - ${escapeHtml(item.menuName)}')"
