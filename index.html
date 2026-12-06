@@ -1157,7 +1157,7 @@ ${g}</svg>`;
               <div class="shrink-0 w-9 text-center">
                 ${top ? `<span class="text-[24px] leading-none">${medal[idx]}</span>` : `<span class="font-sans text-[17px] font-bold text-espresso-600/70 tabular-nums">${idx + 1}</span>`}
               </div>
-              <div class="shrink-0 w-9 h-9 rounded-full grid place-items-center text-white font-bold text-[15px] ${top ? 'bg-rose-600' : 'bg-rose-500/80'}">${escapeHtml(Array.from(nm)[0] || '?').toUpperCase()}</div>
+              <div class="shrink-0 w-10 h-10 rounded-full grid place-items-center text-[23px] leading-none" style="background:radial-gradient(circle at 35% 30%, #fff 0%, #FDF1EE 70%, #F7E1DE 100%);box-shadow:0 4px 10px -5px rgba(182,75,80,.5), inset 0 0 0 2px rgba(255,255,255,.9)">${nm ? animalFor(nm) : '🙂'}</div>
               <div class="min-w-0 flex-1">
                 <p class="text-[14px] font-bold text-espresso-800 leading-tight truncate">${escapeHtml(nm)}${item.pending ? ' <span class="text-[10px] font-medium text-rose-600 animate-pulse">กำลังบันทึก…</span>' : ''}</p>
                 <p class="text-[11.5px] text-espresso-600 font-body leading-snug line-clamp-2">${escapeHtml(item.menuName)}${item.details ? ' · ' + escapeHtml(item.details) : ''}</p>
