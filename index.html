@@ -13,11 +13,12 @@
       theme: {
         extend: {
           colors: {
-            latte: { 50: '#FFFAF7', 100: '#FBF1EC', 200: '#F4E3DB', 300: '#EBCFC4' },
-            espresso: { 600: '#7A5248', 700: '#5C3A33', 800: '#4A2C26', 900: '#2E1A16' },
+            latte: { 50: '#FFFCFA', 100: '#FFF8F4', 200: '#F5E6DF', 300: '#EBD3C9' },
+            espresso: { 600: '#7A5A52', 700: '#5E3D35', 800: '#482B25', 900: '#2E1B17' },
             caramel: { 500: '#D48C5A', 600: '#C87D4B', 700: '#B06838' },
-            tea: { 600: '#C25B5E', 700: '#B34A4F', 800: '#963A40' },
-            rose: { 50: '#FDF3F1', 100: '#F9E4E0', 500: '#C25B5E', 600: '#B34A4F', 700: '#963A40' }
+            tea: { 600: '#C8656A', 700: '#B64B50', 800: '#963A40' },
+            rose: { 50: '#FCF1EF', 100: '#F7E1DE', 500: '#C8656A', 600: '#B64B50', 700: '#963A40' },
+            fresh: { 50: '#EAF5EE', 500: '#34A060', 600: '#278A50', 700: '#1E6E3F' }
           },
           fontFamily: {
             sans: ['"Prompt"', '"Sarabun"', 'sans-serif'],
@@ -30,8 +31,8 @@
   </script>
   <style>
     body {
-      background-color: #FBF1EC;
-      color: #3E2723;
+      background-color: #FFF8F4;
+      color: #482B25;
       font-family: 'Prompt', 'Sarabun', sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
@@ -74,23 +75,23 @@
     .sd-hero { background: linear-gradient(180deg, #F7E6DC 0%, #F3DDD1 100%); }
     .sd-hero-img { -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28%); mask-image: linear-gradient(90deg, transparent 0%, #000 30%); }
     .sd-hero-img2 { -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, #000 78%, transparent 100%); }
-    .sd-hero::after { content:''; position:absolute; left:0; right:0; bottom:-1px; height:34px; background:#FBF1EC; border-radius: 60% 60% 0 0 / 100% 100% 0 0; }
+    .sd-hero::after { content:''; position:absolute; left:0; right:0; bottom:-1px; height:34px; background:#FFF8F4; border-radius: 60% 60% 0 0 / 100% 100% 0 0; }
     .sd-leaf { position:absolute; width:110px; height:110px; border-radius: 0 70% 0 70%; background: radial-gradient(circle at 30% 30%, rgba(120,150,90,.22), rgba(120,150,90,0) 70%); filter: blur(2px); }
     .sd-cup { filter: drop-shadow(0 18px 22px rgba(120,60,50,.28)); }
     .sd-rule { height:1px; background: #D9A9A3; flex:1; }
     #bottomBar { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
-    .sd-name { background: linear-gradient(120deg, #C25B5E, #E9A99B, #C25B5E); background-size: 200% 100%; animation: sd-glow 4s linear infinite; box-shadow: 0 10px 24px -12px rgba(179,74,79,.55); }
-    .sd-name:focus-within { animation-duration: 1.5s; box-shadow: 0 0 0 4px rgba(194,91,94,.18), 0 10px 24px -12px rgba(179,74,79,.55); }
+    .sd-name { background: linear-gradient(120deg, #C8656A, #E9A99B, #C8656A); background-size: 200% 100%; animation: sd-glow 4s linear infinite; box-shadow: 0 10px 24px -12px rgba(182,75,80,.55); }
+    .sd-name:focus-within { animation-duration: 1.5s; box-shadow: 0 0 0 4px rgba(200,101,106,.18), 0 10px 24px -12px rgba(182,75,80,.55); }
     @keyframes sd-glow { to { background-position: -200% 0; } }
     @media (prefers-reduced-motion: reduce) { .sd-name { animation: none; } }
 .sd-paper { background-color:#fff; background-image:
-      radial-gradient(rgba(194,91,94,.07) 1px, transparent 1.2px),
+      radial-gradient(rgba(200,101,106,.07) 1px, transparent 1.2px),
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .35 0 0 0 0 .3 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
       background-size: 10px 10px, 120px 120px; }
     #nameCard { transition: transform .25s ease, box-shadow .25s ease; }
     #nameCard:focus-within { transform: translateY(-2px); }
-    .sd-avatar { background: linear-gradient(140deg, #D9737A 0%, #B34A4F 55%, #963A40 100%); box-shadow: 0 6px 14px -4px rgba(179,74,79,.55), inset 0 1px 0 rgba(255,255,255,.35); }
-    .sd-avatar::before { content:''; position:absolute; inset:-5px; border-radius:9999px; border:2px solid rgba(194,91,94,.45); animation: sd-ring 2.2s ease-out infinite; }
+    .sd-avatar { background: linear-gradient(140deg, #D9737A 0%, #B64B50 55%, #963A40 100%); box-shadow: 0 6px 14px -4px rgba(182,75,80,.55), inset 0 1px 0 rgba(255,255,255,.35); }
+    .sd-avatar::before { content:''; position:absolute; inset:-5px; border-radius:9999px; border:2px solid rgba(200,101,106,.45); animation: sd-ring 2.2s ease-out infinite; }
     @keyframes sd-ring { 0% { transform: scale(.85); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
     .sd-twinkle { animation: sd-twinkle 1.8s ease-in-out infinite; }
     @keyframes sd-twinkle { 0%,100% { transform: scale(.6) rotate(0); opacity:.4; } 50% { transform: scale(1.15) rotate(30deg); opacity:1; } }
@@ -100,12 +101,12 @@
     @keyframes sd-bump { 50% { transform: scale(1.14); } }
     .sd-pop { animation: sd-pop .4s cubic-bezier(.3,1.6,.5,1); }
     @keyframes sd-pop { from { transform: scale(0); } to { transform: scale(1); } }
-    .sd-shine-text { background: linear-gradient(100deg, #B34A4F 30%, #F0B6A8 50%, #B34A4F 70%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: mu-shine 3.2s linear infinite; }
-    .sd-name-input { caret-color: #C25B5E; letter-spacing: .01em; }
+    .sd-shine-text { background: linear-gradient(100deg, #B64B50 30%, #F0B6A8 50%, #B64B50 70%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: mu-shine 3.2s linear infinite; }
+    .sd-name-input { caret-color: #C8656A; letter-spacing: .01em; }
     .sd-has-name .sd-avatar::before { animation: none; opacity: 0; }
     .sd-has-name .sd-twinkle { display: none; }
-    @media (prefers-reduced-motion: reduce) { .sd-avatar::before, .sd-twinkle, .sd-shine-text, #nameCard:focus-within .sd-avatar { animation: none; } .sd-shine-text { color:#B34A4F; background:none; } }
-    .sd-send { background: linear-gradient(180deg, #C2654B 0%, #A84B36 100%); box-shadow: 0 10px 22px -10px rgba(168,75,54,.7), inset 0 1px 0 rgba(255,255,255,.25); }
+    @media (prefers-reduced-motion: reduce) { .sd-avatar::before, .sd-twinkle, .sd-shine-text, #nameCard:focus-within .sd-avatar { animation: none; } .sd-shine-text { color:#B64B50; background:none; } }
+    .sd-send { background: linear-gradient(180deg, #C8656A 0%, #B64B50 100%); box-shadow: 0 10px 22px -10px rgba(182,75,80,.7), inset 0 1px 0 rgba(255,255,255,.25); }
     .sd-cupmascot { animation: sd-bob 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
     @keyframes sd-bob { 0%,100% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(4deg) translateY(-3px); } }
     @media (prefers-reduced-motion: reduce) { .sd-cupmascot { animation: none; } }
@@ -113,22 +114,22 @@
     @keyframes sd-pop-in { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
     /* ---- order-confirmed screen (Magic UI style: border beam, ripple, confetti, gradient text) ---- */
     .sd-beam { background: #F4E3DB; }
-    .sd-beam::before { content:''; position:absolute; inset:-50%; background: conic-gradient(from var(--mu-angle), transparent 0 70%, #E9A99B 80%, #B34A4F 88%, #F2C994 94%, transparent 100%); animation: mu-spin 3.2s linear infinite; }
-    .sd-dots { background-image: radial-gradient(rgba(179,74,79,.10) 1px, transparent 1.3px); background-size: 14px 14px; position: relative; }
-    .sd-dots::before { content:''; position:absolute; inset:0; background: radial-gradient(70% 55% at 50% 30%, #FFFAF7 30%, rgba(255,250,247,.6) 70%, rgba(255,250,247,0) 100%); pointer-events:none; }
+    .sd-beam::before { content:''; position:absolute; inset:-50%; background: conic-gradient(from var(--mu-angle), transparent 0 70%, #E9A99B 80%, #B64B50 88%, #F2C994 94%, transparent 100%); animation: mu-spin 3.2s linear infinite; }
+    .sd-dots { background-image: radial-gradient(rgba(182,75,80,.10) 1px, transparent 1.3px); background-size: 14px 14px; position: relative; }
+    .sd-dots::before { content:''; position:absolute; inset:0; background: radial-gradient(70% 55% at 50% 30%, #FFF8F4 30%, rgba(255,248,244,.6) 70%, rgba(255,248,244,0) 100%); pointer-events:none; }
     .sd-dots > * { position: relative; }
     .sd-dots > canvas { position: absolute; }
-    .sd-checkbg { background: linear-gradient(140deg, #5FBF7A, #2F9E55 60%, #1F7A41); box-shadow: 0 12px 26px -10px rgba(47,158,85,.7), inset 0 1px 0 rgba(255,255,255,.35); animation: sd-popc .5s cubic-bezier(.3,1.6,.5,1) both; }
+    .sd-checkbg { background: linear-gradient(140deg, #34A060, #278A50 60%, #1E6E3F); box-shadow: 0 12px 26px -10px rgba(39,138,80,.7), inset 0 1px 0 rgba(255,255,255,.35); animation: sd-popc .5s cubic-bezier(.3,1.6,.5,1) both; }
     @keyframes sd-popc { from { transform: scale(0); } to { transform: scale(1); } }
     .sd-draw { stroke-dasharray: 26; stroke-dashoffset: 26; animation: sd-draw .45s .35s ease-out forwards; }
     @keyframes sd-draw { to { stroke-dashoffset: 0; } }
-    .sd-ripple { position:absolute; inset:0; border-radius:9999px; border:1.5px solid rgba(47,158,85,.35); background: rgba(95,191,122,.10); animation: sd-ripple 2s ease-out infinite; }
+    .sd-ripple { position:absolute; inset:0; border-radius:9999px; border:1.5px solid rgba(39,138,80,.35); background: rgba(52,160,96,.10); animation: sd-ripple 2s ease-out infinite; }
     @keyframes sd-ripple { from { transform: scale(.7); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
-    .sd-gradtext { background: linear-gradient(90deg, #1F7A41, #3FAE63, #8BC34A, #3FAE63, #1F7A41); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sd-grad 5s linear infinite; }
+    .sd-gradtext { background: linear-gradient(90deg, #1E6E3F, #34A060, #8BC34A, #34A060, #1E6E3F); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sd-grad 5s linear infinite; }
     @keyframes sd-grad { to { background-position: 300% 0; } }
     .sd-rise { animation: sd-rise .5s ease-out both; }
     @keyframes sd-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-    @media (prefers-reduced-motion: reduce) { .sd-beam::before, .sd-ripple, .sd-gradtext, .sd-rise, .sd-checkbg, .sd-draw { animation: none; } .sd-draw { stroke-dashoffset: 0; } .sd-gradtext { color:#2F9E55; background:none; } }
+    @media (prefers-reduced-motion: reduce) { .sd-beam::before, .sd-ripple, .sd-gradtext, .sd-rise, .sd-checkbg, .sd-draw { animation: none; } .sd-draw { stroke-dashoffset: 0; } .sd-gradtext { color:#278A50; background:none; } }
   </style>
 </head>
 <body class="min-h-screen pb-28 antialiased selection:bg-tea-700 selection:text-white">
@@ -139,7 +140,7 @@
     <div class="sticky top-0 z-30 bg-latte-100/90 backdrop-blur-md px-4 py-2.5 grid grid-cols-[1fr_auto_1fr] items-center">
       <div>
         <div class="inline-flex max-w-full items-center gap-1.5 bg-rose-100 text-espresso-700 text-[11px] font-medium px-2.5 py-1 rounded-full">
-          <span id="syncDot" class="w-2 h-2 rounded-full bg-green-500"></span>
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-fresh-600"></span>
           <span id="syncText" class="whitespace-nowrap truncate max-w-[92px]">พร้อมรับออเดอร์</span>
         </div>
       </div>
@@ -157,7 +158,7 @@
       <div class="sd-hero-img absolute -right-6 top-0 h-[290px]" aria-hidden="true"><img src="images/hero_cup.jpg" alt="" class="sd-hero-img2 h-full w-auto max-w-none" /></div>
       <div class="relative min-h-[250px] flex flex-col justify-center pr-[46%]">
         <h2 class="font-serif text-[26px] leading-[1.1] font-semibold text-espresso-800">A little pause,<br/>a lovely sip.</h2>
-        <svg class="mt-1 ml-10" width="110" height="14" viewBox="0 0 110 14" fill="none"><path d="M2 11 C 30 2, 70 2, 108 6" stroke="#C25B5E" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="mt-1 ml-10" width="110" height="14" viewBox="0 0 110 14" fill="none"><path d="M2 11 C 30 2, 70 2, 108 6" stroke="#C8656A" stroke-width="2" stroke-linecap="round"/></svg>
         <p class="mt-3 text-[13px] text-espresso-700 font-body leading-relaxed">หยุดสักนิด... แล้วจิบความสุข<br/>กับ Sunday's <span class="text-rose-500">♡</span></p>
         <div class="flex gap-1.5 mt-5">
           <span class="w-2 h-2 rounded-full bg-rose-500"></span><span class="w-2 h-2 rounded-full bg-white/80"></span><span class="w-2 h-2 rounded-full bg-white/80"></span>
@@ -171,7 +172,7 @@
             <svg id="nameAvatarIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.6 4.6-5.5 8-5.5s6.5 1.9 8 5.5"/></svg>
             <span id="nameAvatarInitial" class="hidden font-serif text-[22px] font-bold leading-none"></span>
             <span class="sd-twinkle absolute -top-1 -right-1 text-[13px] text-[#E9A99B]">✦</span>
-            <span id="nameAvatarCheck" class="hidden absolute -bottom-0.5 -right-0.5 w-[18px] h-[18px] rounded-full bg-green-500 border-2 border-white grid place-items-center">
+            <span id="nameAvatarCheck" class="hidden absolute -bottom-0.5 -right-0.5 w-[18px] h-[18px] rounded-full bg-fresh-600 border-2 border-white grid place-items-center">
               <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
             </span>
           </div>
@@ -248,7 +249,7 @@
           <button
             type="button"
             onclick="copyLineMessage()"
-            class="mu-shimmer w-full bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md shadow-green-600/20 flex items-center justify-center gap-2 transition active:scale-[0.98]"
+            class="mu-shimmer w-full bg-[#278A50] hover:bg-[#1E6E3F] text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md shadow-fresh-600/20 flex items-center justify-center gap-2 transition active:scale-[0.98]"
           >
             <span>📋 คัดลอกข้อความ</span>
           </button>
@@ -262,7 +263,7 @@
   <!-- BOTTOM BAR -->
   <div id="bottomBar" class="fixed bottom-0 inset-x-0 z-40 px-3 pt-2 pointer-events-none">
     <div class="max-w-lg mx-auto pointer-events-auto bg-white rounded-full shadow-[0_10px_30px_-8px_rgba(120,60,50,.35)] border border-latte-200 flex items-center gap-3 pl-5 pr-1.5 py-1.5">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4A2C26" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 12h11.3l2-8.5H6.2"/></svg>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#482B25" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 12h11.3l2-8.5H6.2"/></svg>
       <div class="leading-tight min-w-0">
         <p class="text-[13px] font-semibold text-espresso-800">ออเดอร์รอบนี้</p>
         <p class="text-[11px] text-espresso-600"><span id="barCupCount">0</span> แก้ว</p>
@@ -430,7 +431,7 @@
     class="fixed inset-0 z-[60] hidden items-center justify-center bg-espresso-900/55 backdrop-blur-sm">
     <!-- 80% of the visible screen (dvh excludes the phone browser bars); everything fits without scrolling -->
     <div class="lr-in sd-beam relative w-[88vw] max-w-sm rounded-[2rem] shadow-2xl overflow-hidden">
-      <div class="relative sd-dots bg-[#FFFAF7] rounded-[calc(2rem-2px)] m-[2px] flex flex-col items-center text-center px-6 pt-8 pb-6">
+      <div class="relative sd-dots bg-[#FFF8F4] rounded-[calc(2rem-2px)] m-[2px] flex flex-col items-center text-center px-6 pt-8 pb-6">
         <canvas id="sdConfetti" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
         <!-- ripple + drawn check -->
         <div class="relative w-24 h-24 grid place-items-center" aria-hidden="true">
@@ -441,7 +442,7 @@
             <svg width="38" height="38" viewBox="0 0 24 24" fill="none"><path class="sd-draw" d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
         </div>
-        <p class="sd-rise mt-5 text-[11px] tracking-[0.32em] text-[#2F9E55] font-semibold" style="animation-delay:.15s">ORDER CONFIRMED</p>
+        <p class="sd-rise mt-5 text-[11px] tracking-[0.32em] text-[#278A50] font-semibold" style="animation-delay:.15s">ORDER CONFIRMED</p>
         <h2 id="lrTitle" class="sd-rise sd-gradtext mt-1.5 text-[26px] leading-tight font-bold" style="animation-delay:.25s">ส่งออเดอร์เรียบร้อยแล้ว</h2>
         <p class="sd-rise mt-2 text-[17px] text-espresso-700 font-medium" style="animation-delay:.35s">ขอบคุณครับ <span class="text-rose-500">♡</span></p>
         <div class="sd-rise mt-4 inline-flex items-center gap-2 bg-white border border-latte-200 rounded-full pl-1.5 pr-3.5 py-1.5 shadow-[0_6px_16px_-12px_rgba(120,60,50,.5)]" style="animation-delay:.45s">
@@ -457,12 +458,12 @@
   </div>
 
   <!-- DONE SCREEN (after "รับทราบ") -->
-  <div id="doneScreen" class="fixed inset-0 z-[70] hidden flex-col items-center justify-center text-center px-8 bg-[#FBF1EC]">
+  <div id="doneScreen" class="fixed inset-0 z-[70] hidden flex-col items-center justify-center text-center px-8 bg-[#FFF8F4]">
     <div class="w-20 h-20 rounded-full bg-[#F1E2E0] grid place-items-center" aria-hidden="true">
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#B0706E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#B64B50" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
     </div>
     <h2 class="mt-6 font-serif text-[30px] font-semibold text-rose-600 leading-none">Sunday's</h2>
-    <p class="mt-4 text-xl font-bold text-[#4A3330]">ขอบคุณที่สั่งนะครับ ♡</p>
+    <p class="mt-4 text-xl font-bold text-[#482B25]">ขอบคุณที่สั่งนะครับ ♡</p>
     <p id="doneMsg" class="mt-2 text-[15px] text-[#8A6E6A] font-body leading-relaxed">ปิดหน้านี้ได้เลย<br/>แล้วอย่าลืมวางข้อความในกลุ่ม LINE นะครับ</p>
     <p class="mt-6 text-[13px] text-[#A88E8A] font-body">กด ✕ หรือ "ปิด" ที่มุมบนของหน้าจอ</p>
     <button type="button" onclick="backToMenu()" class="mt-8 text-[13px] font-semibold text-rose-600 underline underline-offset-4">กลับไปหน้าเมนู</button>
@@ -472,7 +473,7 @@
   <!-- TOAST & CLIPBOARD HELPER -->
   <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 -translate-y-4 transition-all duration-300">
     <div class="bg-espresso-900 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 border border-latte-100/15">
-      <span class="w-2 h-2 rounded-full bg-[#06C755]"></span>
+      <span class="w-2 h-2 rounded-full bg-[#278A50]"></span>
       <span id="toastMsg" class="text-xs font-medium"></span>
     </div>
   </div>
@@ -659,7 +660,7 @@ ${g}</svg>`;
       const chk = document.getElementById('nameAvatarCheck');
       chk.classList.toggle('hidden', !name); chk.classList.toggle('grid', !!name);
       document.getElementById('nameLabel').innerHTML = name ? '<span class="sd-shine-text">สวัสดีครับ ออเดอร์จะใช้ชื่อนี้</span> 👋' : '<span class="sd-shine-text">ก่อนสั่ง ใส่ชื่อเล่นของคุณ</span> ✍️';
-      document.getElementById('nameChip').innerHTML = name ? '<span class="inline-block px-2 py-1 rounded-full bg-green-50 text-green-700 font-semibold">✓ จำแล้ว</span>' : 'จำชื่อ<br/>ให้อัตโนมัติ';
+      document.getElementById('nameChip').innerHTML = name ? '<span class="inline-block px-2 py-1 rounded-full bg-fresh-50 text-fresh-700 font-semibold">✓ จำแล้ว</span>' : 'จำชื่อ<br/>ให้อัตโนมัติ';
       if (name && !had) { chk.classList.remove('sd-pop'); void chk.offsetWidth; chk.classList.add('sd-pop'); }
       if (typed) { const av = document.getElementById('nameAvatar'); av.classList.remove('sd-bump'); void av.offsetWidth; av.classList.add('sd-bump'); }
     }
@@ -1440,7 +1441,7 @@ ${g}</svg>`;
       const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
       c.width = r.width * dpr; c.height = r.height * dpr;
       const ctx = c.getContext('2d'); ctx.scale(dpr, dpr);
-      const colors = ['#B34A4F', '#D9737A', '#F2C994', '#E9A99B', '#7A9A5B', '#FFFFFF'];
+      const colors = ['#B64B50', '#D9737A', '#F2C994', '#E9A99B', '#7A9A5B', '#FFFFFF'];
       const ps = Array.from({ length: 70 }, () => ({
         x: r.width / 2, y: 70, vx: (Math.random() - .5) * 9, vy: -Math.random() * 8 - 3,
         s: Math.random() * 5 + 3, rot: Math.random() * 6, vr: (Math.random() - .5) * .3,
