@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
@@ -68,8 +68,20 @@
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
       animation: mu-spin 3s linear infinite; }
     @keyframes mu-spin { to { --mu-angle: 360deg; } }
+    /* Magic UI: selected option = pop + rose border beam + glow */
+    .opt-on { animation: opt-pop .38s cubic-bezier(.3,1.5,.5,1) both; }
+    @keyframes opt-pop { 0% { transform: scale(.9); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
+    .opt-on::after { content: ''; position: absolute; inset: -2px; border-radius: inherit; padding: 2px; pointer-events: none;
+      background: conic-gradient(from var(--mu-angle), transparent 0 60%, #F7E1DE 72%, #fff 80%, #C8656A 88%, transparent 100%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+      animation: mu-spin 2.4s linear infinite; }
+    .opt-icon-on { display: inline-block; animation: sd-wiggle .6s ease-in-out, opt-float 2.2s ease-in-out .6s infinite; }
+    @keyframes opt-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px) scale(1.06); } }
+    .opt-check { animation: sd-pop .4s cubic-bezier(.3,1.6,.5,1) both; }
+    .opt-blur { animation: opt-blur .35s ease-out both; }
+    @keyframes opt-blur { from { filter: blur(4px); opacity: 0; transform: translateY(3px); } to { filter: none; opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) {
-      .mu-shiny, .mu-shimmer::after, .mu-fade, .mu-beam::before { animation: none; }
+      .mu-shiny, .mu-shimmer::after, .mu-fade, .mu-beam::before, .opt-on, .opt-on::after, .opt-icon-on, .opt-check, .opt-blur { animation: none; }
       .mu-shiny { color: #fff; background: none; }
     }
     .sd-hero { background: linear-gradient(180deg, #F7E6DC 0%, #F3DDD1 100%); }
@@ -823,12 +835,12 @@ ${g}</svg>`;
         return `
           <button type="button" onclick="pickOption('sweetness', '${s.id}')"
             class="relative ${s.tint} rounded-[20px] border-2 pt-2 pb-2 px-0.5 flex flex-col items-center text-center transition active:scale-95 ${
-              active ? 'border-rose-600 shadow-md shadow-rose-600/20 -translate-y-0.5' : 'border-transparent'
+              active ? 'opt-on border-rose-600/40 shadow-lg shadow-rose-600/25' : 'border-transparent'
             }">
-            ${active ? '<span class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center shadow ring-2 ring-white"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>' : ''}
-            <span class="text-[17px] font-semibold text-espresso-800 tabular-nums leading-none">${s.label.replace('หวาน ', '')}</span>
-            <span class="text-[20px] leading-none my-1">${s.icon}</span>
-            <span class="text-[13px] font-medium leading-tight whitespace-nowrap tracking-tighter ${active ? 'text-rose-700' : 'text-espresso-800'}">${s.name}</span>
+            ${active ? '<span class="opt-check absolute -top-1.5 -right-1.5 w-5 h-5 z-10 rounded-full bg-rose-600 text-white flex items-center justify-center shadow ring-2 ring-white"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>' : ''}
+            <span class="text-[17px] font-normal text-espresso-800 tabular-nums leading-none">${s.label.replace('หวาน ', '')}</span>
+            <span class="text-[20px] leading-none my-1 ${active ? 'opt-icon-on' : ''}">${s.icon}</span>
+            <span class="text-[13px] font-light leading-tight whitespace-nowrap tracking-tighter ${active ? 'opt-blur font-normal' : ''} ${active ? 'text-rose-700' : 'text-espresso-800'}">${s.name}</span>
           </button>`;
       }).join('');
 
@@ -840,9 +852,9 @@ ${g}</svg>`;
               type="button"
               onclick="pickOption('roast', '${r.id}')"
               class="relative py-2 px-3 rounded-2xl border-2 flex flex-col items-center transition active:scale-95 ${
-                active ? 'border-rose-600 bg-rose-50 shadow-md shadow-rose-600/15' : 'border-transparent bg-latte-200/60'
+                active ? 'opt-on border-rose-600/40 bg-rose-50 shadow-lg shadow-rose-600/20' : 'border-transparent bg-latte-200/60'
               }"
-            >${active ? '<span class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center shadow ring-2 ring-white"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>' : ''}<span class="text-[17px] font-semibold leading-tight ${active ? 'text-rose-700' : 'text-espresso-800'}">${r.label}</span><span class="text-[13px] text-espresso-600/80 leading-tight mt-0.5">${r.sub}</span></button>
+            >${active ? '<span class="opt-check absolute -top-1.5 -right-1.5 w-5 h-5 z-10 rounded-full bg-rose-600 text-white flex items-center justify-center shadow ring-2 ring-white"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>' : ''}<span class="text-[17px] font-normal leading-tight ${active ? 'text-rose-700' : 'text-espresso-800'}">${r.label}</span><span class="text-[13px] font-light text-espresso-600/80 leading-tight mt-0.5 ${active ? 'opt-blur' : ''}">${r.sub}</span></button>
           `;
         }).join('');
       }
@@ -855,11 +867,11 @@ ${g}</svg>`;
               type="button"
               onclick="pickOption('milk', '${m.id}')"
               class="relative py-1.5 px-3 rounded-2xl border-[1.5px] flex flex-col items-center justify-center transition active:scale-95 ${
-                active ? 'border-rose-600 bg-rose-50 shadow-md shadow-rose-600/15' : 'border-latte-300 bg-white'
+                active ? 'opt-on border-rose-600/40 bg-rose-50 shadow-lg shadow-rose-600/20' : 'border-latte-300 bg-white'
               }"
             >
-              <div class="text-[17px] font-semibold leading-tight ${active ? 'text-rose-700' : 'text-espresso-800'}">${m.label}</div>
-              <div class="text-[13px] leading-tight text-espresso-600/80 mt-0.5">${m.sub}</div>
+              <div class="text-[17px] font-normal leading-tight ${active ? 'text-rose-700' : 'text-espresso-800'}">${m.label}</div>
+              <div class="text-[13px] font-light leading-tight text-espresso-600/80 mt-0.5">${m.sub}</div>
             </button>
           `;
         }).join('');
