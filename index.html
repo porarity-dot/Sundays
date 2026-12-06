@@ -7,20 +7,22 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            latte: { 50: '#FDFBF9', 100: '#FAF6F1', 200: '#F2EAE1', 300: '#E5D7C6' },
-            espresso: { 600: '#6D4C41', 700: '#4E342E', 800: '#3E2723', 900: '#261613' },
+            latte: { 50: '#FFFAF7', 100: '#FBF1EC', 200: '#F4E3DB', 300: '#EBCFC4' },
+            espresso: { 600: '#7A5248', 700: '#5C3A33', 800: '#4A2C26', 900: '#2E1A16' },
             caramel: { 500: '#D48C5A', 600: '#C87D4B', 700: '#B06838' },
-            tea: { 600: '#388E3C', 700: '#2E7D32', 800: '#1B5E20' }
+            tea: { 600: '#C25B5E', 700: '#B34A4F', 800: '#963A40' },
+            rose: { 50: '#FDF3F1', 100: '#F9E4E0', 500: '#C25B5E', 600: '#B34A4F', 700: '#963A40' }
           },
           fontFamily: {
             sans: ['"Prompt"', '"Sarabun"', 'sans-serif'],
-            body: ['"Sarabun"', '"Prompt"', 'sans-serif']
+            body: ['"Sarabun"', '"Prompt"', 'sans-serif'],
+            serif: ['"Playfair Display"', '"Prompt"', 'serif']
           }
         }
       }
@@ -28,7 +30,7 @@
   </script>
   <style>
     body {
-      background-color: #FAF6F1;
+      background-color: #FBF1EC;
       color: #3E2723;
       font-family: 'Prompt', 'Sarabun', sans-serif;
       -webkit-tap-highlight-color: transparent;
@@ -69,65 +71,90 @@
       .mu-shiny, .mu-shimmer::after, .mu-fade, .mu-beam::before { animation: none; }
       .mu-shiny { color: #fff; background: none; }
     }
+    .sd-hero { background: linear-gradient(180deg, #F7E6DC 0%, #F3DDD1 100%); }
+    .sd-hero-img { -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28%); mask-image: linear-gradient(90deg, transparent 0%, #000 30%); }
+    .sd-hero-img2 { -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, #000 78%, transparent 100%); }
+    .sd-hero::after { content:''; position:absolute; left:0; right:0; bottom:-1px; height:34px; background:#FBF1EC; border-radius: 60% 60% 0 0 / 100% 100% 0 0; }
+    .sd-leaf { position:absolute; width:110px; height:110px; border-radius: 0 70% 0 70%; background: radial-gradient(circle at 30% 30%, rgba(120,150,90,.22), rgba(120,150,90,0) 70%); filter: blur(2px); }
+    .sd-cup { filter: drop-shadow(0 18px 22px rgba(120,60,50,.28)); }
+    .sd-rule { height:1px; background: #D9A9A3; flex:1; }
+    #bottomBar { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+    .sd-name { background: linear-gradient(120deg, #C25B5E, #E9A99B, #C25B5E); background-size: 200% 100%; animation: sd-glow 4s linear infinite; box-shadow: 0 10px 24px -12px rgba(179,74,79,.55); }
+    .sd-name:focus-within { animation-duration: 1.5s; box-shadow: 0 0 0 4px rgba(194,91,94,.18), 0 10px 24px -12px rgba(179,74,79,.55); }
+    @keyframes sd-glow { to { background-position: -200% 0; } }
+    @media (prefers-reduced-motion: reduce) { .sd-name { animation: none; } }
   </style>
 </head>
-<body class="min-h-screen pb-16 antialiased selection:bg-tea-700 selection:text-white">
+<body class="min-h-screen pb-28 antialiased selection:bg-tea-700 selection:text-white">
 
   <div class="max-w-lg mx-auto min-h-screen bg-latte-100 shadow-sm relative">
 
-    <!-- HEADER -->
-    <header class="bg-espresso-800 text-latte-100 px-5 pt-6 pb-5 rounded-b-3xl shadow-md relative overflow-hidden">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <div class="inline-flex items-center gap-1.5 bg-tea-700/35 border border-green-400/30 text-green-200 text-[11px] font-medium px-2.5 py-0.5 rounded-full mb-2">
-            <span id="syncDot" class="w-2 h-2 rounded-full bg-green-400"></span>
-            <span id="syncText">พร้อมรับออเดอร์</span>
-          </div>
-          <h1 class="text-2xl font-bold tracking-tight text-white mu-shiny">Sunday's</h1>
-          <p class="text-xs text-latte-200 font-body mt-0.5">กดเลือกเมนู &bull; บันทึกคิวอัตโนมัติ &bull; คัดลอกวางใน LINE</p>
+    <!-- TOP BAR -->
+    <div class="sticky top-0 z-30 bg-latte-100/90 backdrop-blur-md px-4 py-2.5 grid grid-cols-[1fr_auto_1fr] items-center">
+      <div>
+        <div class="inline-flex max-w-full items-center gap-1.5 bg-rose-100 text-espresso-700 text-[11px] font-medium px-2.5 py-1 rounded-full">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-green-500"></span>
+          <span id="syncText" class="whitespace-nowrap truncate max-w-[92px]">พร้อมรับออเดอร์</span>
         </div>
-        <button
-          type="button"
-          onclick="scrollToOrders()"
-          class="px-3 py-2 rounded-2xl bg-tea-700 hover:bg-tea-800 text-white text-xs font-semibold shadow-sm shrink-0 active:scale-95 transition"
-        >
-          📋 คิวสั่งแล้ว (<span id="headerCupCount">0</span>)
+      </div>
+      <h1 class="font-serif text-[28px] leading-none font-bold text-rose-600 tracking-tight">Sunday's</h1>
+      <div class="flex justify-end">
+        <button type="button" onclick="scrollToOrders()" aria-label="ดูคิวที่สั่งแล้ว" class="relative w-10 h-10 grid place-items-center rounded-full text-espresso-800 active:scale-95 transition">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <span id="headerCupCount" class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold grid place-items-center">0</span>
         </button>
       </div>
+    </div>
 
-      <!-- CUSTOMER NICKNAME BAR -->
-      <div class="mt-4 bg-espresso-900/60 border border-latte-100/10 rounded-2xl p-3">
-        <label for="globalCustomerName" class="block text-[11px] text-latte-200 mb-1">
-          ชื่อลูกค้า <span class="text-green-300">(จำชื่อให้อัตโนมัติ)</span>
-        </label>
-        <input
-          type="text"
-          id="globalCustomerName"
-          oninput="saveCustomerName(this.value)"
-          placeholder="กรอกชื่อเล่น เช่น นัท, หวานใจ, พี่มังคุต..."
-          class="w-full bg-espresso-800 text-white placeholder-latte-200/45 border border-latte-100/20 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-green-400 transition"
-        />
+    <!-- HERO -->
+    <header class="sd-hero relative overflow-hidden px-5 pt-4 pb-12">
+      <div class="sd-hero-img absolute -right-6 top-0 h-[290px]" aria-hidden="true"><img src="images/hero_cup.jpg" alt="" class="sd-hero-img2 h-full w-auto max-w-none" /></div>
+      <div class="relative min-h-[250px] flex flex-col justify-center pr-[46%]">
+        <h2 class="font-serif text-[26px] leading-[1.1] font-semibold text-espresso-800">A little pause,<br/>a lovely sip.</h2>
+        <svg class="mt-1 ml-10" width="110" height="14" viewBox="0 0 110 14" fill="none"><path d="M2 11 C 30 2, 70 2, 108 6" stroke="#C25B5E" stroke-width="2" stroke-linecap="round"/></svg>
+        <p class="mt-3 text-[13px] text-espresso-700 font-body leading-relaxed">หยุดสักนิด... แล้วจิบความสุข<br/>กับ Sunday's <span class="text-rose-500">♡</span></p>
+        <div class="flex gap-1.5 mt-5">
+          <span class="w-2 h-2 rounded-full bg-rose-500"></span><span class="w-2 h-2 rounded-full bg-white/80"></span><span class="w-2 h-2 rounded-full bg-white/80"></span>
+        </div>
+      </div>
+
+      <!-- customer name (kept, remembered automatically) -->
+      <div class="relative mt-4 sd-name rounded-[22px] p-[2px]">
+        <div class="bg-white rounded-[20px] px-3.5 py-3 flex items-center gap-3">
+          <div class="shrink-0 w-10 h-10 rounded-full bg-rose-600 text-white grid place-items-center shadow-md shadow-rose-600/30" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.6 4.6-5.5 8-5.5s6.5 1.9 8 5.5"/></svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <label for="globalCustomerName" class="block text-[11px] font-semibold text-rose-600 tracking-wide">ก่อนสั่ง ใส่ชื่อเล่นของคุณ ✍️</label>
+            <input type="text" id="globalCustomerName" oninput="saveCustomerName(this.value)" placeholder="เช่น นัท, หวานใจ" class="w-full bg-transparent text-[17px] font-semibold text-espresso-800 placeholder-espresso-600/35 focus:outline-none" />
+          </div>
+          <span class="shrink-0 text-[10px] text-espresso-600/70 leading-tight text-right">จำชื่อ<br/>ให้อัตโนมัติ</span>
+        </div>
       </div>
     </header>
 
-    <!-- STICKY CATEGORY FILTER PILLS -->
-    <div class="sticky top-0 z-20 bg-latte-100/95 backdrop-blur-md border-b border-latte-200 px-4 py-3">
-      <div id="categoryTabs" class="flex gap-2 overflow-x-auto no-scrollbar"></div>
+    <!-- OUR MENU -->
+    <div class="px-6 pt-2 text-center">
+      <div class="flex items-center gap-3"><span class="sd-rule"></span><h2 class="font-serif text-[34px] font-semibold text-espresso-800 leading-none">Our Menu</h2><span class="sd-rule"></span></div>
+      <p class="mt-2 text-[10px] tracking-[0.35em] text-rose-500 font-medium">GOOD COFFEE • GOOD MOOD</p>
+    </div>
+    <div class="sticky top-[60px] z-20 bg-latte-100/90 backdrop-blur-md px-4 py-3">
+      <div id="categoryTabs" class="flex gap-1 overflow-x-auto no-scrollbar bg-white/70 border border-latte-300 rounded-full p-1"></div>
     </div>
 
     <!-- 2-COLUMN MENU GRID -->
     <main class="px-4 pt-4">
-      <div id="menuGrid" class="space-y-7"></div>
+      <div id="menuGrid" class="space-y-6"></div>
     </main>
 
     <!-- LIVE ORDERED LIST & LINE MESSAGE SECTION -->
     <section id="ordersSection" class="px-4 pt-7 pb-6 space-y-4">
       <div class="bg-white rounded-3xl border border-latte-300 shadow-xs overflow-hidden">
         <!-- Section Header -->
-        <div class="px-4 py-4 bg-espresso-800 text-white flex items-center justify-between gap-2">
+        <div class="px-4 py-4 bg-rose-600 text-white flex items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-bold">📋 รายชื่อคนสั่งแล้ว (<span id="sectionOrderSummary">0 คน / 0 แก้ว</span>)</h2>
-            <p class="text-xs text-latte-200 font-body mt-0.5">บันทึกอัตโนมัติ &bull; กดปุ่มเขียวเพื่อคัดลอกวางใน LINE</p>
+            <p class="text-xs text-white/80 font-body mt-0.5">บันทึกอัตโนมัติ &bull; กดปุ่มเขียวเพื่อคัดลอกวางใน LINE</p>
           </div>
           <button
             type="button"
@@ -180,6 +207,20 @@
   </div>
 
   <!-- BOTTOM-SHEET CUSTOMIZATION MODAL -->
+  <!-- BOTTOM BAR -->
+  <div id="bottomBar" class="fixed bottom-0 inset-x-0 z-40 px-3 pt-2 pointer-events-none">
+    <div class="max-w-lg mx-auto pointer-events-auto bg-white rounded-full shadow-[0_10px_30px_-8px_rgba(120,60,50,.35)] border border-latte-200 flex items-center gap-3 pl-5 pr-1.5 py-1.5">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4A2C26" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 12h11.3l2-8.5H6.2"/></svg>
+      <div class="leading-tight min-w-0">
+        <p class="text-[13px] font-semibold text-espresso-800">ออเดอร์รอบนี้</p>
+        <p class="text-[11px] text-espresso-600"><span id="barCupCount">0</span> แก้ว</p>
+      </div>
+      <button type="button" onclick="scrollToOrders()" class="ml-auto bg-rose-600 hover:bg-rose-700 text-white text-[13px] font-semibold rounded-full pl-5 pr-4 py-3 flex items-center gap-2 active:scale-95 transition">
+        ดูรายการสั่งซื้อ <span aria-hidden="true">›</span>
+      </button>
+    </div>
+  </div>
+
   <div id="customModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-espresso-900/60 backdrop-blur-xs">
     <div class="bg-latte-50 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col shadow-2xl animate-slide-up overflow-hidden">
       <!-- Modal Header -->
@@ -319,21 +360,25 @@
     @media (prefers-reduced-motion: reduce) { .lr-pulse, .lr-in { animation: none; } }
   </style>
   <div id="lineReminder" role="alertdialog" aria-modal="true" aria-labelledby="lrTitle"
-    class="fixed inset-0 z-[60] hidden items-center justify-center bg-espresso-900/75 backdrop-blur-xs">
+    class="fixed inset-0 z-[60] hidden items-center justify-center bg-espresso-900/55 backdrop-blur-sm">
     <!-- 80% of the visible screen (dvh excludes the phone browser bars); everything fits without scrolling -->
-    <div class="lr-in mu-beam w-[80vw] max-w-xl bg-[#FFC928] text-[#2B1B00] rounded-[1.75rem] border-[5px] border-[#2B1B00] shadow-2xl flex flex-col items-center justify-between text-center px-5 py-[3dvh] overflow-hidden" style="height:80vh;height:80dvh">
-      <div class="lr-pulse leading-none" style="font-size:clamp(2.2rem,8dvh,4.5rem)" aria-hidden="true">⚠️</div>
-      <div>
-        <p class="font-semibold" style="font-size:clamp(.85rem,2.2dvh,1.1rem)">✅ คัดลอกข้อความแล้ว</p>
-        <h2 id="lrTitle" class="mt-1 font-bold leading-[1.15]" style="font-size:clamp(1.45rem,5dvh,2.8rem)">อย่าลืม!<br>วางข้อความใน<br>กลุ่ม LINE ด้วยนะ</h2>
+    <div class="lr-in w-[88vw] max-w-md bg-[#FFF9F6] text-espresso-800 rounded-[2rem] shadow-2xl flex flex-col items-center text-center px-5 pt-[3dvh] pb-[2dvh] overflow-y-auto" style="max-height:92vh;max-height:92dvh">
+      <div class="w-[clamp(64px,10dvh,84px)] aspect-square rounded-full bg-[#F1E2E0] grid place-items-center shrink-0" aria-hidden="true">
+        <svg width="44%" viewBox="0 0 24 24" fill="none" stroke="#B0706E" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5c4.7 0 8.5 3.2 8.5 7.3s-3.8 7.3-8.5 7.3c-.9 0-1.8-.1-2.6-.3L5 20l.9-3.6C4.4 15 3.5 13 3.5 10.8 3.5 6.7 7.3 3.5 12 3.5z"/></svg>
       </div>
-      <div class="w-full max-w-sm bg-white/60 rounded-2xl px-4 py-[1.5dvh] text-left space-y-[1dvh] border-2 border-[#2B1B00]/20 font-semibold" style="font-size:clamp(.85rem,2.3dvh,1.1rem)">
-        <div class="flex items-center gap-2.5"><span class="shrink-0 w-7 h-7 rounded-full bg-[#2B1B00] text-[#FFC928] flex items-center justify-center font-bold text-sm">1</span>เปิดกลุ่ม LINE</div>
-        <div class="flex items-center gap-2.5"><span class="shrink-0 w-7 h-7 rounded-full bg-[#2B1B00] text-[#FFC928] flex items-center justify-center font-bold text-sm">2</span>กดค้างที่ช่องพิมพ์ → "วาง"</div>
-        <div class="flex items-center gap-2.5"><span class="shrink-0 w-7 h-7 rounded-full bg-[#2B1B00] text-[#FFC928] flex items-center justify-center font-bold text-sm">3</span>กดส่ง</div>
+      <h2 id="lrTitle" class="mt-[2dvh] font-bold leading-tight text-[#4A3330]" style="font-size:clamp(1.35rem,3.6dvh,1.8rem)">ส่งออเดอร์เรียบร้อยแล้ว!</h2>
+      <p class="mt-1 text-[#9C7C78] font-body" style="font-size:clamp(.8rem,2dvh,1rem)">อีกเพียงขั้นตอนเดียว ร้านก็จะได้รับรายการของคุณ</p>
+      <div class="mt-[2.2dvh] w-full bg-[#F5ECEA] rounded-3xl px-4 py-[1.8dvh] text-left space-y-[1.4dvh] font-semibold text-[#2E1F1D]" style="font-size:clamp(.95rem,2.4dvh,1.15rem)">
+        <div class="flex items-center gap-3"><span class="shrink-0 w-9 h-7 rounded-full bg-[#E8DEDC] text-[#4A3330] grid place-items-center font-medium text-sm">1</span>เปิดกลุ่ม LINE ของร้าน</div>
+        <div class="flex items-center gap-3"><span class="shrink-0 w-9 h-7 rounded-full bg-[#E8DEDC] text-[#4A3330] grid place-items-center font-medium text-sm">2</span>กดค้างที่ช่องพิมพ์ แล้วเลือก “วาง”</div>
+        <div class="flex items-center gap-3"><span class="shrink-0 w-9 h-7 rounded-full bg-[#E8DEDC] text-[#4A3330] grid place-items-center font-medium text-sm">3</span>กดส่งข้อความ</div>
       </div>
-      <p class="font-bold" style="font-size:clamp(.8rem,2.1dvh,1rem)">ถ้าไม่วางในกลุ่ม ร้านจะไม่เห็นออเดอร์ของคุณ</p>
-      <button type="button" onclick="closeLineReminder()" class="w-full max-w-sm shrink-0 bg-[#2B1B00] text-[#FFC928] font-bold text-xl py-[1.8dvh] min-h-[48px] rounded-2xl shadow-xl active:scale-[0.98] transition">รับทราบ</button>
+      <div class="mt-[1.6dvh] w-full bg-[#F1E2E0] rounded-3xl px-4 py-[1.6dvh] text-left">
+        <p class="flex items-center gap-2 font-bold text-[#2E1F1D]" style="font-size:clamp(.95rem,2.4dvh,1.15rem)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0706E" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5" stroke-linecap="round"/></svg>สำคัญ</p>
+        <p class="mt-1 text-[#8A6E6A] font-body leading-snug" style="font-size:clamp(.8rem,2dvh,.98rem)">อย่าลืมส่งข้อความในกลุ่ม LINE เพื่อให้ทางร้านได้รับออเดอร์นะครับ</p>
+      </div>
+      <button type="button" onclick="closeLineReminder()" class="mt-[2dvh] w-full shrink-0 bg-[#B0706E] hover:bg-[#9E615F] text-white font-bold text-xl py-[1.8dvh] min-h-[52px] rounded-full shadow-lg shadow-[#B0706E]/30 active:scale-[0.98] transition">รับทราบ</button>
+      <p class="mt-[1.6dvh] text-[10px] tracking-[0.18em] text-[#A88E8A]">SUNDAY'S · A LITTLE PAUSE, A LOVELY SIP</p>
     </div>
   </div>
 
@@ -436,6 +481,7 @@ ${g}</svg>`;
 
     const RESET_PIN = '888';
     const CATEGORIES = ['ทั้งหมด', 'กาแฟ', 'ชา', 'มัทฉะ', 'โกโก้ & โซดา'];
+    const CAT_ICON = { 'ทั้งหมด': '✦', 'กาแฟ': '☕', 'ชา': '🍃', 'มัทฉะ': '🍵', 'โกโก้ & โซดา': '🥤' };
     const SWEETNESS_LEVELS = [
       { id: 'หวาน 0%', label: 'หวาน 0%', sub: 'ไม่หวาน' },
       { id: 'หวาน 25%', label: 'หวาน 25%', sub: 'หวานนิดเดียว' },
@@ -552,12 +598,12 @@ ${g}</svg>`;
           <button
             type="button"
             onclick="selectCategory('${cat}')"
-            class="px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+            class="shrink-0 px-4 py-2 rounded-full text-[13px] font-semibold whitespace-nowrap transition ${
               active
-                ? 'bg-espresso-800 text-white shadow-2xs'
-                : 'bg-white text-espresso-700 border border-latte-300 hover:bg-latte-200'
+                ? 'bg-rose-600 text-white shadow-sm shadow-rose-600/30'
+                : 'text-espresso-700 hover:bg-rose-50'
             }"
-          >${cat}</button>
+          >${CAT_ICON[cat] || ''} ${cat}</button>
         `;
       }).join('');
     }
@@ -578,11 +624,11 @@ ${g}</svg>`;
         const lo = Math.min(...prices), hi = Math.max(...prices);
         return `
           <section>
-            <div class="flex items-baseline justify-between gap-3 mb-3 pb-2 border-b-2 border-espresso-800">
-              <h2 class="text-xl font-bold text-espresso-800">${escapeHtml(cat)} <span class="text-sm font-semibold text-espresso-600">(${items.length})</span></h2>
-              <span class="text-sm font-semibold text-espresso-600 whitespace-nowrap">${lo === hi ? lo : lo + '–' + hi} ฿</span>
+            <div class="flex items-baseline justify-between gap-3 mb-3">
+              <h2 class="text-lg font-bold text-espresso-800">${CAT_ICON[cat] || ''} ${escapeHtml(cat)} <span class="text-xs font-medium text-espresso-600">(${items.length})</span></h2>
+              <span class="text-xs font-semibold text-rose-600 whitespace-nowrap">฿${lo === hi ? lo : lo + '–' + hi}</span>
             </div>
-            <div class="grid grid-cols-2 gap-3">${renderMenuCards(items)}</div>
+            <div class="grid grid-cols-3 gap-2.5">${renderMenuCards(items)}</div>
           </section>`;
       }).join('');
     }
@@ -592,24 +638,23 @@ ${g}</svg>`;
         const tags = [];
         if (item.hasRoast) tags.push('คั่วกลาง/เข้ม');
         if (item.hasMilk) tags.push('นมโอ๊ต +10฿');
-        const subText = tags.length ? tags.join(' • ') : 'เลือกความหวานได้';
+        
 
         return `
           <div
             onclick="openCustomModal('${item.id}')"
             style="animation-delay:${Math.min(idx, 8) * 45}ms"
-            class="mu-fade mu-card bg-white rounded-2xl p-2.5 border border-latte-200 shadow-2xs hover:border-caramel-600 cursor-pointer active:scale-[0.98] flex flex-col justify-between"
+            class="mu-fade mu-card bg-white rounded-2xl overflow-hidden border border-latte-200 shadow-[0_6px_16px_-10px_rgba(120,60,50,.35)] cursor-pointer active:scale-[0.97] flex flex-col"
           >
-            <div>
-              <div class="w-full aspect-square rounded-xl overflow-hidden bg-latte-100 border border-latte-200 mb-2">
-                <img src="${item.img}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />
-              </div>
-              <h3 class="font-bold text-xs sm:text-sm text-espresso-800 leading-snug line-clamp-1">${escapeHtml(item.name)}</h3>
-              <p class="text-[11px] text-espresso-600 font-body mt-0.5 line-clamp-1">${subText}</p>
+            <div class="w-full aspect-[4/5] bg-latte-100 overflow-hidden">
+              <img src="${item.img}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />
             </div>
-            <div class="mt-2.5 pt-2 border-t border-latte-100 flex items-center justify-between">
-              <span class="font-bold text-sm text-espresso-800">${item.price} ฿</span>
-              <span class="px-2.5 py-1 rounded-xl bg-tea-700 text-white text-[11px] font-semibold shadow-2xs">+ สั่ง</span>
+            <div class="px-2 pt-2 pb-2.5 flex-1 flex flex-col">
+              <h3 class="font-serif font-semibold text-[13px] text-espresso-800 leading-tight text-center line-clamp-2 min-h-[2.2em]">${escapeHtml(item.name)}</h3>
+              <div class="mt-auto pt-2 flex items-center justify-between">
+                <span class="font-bold text-[15px] text-rose-600">฿${item.price}</span>
+                <span class="w-7 h-7 rounded-full bg-rose-600 text-white grid place-items-center text-lg leading-none shadow-sm shadow-rose-600/40">+</span>
+              </div>
             </div>
           </div>
         `;
@@ -865,6 +910,7 @@ ${g}</svg>`;
       const totalCups = state.orders.length;
 
       document.getElementById('headerCupCount').textContent = totalCups;
+      const bar = document.getElementById('barCupCount'); if (bar) bar.textContent = totalCups;
       document.getElementById('sectionOrderSummary').textContent = `${uniqueNames.size} คน / ${totalCups} แก้ว`;
 
       const listEl = document.getElementById('liveOrdersList');
