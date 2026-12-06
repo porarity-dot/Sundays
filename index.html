@@ -634,10 +634,10 @@ ${g}</svg>`;
       { id: 'หวาน 100%', label: 'หวาน 100%', icon: '🍯', name: 'หวานปกติ', sub: 'สูตรร้าน', tint: 'bg-rose-100/80' },
       { id: 'หวาน 150%', label: 'หวาน 150%', icon: '✨', name: 'หวานฉ่ำ', sub: 'หวานสะใจ', tint: 'bg-rose-100' }
     ];
-    // ชาแอปเปิ้ล / ชาพีช: only normal sweetness or no syrup
+    // ชาแอปเปิ้ล / ชาพีช: no syrup (default) or add syrup
     const TEA_SWEET_LEVELS = [
-      { id: 'หวานปกติ', label: '100%', name: 'หวานปกติ' },
-      { id: 'ไม่ใส่น้ำเชื่อม', label: '0%', name: 'ไม่ใส่น้ำเชื่อม' }
+      { id: 'ไม่ใส่น้ำเชื่อม', label: '0%', name: 'ไม่ใส่น้ำเชื่อม' },
+      { id: 'เพิ่มน้ำเชื่อม', label: '100%', name: 'เพิ่มน้ำเชื่อม' }
     ];
     const ROAST_LEVELS = [
       { id: 'คั่วกลาง', label: 'คั่วกลาง', sub: 'หอมละมุน ไม่ขม' },
@@ -1017,7 +1017,7 @@ ${g}</svg>`;
       state.activeDrink = drink;
       applyAccent(drink.id);
       state.modal = {
-        sweetness: drink.noSweet ? 'หวานปกติ' : 'หวาน 0%',
+        sweetness: drink.noSweet ? 'ไม่ใส่น้ำเชื่อม' : 'หวาน 0%',
         roast: drink.hasRoast ? 'คั่วกลาง' : '',
         milk: drink.hasMilk ? 'นมสด' : '',
         qty: 1
@@ -1050,7 +1050,7 @@ ${g}</svg>`;
 
     function renderModalChoices() {
       const levels = state.activeDrink?.noSweet ? TEA_SWEET_LEVELS : SWEETNESS_LEVELS;
-      const tints = state.activeDrink?.noSweet ? [20, 6] : [5, 10, 16, 23, 32];
+      const tints = state.activeDrink?.noSweet ? [6, 22] : [5, 10, 16, 23, 32];
       const sg = document.getElementById('sweetnessGroup');
       sg.classList.toggle('grid-cols-5', !state.activeDrink?.noSweet);
       sg.classList.toggle('grid-cols-2', !!state.activeDrink?.noSweet);
