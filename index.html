@@ -115,6 +115,27 @@
     @keyframes sd-pop { from { transform: scale(0); } to { transform: scale(1); } }
     .sd-shine-text { background: linear-gradient(100deg, #B64B50 30%, #F0B6A8 50%, #B64B50 70%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: mu-shine 3.2s linear infinite; }
     .sd-name-input { caret-color: #C8656A; letter-spacing: .01em; }
+    /* Magic UI: animal avatars (blink, bob, sparkles, beam ring, pop-in) */
+    .av-svg .av-bob { transform-box: view-box; transform-origin: 50% 90%; animation: av-bob 3.2s ease-in-out infinite; animation-delay: var(--av-d, 0s); }
+    @keyframes av-bob { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-.6px); } }
+    .av-svg .av-blink { transform-box: fill-box; transform-origin: center; animation: av-blink 4.2s infinite; animation-delay: var(--av-d, 0s); }
+    @keyframes av-blink { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+    .av-svg .av-spark { transform-box: fill-box; transform-origin: center; animation: av-spark 2.4s ease-in-out infinite; animation-delay: var(--av-d, 0s); opacity: 0; }
+    .av-svg .av-spark2 { animation-delay: calc(var(--av-d, 0s) - 1.2s); }
+    @keyframes av-spark { 0%,100% { opacity: 0; transform: scale(.3) rotate(0); } 50% { opacity: 1; transform: scale(1.15) rotate(45deg); } }
+    .av-ring { position: relative; }
+    .av-ring::after { content: ''; position: absolute; inset: -3px; border-radius: 9999px; padding: 2px; pointer-events: none;
+      background: conic-gradient(from var(--mu-angle), transparent 0 55%, #FFD1DC 70%, #fff 78%, #FF8FB1 88%, transparent 100%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+      animation: mu-spin 3.2s linear infinite; }
+    .av-pop { animation: av-pop .5s cubic-bezier(.3,1.6,.5,1) both; }
+    @keyframes av-pop { 0% { transform: scale(.2) rotate(-25deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+    .sd-has-name .sd-avatar { overflow: visible; }
+    .sd-has-name .sd-avatar::after { content: ''; position: absolute; inset: -3px; border-radius: 9999px; padding: 2px; pointer-events: none;
+      background: conic-gradient(from var(--mu-angle), transparent 0 55%, #FFD1DC 70%, #fff 78%, #FF8FB1 88%, transparent 100%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+      animation: mu-spin 3.2s linear infinite; }
+    @media (prefers-reduced-motion: reduce) { .av-svg .av-bob, .av-svg .av-blink, .av-svg .av-spark, .av-ring::after, .av-pop, .sd-has-name .sd-avatar::after { animation: none; } }
     /* Magic UI: order-list header */
     .lb-head { position: relative; background: linear-gradient(115deg, #963A40, #B64B50 35%, #C8656A 55%, #B64B50 75%, #963A40); background-size: 220% 100%; animation: lb-flow 8s ease-in-out infinite alternate; }
     .lb-head::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .18;
@@ -695,7 +716,7 @@ ${g}</svg>`;
     }
     // Kawaii vector animal avatars (no emoji): same animal for the same name
     const AV_EYE = '#3B2420', AV_BLUSH = '#FF9DB0';
-    const avEyes = (y = 23, gap = 4.6) => [-1, 1].map((d) => `<ellipse cx="${20 + d * gap}" cy="${y}" rx="1.9" ry="2.3" fill="${AV_EYE}"/><circle cx="${20 + d * gap + .6}" cy="${y - .9}" r=".8" fill="#fff"/><circle cx="${20 + d * gap - .6}" cy="${y + .8}" r=".35" fill="#fff"/>`).join('');
+    const avEyes = (y = 23, gap = 4.6) => '<g class="av-blink">' + [-1, 1].map((d) => `<ellipse cx="${20 + d * gap}" cy="${y}" rx="1.9" ry="2.3" fill="${AV_EYE}"/><circle cx="${20 + d * gap + .6}" cy="${y - .9}" r=".8" fill="#fff"/><circle cx="${20 + d * gap - .6}" cy="${y + .8}" r=".35" fill="#fff"/>`).join('') + '</g>';
     const avBlush = (y = 26.4, gap = 8) => `<ellipse cx="${20 - gap}" cy="${y}" rx="2.6" ry="1.6" fill="${AV_BLUSH}" opacity=".75"/><ellipse cx="${20 + gap}" cy="${y}" rx="2.6" ry="1.6" fill="${AV_BLUSH}" opacity=".75"/>`;
     const avW = (y = 27) => `<path d="M18 ${y} q1 1.3 2 0 q1 1.3 2 0" fill="none" stroke="${AV_EYE}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>`;
     const avSmile = (y = 27.2) => `<path d="M18.6 ${y} q1.4 1.4 2.8 0" fill="none" stroke="${AV_EYE}" stroke-width="1" stroke-linecap="round"/>`;
@@ -750,7 +771,8 @@ ${g}</svg>`;
     }
     function animalFor(name) {
       const a = ANIMAL_SVGS[animalIndex(name)];
-      return `<svg viewBox="0 0 40 40" width="100%" height="100%" aria-hidden="true"><rect width="40" height="40" fill="${a.bg}"/><g transform="translate(0 1)">${a.g}</g></svg>`;
+      const d = -((animalIndex(name) * 0.37) % 4).toFixed(2);
+      return `<svg class="av-svg" style="--av-d:${d}s" viewBox="0 0 40 40" width="100%" height="100%" aria-hidden="true"><rect width="40" height="40" fill="${a.bg}"/><g class="av-bob"><g transform="translate(0 1)">${a.g}</g></g><path class="av-spark" d="M33 8 l.9 2.1 2.1 .9 -2.1 .9 -.9 2.1 -.9 -2.1 -2.1 -.9 2.1 -.9 z" fill="#fff"/><path class="av-spark av-spark2" d="M7 30 l.6 1.4 1.4 .6 -1.4 .6 -.6 1.4 -.6 -1.4 -1.4 -.6 1.4 -.6 z" fill="#fff"/></svg>`;
     }
     function paintNameCard(p, val, typed) {
       const g = (k) => document.getElementById(p ? p + k[0].toUpperCase() + k.slice(1) : k);
@@ -759,7 +781,8 @@ ${g}</svg>`;
       const had = card.classList.contains('sd-has-name');
       card.classList.toggle('sd-has-name', !!name);
       const ini = g('nameAvatarInitial');
-      ini.innerHTML = name ? animalFor(name) : '';
+      const html = name ? animalFor(name) : '';
+      if (ini.innerHTML !== html) { ini.innerHTML = html; if (html) { ini.classList.remove('av-pop'); void ini.offsetWidth; ini.classList.add('av-pop'); } }
       ini.classList.toggle('hidden', !name);
       g('nameAvatarIcon').classList.toggle('hidden', !!name);
       const chk = g('nameAvatarCheck');
@@ -1227,7 +1250,7 @@ ${g}</svg>`;
               <div class="shrink-0 w-9 text-center">
                 ${top ? `<span class="text-[24px] leading-none">${medal[idx]}</span>` : `<span class="font-sans text-[17px] font-bold text-espresso-600/70 tabular-nums">${idx + 1}</span>`}
               </div>
-              <div class="shrink-0 w-10 h-10 rounded-full overflow-hidden ring-2 ring-white" style="box-shadow:0 4px 10px -5px rgba(72,43,37,.45)">${animalFor(nm)}</div>
+              <div class="av-ring shrink-0 w-10 h-10 rounded-full" style="box-shadow:0 4px 10px -5px rgba(72,43,37,.45)"><div class="w-full h-full rounded-full overflow-hidden ring-2 ring-white">${animalFor(nm)}</div></div>
               <div class="min-w-0 flex-1">
                 <p class="text-[14px] font-bold text-espresso-800 leading-tight truncate">${escapeHtml(nm)}${item.pending ? ' <span class="text-[10px] font-medium text-rose-600 animate-pulse">กำลังบันทึก…</span>' : ''}</p>
                 <p class="text-[11.5px] text-espresso-600 font-body leading-snug line-clamp-2">${escapeHtml(item.menuName)}${item.details ? ' · ' + escapeHtml(item.details) : ''}</p>
