@@ -54,7 +54,7 @@
     @keyframes mu-sweep { 0%, 35% { transform: translateX(-120%); } 75%, 100% { transform: translateX(120%); } }
     /* blur-fade entrance for menu cards */
     .mu-fade { animation: mu-fade .45s ease-out both; }
-    @keyframes mu-fade { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+    @keyframes mu-fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
     /* magic card: light lift on hover (computers) */
     @media (hover: hover) { .mu-card { transition: transform .2s ease, box-shadow .2s ease; } .mu-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px -12px rgba(62,39,35,.35); } }
     /* border beam: a light travelling around the warning popup's border */
