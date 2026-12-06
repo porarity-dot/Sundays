@@ -83,6 +83,28 @@
     .sd-name:focus-within { animation-duration: 1.5s; box-shadow: 0 0 0 4px rgba(194,91,94,.18), 0 10px 24px -12px rgba(179,74,79,.55); }
     @keyframes sd-glow { to { background-position: -200% 0; } }
     @media (prefers-reduced-motion: reduce) { .sd-name { animation: none; } }
+.sd-paper { background-color:#fff; background-image:
+      radial-gradient(rgba(194,91,94,.07) 1px, transparent 1.2px),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .35 0 0 0 0 .3 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 10px 10px, 120px 120px; }
+    #nameCard { transition: transform .25s ease, box-shadow .25s ease; }
+    #nameCard:focus-within { transform: translateY(-2px); }
+    .sd-avatar { background: linear-gradient(140deg, #D9737A 0%, #B34A4F 55%, #963A40 100%); box-shadow: 0 6px 14px -4px rgba(179,74,79,.55), inset 0 1px 0 rgba(255,255,255,.35); }
+    .sd-avatar::before { content:''; position:absolute; inset:-5px; border-radius:9999px; border:2px solid rgba(194,91,94,.45); animation: sd-ring 2.2s ease-out infinite; }
+    @keyframes sd-ring { 0% { transform: scale(.85); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
+    .sd-twinkle { animation: sd-twinkle 1.8s ease-in-out infinite; }
+    @keyframes sd-twinkle { 0%,100% { transform: scale(.6) rotate(0); opacity:.4; } 50% { transform: scale(1.15) rotate(30deg); opacity:1; } }
+    #nameCard:focus-within .sd-avatar { animation: sd-wiggle .5s ease; }
+    @keyframes sd-wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-12deg) scale(1.06); } 60% { transform: rotate(9deg) scale(1.06); } }
+    .sd-bump { animation: sd-bump .28s ease !important; }
+    @keyframes sd-bump { 50% { transform: scale(1.14); } }
+    .sd-pop { animation: sd-pop .4s cubic-bezier(.3,1.6,.5,1); }
+    @keyframes sd-pop { from { transform: scale(0); } to { transform: scale(1); } }
+    .sd-shine-text { background: linear-gradient(100deg, #B34A4F 30%, #F0B6A8 50%, #B34A4F 70%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: mu-shine 3.2s linear infinite; }
+    .sd-name-input { caret-color: #C25B5E; letter-spacing: .01em; }
+    .sd-has-name .sd-avatar::before { animation: none; opacity: 0; }
+    .sd-has-name .sd-twinkle { display: none; }
+    @media (prefers-reduced-motion: reduce) { .sd-avatar::before, .sd-twinkle, .sd-shine-text, #nameCard:focus-within .sd-avatar { animation: none; } .sd-shine-text { color:#B34A4F; background:none; } }
   </style>
 </head>
 <body class="min-h-screen pb-28 antialiased selection:bg-tea-700 selection:text-white">
@@ -119,16 +141,21 @@
       </div>
 
       <!-- customer name (kept, remembered automatically) -->
-      <div class="relative mt-4 sd-name rounded-[22px] p-[2px]">
-        <div class="bg-white rounded-[20px] px-3.5 py-3 flex items-center gap-3">
-          <div class="shrink-0 w-10 h-10 rounded-full bg-rose-600 text-white grid place-items-center shadow-md shadow-rose-600/30" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.6 4.6-5.5 8-5.5s6.5 1.9 8 5.5"/></svg>
+      <div id="nameCard" class="relative mt-4 sd-name rounded-[22px] p-[2px]">
+        <div class="sd-paper rounded-[20px] px-3.5 py-3 flex items-center gap-3">
+          <div id="nameAvatar" class="sd-avatar shrink-0 relative w-12 h-12 rounded-full text-white grid place-items-center" aria-hidden="true">
+            <svg id="nameAvatarIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.6 4.6-5.5 8-5.5s6.5 1.9 8 5.5"/></svg>
+            <span id="nameAvatarInitial" class="hidden font-serif text-[22px] font-bold leading-none"></span>
+            <span class="sd-twinkle absolute -top-1 -right-1 text-[13px] text-[#E9A99B]">✦</span>
+            <span id="nameAvatarCheck" class="hidden absolute -bottom-0.5 -right-0.5 w-[18px] h-[18px] rounded-full bg-green-500 border-2 border-white grid place-items-center">
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </span>
           </div>
           <div class="flex-1 min-w-0">
-            <label for="globalCustomerName" class="block text-[11px] font-semibold text-rose-600 tracking-wide">ก่อนสั่ง ใส่ชื่อเล่นของคุณ ✍️</label>
-            <input type="text" id="globalCustomerName" oninput="saveCustomerName(this.value)" placeholder="เช่น นัท, หวานใจ" class="w-full bg-transparent text-[17px] font-semibold text-espresso-800 placeholder-espresso-600/35 focus:outline-none" />
+            <label id="nameLabel" for="globalCustomerName" class="block text-[11px] font-semibold tracking-wide"><span class="sd-shine-text">ก่อนสั่ง ใส่ชื่อเล่นของคุณ</span> ✍️</label>
+            <input type="text" id="globalCustomerName" oninput="saveCustomerName(this.value)" autocomplete="nickname" placeholder="เช่น นัท, หวานใจ" class="sd-name-input w-full bg-transparent text-[19px] font-bold text-rose-700 placeholder:font-semibold placeholder:text-[17px] placeholder-espresso-600/35 focus:outline-none" />
           </div>
-          <span class="shrink-0 text-[10px] text-espresso-600/70 leading-tight text-right">จำชื่อ<br/>ให้อัตโนมัติ</span>
+          <span id="nameChip" class="shrink-0 text-[10px] text-espresso-600/70 leading-tight text-right">จำชื่อ<br/>ให้อัตโนมัติ</span>
         </div>
       </div>
     </header>
@@ -256,10 +283,10 @@
           />
         </div>
 
-        <!-- Sweetness -->
-        <div>
+        <!-- Sweetness (hidden for drinks with noSweet) -->
+        <div id="sweetBlock">
           <label class="block text-xs font-bold text-espresso-800 mb-1.5">ระดับความหวาน</label>
-          <div id="sweetnessGroup" class="grid grid-cols-4 gap-2"></div>
+          <div id="sweetnessGroup" class="grid grid-cols-5 gap-1.5"></div>
         </div>
 
         <!-- Roast (only if hasRoast) -->
@@ -430,8 +457,8 @@
       { id: 'matcha_coconut', name: 'Matcha มะพร้าว', category: 'มัทฉะ', price: 65, hasRoast: false, hasMilk: false },
       { id: 'green_tea', name: 'ชาเขียว', category: 'ชา', price: 40, hasRoast: false, hasMilk: true },
       { id: 'thai_tea', name: 'ชาเย็น (ชาไทย)', category: 'ชา', price: 40, hasRoast: false, hasMilk: true },
-      { id: 'apple_tea', name: 'ชาแอปเปิ้ล', category: 'ชา', price: 40, hasRoast: false, hasMilk: false },
-      { id: 'peach_tea', name: 'ชาพีช', category: 'ชา', price: 40, hasRoast: false, hasMilk: false },
+      { id: 'apple_tea', name: 'ชาแอปเปิ้ล', category: 'ชา', price: 40, hasRoast: false, hasMilk: false, noSweet: true },
+      { id: 'peach_tea', name: 'ชาพีช', category: 'ชา', price: 40, hasRoast: false, hasMilk: false, noSweet: true },
       { id: 'cream_soda', name: 'ครีมโซดา', category: 'โกโก้ & โซดา', price: 35, hasRoast: false, hasMilk: false },
       { id: 'coco', name: 'CoCo (โกโก้)', category: 'โกโก้ & โซดา', price: 40, hasRoast: false, hasMilk: true }
     ];
@@ -497,9 +524,10 @@ ${g}</svg>`;
     const CAT_ICON = { 'ทั้งหมด': '✦', 'กาแฟ': '☕', 'ชา': '🍃', 'มัทฉะ': '🍵', 'โกโก้ & โซดา': '🥤' };
     const SWEETNESS_LEVELS = [
       { id: 'หวาน 0%', label: 'หวาน 0%', sub: 'ไม่หวาน' },
-      { id: 'หวาน 25%', label: 'หวาน 25%', sub: 'หวานนิดเดียว' },
+      { id: 'หวาน 25%', label: 'หวาน 25%', sub: 'นิดเดียว' },
       { id: 'หวาน 50%', label: 'หวาน 50%', sub: 'หวานน้อย' },
-      { id: 'หวาน 100%', label: 'หวาน 100%', sub: 'ปกติ' }
+      { id: 'หวาน 100%', label: 'หวาน 100%', sub: 'ปกติ' },
+      { id: 'หวาน 150%', label: 'หวาน 150%', sub: 'หวานมาก' }
     ];
     const ROAST_LEVELS = [
       { id: 'คั่วกลาง', label: 'คั่วกลาง' },
@@ -561,7 +589,7 @@ ${g}</svg>`;
       } catch (_) {
         state.webLink = getDefaultUrl();
       }
-      document.getElementById('globalCustomerName').value = state.customerName;
+      document.getElementById('globalCustomerName').value = state.customerName; updateNameCard(state.customerName, false);
       document.getElementById('modalCustomerName').value = state.customerName;
       document.getElementById('editableWebLink').value = state.webLink;
     }
@@ -572,10 +600,28 @@ ${g}</svg>`;
       } catch (_) {}
     }
 
+    function updateNameCard(val, typed) {
+      const card = document.getElementById('nameCard'); if (!card) return;
+      const name = (val || '').trim();
+      const had = card.classList.contains('sd-has-name');
+      card.classList.toggle('sd-has-name', !!name);
+      const ini = document.getElementById('nameAvatarInitial');
+      ini.textContent = name ? Array.from(name)[0].toUpperCase() : '';
+      ini.classList.toggle('hidden', !name);
+      document.getElementById('nameAvatarIcon').classList.toggle('hidden', !!name);
+      const chk = document.getElementById('nameAvatarCheck');
+      chk.classList.toggle('hidden', !name); chk.classList.toggle('grid', !!name);
+      document.getElementById('nameLabel').innerHTML = name ? '<span class="sd-shine-text">สวัสดีครับ ออเดอร์จะใช้ชื่อนี้</span> 👋' : '<span class="sd-shine-text">ก่อนสั่ง ใส่ชื่อเล่นของคุณ</span> ✍️';
+      document.getElementById('nameChip').innerHTML = name ? '<span class="inline-block px-2 py-1 rounded-full bg-green-50 text-green-700 font-semibold">✓ จำแล้ว</span>' : 'จำชื่อ<br/>ให้อัตโนมัติ';
+      if (name && !had) { chk.classList.remove('sd-pop'); void chk.offsetWidth; chk.classList.add('sd-pop'); }
+      if (typed) { const av = document.getElementById('nameAvatar'); av.classList.remove('sd-bump'); void av.offsetWidth; av.classList.add('sd-bump'); }
+    }
+
     window.saveCustomerName = function (val) {
       state.customerName = val;
       document.getElementById('globalCustomerName').value = val;
       document.getElementById('modalCustomerName').value = val;
+      updateNameCard(val, true);
       try {
         localStorage.setItem(KEY_NAME, val);
       } catch (_) {}
@@ -687,7 +733,7 @@ ${g}</svg>`;
 
       state.activeDrink = drink;
       state.modal = {
-        sweetness: 'หวาน 0%',
+        sweetness: drink.noSweet ? '' : 'หวาน 0%',
         roast: drink.hasRoast ? 'คั่วกลาง' : '',
         milk: drink.hasMilk ? 'นมสด' : '',
         qty: 1
@@ -700,6 +746,7 @@ ${g}</svg>`;
       document.getElementById('modalDrinkBasePrice').textContent = `เริ่มต้น ${drink.price} ฿`;
       document.getElementById('modalCustomerName').value = state.customerName;
 
+      document.getElementById('sweetBlock').classList.toggle('hidden', !!drink.noSweet);
       document.getElementById('roastBlock').classList.toggle('hidden', !drink.hasRoast);
       document.getElementById('milkBlock').classList.toggle('hidden', !drink.hasMilk);
 
@@ -724,13 +771,13 @@ ${g}</svg>`;
           <button
             type="button"
             onclick="pickOption('sweetness', '${s.id}')"
-            class="py-2 px-2 rounded-2xl border text-center transition ${
+            class="py-2 px-1 rounded-2xl border text-center transition ${
               active
                 ? 'border-tea-700 bg-tea-700/10 text-tea-800 font-bold'
                 : 'border-latte-300 bg-white text-espresso-700'
             }"
           >
-            <div class="text-xs">${s.label}</div>
+            <div class="text-[11px] leading-tight">${s.label.replace(' ', '<br>')}</div>
             <div class="text-[10px] opacity-75 font-body">${s.sub}</div>
           </button>
         `;
@@ -807,6 +854,10 @@ ${g}</svg>`;
         return;
       }
 
+      const sweetText = state.modal.sweetness;
+      // the sales log has no 150% level yet: count it as 100% there
+      const sweetLog = state.modal.sweetness === 'หวาน 150%' ? 'หวาน 100%' : state.modal.sweetness;
+
       saveCustomerName(customerName);
 
       const drink = state.activeDrink;
@@ -814,7 +865,7 @@ ${g}</svg>`;
       const details = [];
       if (drink.hasRoast && state.modal.roast) details.push(state.modal.roast);
       if (drink.hasMilk && state.modal.milk === 'นมโอ๊ต') details.push('นมโอ๊ต');
-      if (state.modal.sweetness) details.push(state.modal.sweetness);
+      if (sweetText) details.push(sweetText);
 
       const btn = document.getElementById('confirmOrderBtn');
       btn.disabled = true;
@@ -832,7 +883,7 @@ ${g}</svg>`;
           menuId: drink.id,
           milk: drink.hasMilk ? state.modal.milk : '',
           roast: drink.hasRoast ? state.modal.roast : '',
-          sweetness: state.modal.sweetness || ''
+          sweetness: sweetLog || ''
         });
       }
 
