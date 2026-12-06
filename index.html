@@ -416,7 +416,7 @@
     </div>
     <h2 class="mt-6 font-serif text-[30px] font-semibold text-rose-600 leading-none">Sunday's</h2>
     <p class="mt-4 text-xl font-bold text-[#4A3330]">ขอบคุณที่สั่งนะครับ ♡</p>
-    <p class="mt-2 text-[15px] text-[#8A6E6A] font-body leading-relaxed">ปิดหน้านี้ได้เลย<br/>แล้วอย่าลืมวางข้อความในกลุ่ม LINE นะครับ</p>
+    <p id="doneMsg" class="mt-2 text-[15px] text-[#8A6E6A] font-body leading-relaxed">ปิดหน้านี้ได้เลย<br/>แล้วอย่าลืมวางข้อความในกลุ่ม LINE นะครับ</p>
     <p class="mt-6 text-[13px] text-[#A88E8A] font-body">กด ✕ หรือ "ปิด" ที่มุมบนของหน้าจอ</p>
     <button type="button" onclick="backToMenu()" class="mt-8 text-[13px] font-semibold text-rose-600 underline underline-offset-4">กลับไปหน้าเมนู</button>
     <p class="absolute bottom-6 text-[10px] tracking-[0.18em] text-[#A88E8A]">SUNDAY'S · A LITTLE PAUSE, A LOVELY SIP</p>
@@ -1251,10 +1251,55 @@ ${g}</svg>`;
     // =========================================================================
     // 10. CLIPBOARD (LINE BROWSER SAFE), SCROLL & TOAST HELPERS
     // =========================================================================
-    window.copyLineMessage = function (fromModal = false) {
+    // =========================================================================
+    // LIFF (LINE app): opened via https://liff.line.me/<id> the page can send the
+    // order message into the chat it was opened from, and close itself.
+    // Outside LINE nothing here runs and the page works as before.
+    // =========================================================================
+    const LIFF_ID = '2013022292-DKPrc4SS';
+    const LIFF_URL = 'https://liff.line.me/' + LIFF_ID;
+    let liffReady = false;
+    function initLiff() {
+      if (!/\bLine\//i.test(navigator.userAgent)) return;
+      const sc = document.createElement('script');
+      sc.src = 'https://static.line-scdn.net/liff/edge/2/sdk.js';
+      sc.onload = () => {
+        window.liff.init({ liffId: LIFF_ID }).then(() => {
+          liffReady = window.liff.isInClient();
+          if (liffReady && state.webLink === getDefaultUrl()) {
+            state.webLink = LIFF_URL;
+            document.getElementById('editableWebLink').value = LIFF_URL;
+            renderLinePreview();
+          }
+        }).catch((e) => console.warn('LIFF init failed', e));
+      };
+      document.head.appendChild(sc);
+    }
+    function liffCanSend() {
+      try {
+        const ctx = window.liff.getContext();
+        return liffReady && ctx && ['group', 'room', 'utou'].includes(ctx.type);
+      } catch (_) { return false; }
+    }
+
+    window.copyLineMessage = async function (fromModal = false) {
       const text = fromModal
         ? document.getElementById('modalLineMessageBox').textContent
         : buildExactLineMessage(state.orders);
+
+      if (liffCanSend() && text.length <= 5000) {
+        try {
+          await window.liff.sendMessages([{ type: 'text', text }]);
+          showToast('ส่งออเดอร์เข้ากลุ่ม LINE แล้ว ✓');
+          document.getElementById('doneMsg').innerHTML = 'ส่งออเดอร์เข้ากลุ่ม LINE ให้แล้ว<br/>กำลังปิดหน้านี้...';
+          const d = document.getElementById('doneScreen');
+          d.classList.remove('hidden'); d.classList.add('flex');
+          setTimeout(() => { try { window.liff.closeWindow(); } catch (_) {} }, 1500);
+          return;
+        } catch (e) {
+          console.warn('LIFF send failed, falling back to copy', e);
+        }
+      }
 
       const helper = document.getElementById('clipboardHelper');
       helper.value = text;
@@ -1287,6 +1332,7 @@ ${g}</svg>`;
       closeLineReminder();
       const d = document.getElementById('doneScreen');
       d.classList.remove('hidden'); d.classList.add('flex');
+      if (liffReady) { setTimeout(() => { try { window.liff.closeWindow(); } catch (_) {} }, 600); return; }
       try { window.close(); } catch (e) {}
     };
     window.backToMenu = function () {
@@ -1330,6 +1376,7 @@ ${g}</svg>`;
       renderMenuGrid();
       renderOrdersAndPreview();
       initSheetSafely().then((ok) => { if (!ok) initFirebaseSafely(); });
+      initLiff();
     });
   </script>
 </body>
