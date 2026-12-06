@@ -527,7 +527,7 @@
     // 1b. DRINK ILLUSTRATIONS (crisp SVG, any screen size)
     // To use a real photo instead, put it in images/<id>.jpg and list the id in PHOTOS.
     // =========================================================================
-    const PHOTOS = ["americano","esyen","latte","americano_coconut","americano_orange","matcha","matcha_latte","green_tea","thai_tea","apple_tea","peach_tea","cream_soda","coco"];
+    const PHOTOS = ["matcha_coconut","americano","esyen","latte","americano_coconut","americano_orange","matcha","matcha_latte","green_tea","thai_tea","apple_tea","peach_tea","cream_soda","coco"];
     const DRINK_ART = {
       americano:         { bg: '#EFDCC8', layers: [['#3B1F14', 1]] },
       esyen:             { bg: '#EFDCC8', layers: [['#C99A6E', .45], ['#6E3F24', .55]] },
@@ -577,7 +577,7 @@
 ${g}</svg>`;
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
-    MENU_ITEMS.forEach((it) => { it.img = PHOTOS.includes(it.id) ? `images/${it.id}.jpg?v=2` : drinkArt(it.id); });
+    MENU_ITEMS.forEach((it) => { it.img = PHOTOS.includes(it.id) ? `images/${it.id}.jpg?v=3` : drinkArt(it.id); });
 
     const RESET_PIN = '888';
     const CATEGORIES = ['ทั้งหมด', 'กาแฟ', 'ชา', 'มัทฉะ', 'โกโก้ & โซดา'];
