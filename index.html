@@ -474,7 +474,8 @@ ${g}</svg>`;
       user: null,
       appId: 'default-app-id',
       firebaseOk: false,
-      sheetOk: false
+      sheetOk: false,
+      pending: [] // orders shown right away while they are still being saved to the Sheet
     };
 
     // =========================================================================
@@ -508,7 +509,7 @@ ${g}</svg>`;
 
     function saveOrdersCache() {
       try {
-        localStorage.setItem(KEY_ORDERS, JSON.stringify(state.orders));
+        localStorage.setItem(KEY_ORDERS, JSON.stringify(state.orders.filter((o) => !o.pending)));
       } catch (_) {}
     }
 
@@ -779,9 +780,11 @@ ${g}</svg>`;
 
       try {
         if (window.SHEET_API_URL && (state.sheetOk || !state.firebaseOk)) {
-          // always try the Sheet (even if the first load failed), so orders are never kept only on this phone
-          applySheetOrders(await sheetCall({ action: 'add', records: newRecords }));
-          if (!state.sheetOk) initSheetSafely();
+          // show the order immediately, then save it to the Sheet in the background (with retries)
+          const batch = newRecords.map((r, idx) => ({ id: `pending_${now}_${idx}`, pending: true, ...r }));
+          state.pending.push(...batch);
+          applySheetOrders(state.orders.filter((o) => !o.pending));
+          saveToSheetInBackground(newRecords, batch);
         } else if (state.firebaseOk && state.db && state.user) {
           const colRef = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'sunday_coffee_orders');
           for (const rec of newRecords) {
@@ -882,6 +885,7 @@ ${g}</svg>`;
                 <span class="font-bold">${escapeHtml(item.customerName)}</span>
                 <span>${escapeHtml(item.menuName)}${detailText}</span>
                 <span class="font-bold text-tea-700">${item.price}</span>
+                ${item.pending ? '<span class="text-[11px] text-caramel-700 font-body animate-pulse">กำลังบันทึก…</span>' : ''}
               </p>
               <button
                 type="button"
@@ -939,6 +943,10 @@ ${g}</svg>`;
     };
 
     window.confirmDeleteItem = function (id, label) {
+      if (String(id).startsWith('pending_')) {
+        showToast('รายการนี้กำลังบันทึก รอสักครู่แล้วค่อยลบนะครับ');
+        return;
+      }
       openConfirm('ลบรายการนี้?', `ต้องการลบ "${label}" ออกจากคิวใช่หรือไม่?`, async () => {
         try {
           if (state.sheetOk && !String(id).startsWith('local_')) {
@@ -1004,7 +1012,43 @@ ${g}</svg>`;
       return data.orders || [];
     }
 
+    const sameOrder = (a, b) => Number(a.createdAt) === Number(b.createdAt) && String(a.customerName).trim() === String(b.customerName).trim();
+
+    async function saveToSheetInBackground(records, batch) {
+      const delays = [0, 2000, 5000, 10000];
+      for (let attempt = 0; attempt < delays.length; attempt++) {
+        if (delays[attempt]) await new Promise((r) => setTimeout(r, delays[attempt]));
+        try {
+          if (attempt > 0) {
+            // a previous try may have been saved even though the reply was lost: don't add it twice
+            const current = await sheetCall();
+            if (records.every((rec) => current.some((o) => sameOrder(o, rec)))) {
+              state.pending = state.pending.filter((p) => !batch.includes(p));
+              applySheetOrders(current);
+              return;
+            }
+          }
+          const list = await sheetCall({ action: 'add', records });
+          state.pending = state.pending.filter((p) => !batch.includes(p));
+          applySheetOrders(list);
+          if (!state.sheetOk) initSheetSafely();
+          return;
+        } catch (err) {
+          console.warn('Saving order failed, attempt ' + (attempt + 1), err);
+        }
+      }
+      state.pending = state.pending.filter((p) => !batch.includes(p));
+      applySheetOrders(state.orders.filter((o) => !o.pending));
+      showToast('บันทึกออเดอร์ไม่สำเร็จ (เน็ตหลุด) กรุณาสั่งใหม่อีกครั้ง');
+    }
+
+    window.addEventListener('beforeunload', (e) => {
+      if (state.pending.length) { e.preventDefault(); e.returnValue = ''; }
+    });
+
     function applySheetOrders(list) {
+      // keep orders that are still being saved, unless the Sheet already has them
+      list = list.concat(state.pending.filter((p) => !list.some((o) => sameOrder(o, p))));
       list.sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
       state.orders = list;
       saveOrdersCache();
