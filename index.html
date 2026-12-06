@@ -230,10 +230,11 @@
               </label>
               <button
                 type="button"
-                onclick="resetWebLink()"
-                class="text-[11px] font-semibold text-rose-600 hover:underline"
+                onclick="copyWebLink()"
+                class="inline-flex items-center gap-1 text-[11px] font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-full px-3 py-1 active:scale-95 transition"
               >
-                ใช้ลิงก์หน้านี้
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                คัดลอกลิงก์
               </button>
             </div>
             <input
@@ -675,6 +676,16 @@ ${g}</svg>`;
         localStorage.setItem(KEY_LINK, state.webLink);
       } catch (_) {}
       renderLinePreview();
+    };
+
+    window.copyWebLink = function () {
+      const link = (document.getElementById('editableWebLink').value || state.webLink || getDefaultUrl() || '').trim();
+      const helper = document.getElementById('clipboardHelper');
+      helper.value = link; helper.select(); helper.setSelectionRange(0, 99999);
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (_) {}
+      if (!ok && navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(link).catch(() => {});
+      showToast('คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย ✓');
     };
 
     window.resetWebLink = function () {
