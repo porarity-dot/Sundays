@@ -330,8 +330,8 @@
   </div>
 
   <!-- POST-ORDER LINE COPY POPUP -->
-  <div id="successCopyModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-espresso-900/65 backdrop-blur-xs">
-    <div class="bg-latte-50 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl animate-slide-up overflow-hidden">
+  <div id="successCopyModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-espresso-900/65 backdrop-blur-xs">
+    <div class="sd-pop-in bg-latte-50 w-full max-w-lg rounded-[28px] max-h-[90vh] max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-white border-b border-latte-200 flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold text-espresso-800">✅ บันทึกออเดอร์เรียบร้อย!</h3>
@@ -356,7 +356,7 @@
             class="sd-send mu-shimmer w-full text-white rounded-full pl-6 pr-20 py-3 flex flex-col items-center justify-center transition active:scale-[0.97]"
           >
             <span class="text-[19px] font-bold leading-tight">📋✨ ส่งออเดอร์เลย 💚</span>
-            <span id="sendBtnSub" class="text-[12px] text-white/85 font-body">(คัดลอกไปวางในกลุ่ม LINE)</span>
+            <span id="sendBtnSub" class="text-[12px] text-white/85 font-body">(ส่งให้ในกลุ่ม LINE ทันที)</span>
           </button>
           <svg class="sd-cupmascot absolute -right-1 -top-4 w-[74px] h-[86px] z-10 pointer-events-none" viewBox="0 0 74 86" aria-hidden="true">
             <path d="M14 22 L60 22 L54 80 Q53 84 49 84 L25 84 Q21 84 20 80 Z" fill="#fff" stroke="#6B4A3A" stroke-width="2.5" stroke-linejoin="round"/>
@@ -978,7 +978,7 @@ ${g}</svg>`;
           </div>
           <div class="mx-4 mt-1 mb-3.5 pt-2.5 border-t-2 border-espresso-800/80 flex items-center justify-between">
             <span class="text-[13px] font-semibold text-espresso-700">รวมทั้งหมด</span>
-            <span class="font-serif text-[22px] font-bold text-rose-600">฿${total}</span>
+            <span class="font-sans text-[26px] leading-none font-bold text-rose-600 tabular-nums tracking-tight">฿${total}</span>
           </div>
         </div>`;
     }
@@ -1347,7 +1347,7 @@ ${g}</svg>`;
         window.liff.init({ liffId: LIFF_ID }).then(() => {
           liffReady = window.liff.isInClient();
           liffStatus('ready ' + liffSummary());
-          if (liffCanSend()) document.getElementById('sendBtnSub').textContent = '(ส่งข้อความอัตโนมัติ)';
+          if (liffCanSend()) document.getElementById('sendBtnSub').textContent = '(ส่งให้ในกลุ่ม LINE ทันที)';
           if (window.liff.permission) window.liff.permission.query('chat_message.write').then((st) => liffStatus('ready ' + liffSummary() + ' perm=' + st.state)).catch((e) => liffStatus('ready ' + liffSummary() + ' perm? ' + (e.code || e.message)));
           if (liffReady && state.webLink === getDefaultUrl()) {
             state.webLink = LIFF_URL;
