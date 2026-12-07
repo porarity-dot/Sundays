@@ -543,17 +543,17 @@
         <!-- PAYMENT CHOICE: pay now (PromptPay QR with the amount) or pay later (ขุนทอง collects) -->
         <div id="payChoose" class="sd-rise w-full mt-5" style="animation-delay:.5s">
           <p class="text-[14px] text-espresso-700 font-semibold">เลือกวิธีจ่ายเงิน <span class="font-normal text-espresso-600">· ยอด</span> <span class="payTotal text-rose-600 font-bold">฿0</span></p>
-          <button type="button" id="payNowBtn" onclick="choosePayNow()" class="disabled:opacity-70 mu-shimmer mt-2.5 w-full flex items-center gap-3 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl pl-3 pr-4 py-3 shadow-lg shadow-rose-600/30 active:scale-[0.98] transition text-left">
-            <span class="shrink-0 w-11 h-11 rounded-xl bg-white/20 grid place-items-center" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 18v3h-1"/></svg>
+          <button type="button" id="payNowBtn" onclick="choosePayNow()" class="disabled:opacity-70 mt-2.5 w-full flex items-center gap-3 bg-white border-2 border-latte-200 hover:border-rose-300 text-espresso-800 rounded-2xl pl-3 pr-4 py-3 active:scale-[0.98] transition text-left">
+            <span class="shrink-0 w-11 h-11 rounded-xl bg-rose-50 grid place-items-center" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B64B50" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 18v3h-1"/></svg>
             </span>
-            <span class="flex-1 min-w-0"><span data-label class="block text-[18px] font-bold leading-tight">จ่ายเลย</span><span class="block text-[13px] text-white/90 font-body">สแกน QR พร้อมเพย์</span></span>
-            <span class="text-[22px] leading-none" aria-hidden="true">›</span>
-          </button>
-          <button type="button" id="payLaterBtn" onclick="choosePayLater(this)" class="disabled:opacity-70 mt-2.5 w-full flex items-center gap-3 bg-white border-2 border-latte-200 hover:border-rose-300 text-espresso-800 rounded-2xl pl-3 pr-4 py-3 active:scale-[0.98] transition text-left">
-            <span class="shrink-0 w-11 h-11 rounded-xl bg-[#FFF3DC] grid place-items-center text-[22px]" aria-hidden="true">🕒</span>
-            <span class="flex-1 min-w-0"><span data-label class="block text-[18px] font-bold leading-tight">จ่ายทีหลัง</span><span class="block text-[13px] text-espresso-600 font-body">รอขุนทองมาเก็บเงิน</span></span>
+            <span class="flex-1 min-w-0"><span data-label class="block text-[18px] font-bold leading-tight">จ่ายเลย</span><span class="block text-[13px] text-espresso-600 font-body">สแกน QR พร้อมเพย์</span></span>
             <span class="text-[22px] leading-none text-espresso-600/60" aria-hidden="true">›</span>
+          </button>
+          <button type="button" id="payLaterBtn" onclick="choosePayLater(this)" class="disabled:opacity-70 mu-shimmer mt-2.5 w-full flex items-center gap-3 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl pl-3 pr-4 py-3 shadow-lg shadow-rose-600/30 active:scale-[0.98] transition text-left">
+            <span class="shrink-0 w-11 h-11 rounded-xl bg-white/20 grid place-items-center text-[22px]" aria-hidden="true">🕒</span>
+            <span class="flex-1 min-w-0"><span data-label class="block text-[18px] font-bold leading-tight">จ่ายทีหลัง</span><span class="block text-[13px] text-white/90 font-body">รอขุนทองมาเก็บเงิน</span></span>
+            <span class="text-[22px] leading-none" aria-hidden="true">›</span>
           </button>
         </div>
         <div id="payQR" class="hidden w-full flex-col items-center">
@@ -564,7 +564,10 @@
             <img id="payQrImg" alt="QR พร้อมเพย์สำหรับจ่ายเงิน" class="block w-[208px] h-[208px] m-2" />
             <p class="pb-2 text-[11px] text-espresso-600 font-body">พร้อมเพย์ · Sunday's</p>
           </div>
-          <p class="mt-2.5 text-[12.5px] text-espresso-600 font-body leading-snug">สั่งจากมือถือเครื่องนี้? <b class="text-espresso-800">กดค้างที่ QR</b> เพื่อบันทึกรูป<br/>แล้วเปิดแอปธนาคาร เลือก <b class="text-espresso-800">สแกนจากรูปภาพ</b></p>
+          <button type="button" onclick="saveQrImage()" class="mt-3 inline-flex items-center gap-2 bg-white border-2 border-[#113566]/25 text-[#113566] font-semibold text-[15px] px-5 py-2.5 rounded-full active:scale-[0.97] transition">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>บันทึก QR
+          </button>
+          <p class="mt-2 text-[12.5px] text-espresso-600 font-body leading-snug">บันทึกรูปแล้วเปิดแอปธนาคาร เลือก <b class="text-espresso-800">สแกนจากรูปภาพ</b></p>
           <button type="button" id="paidBtn" onclick="confirmPaid()" class="disabled:opacity-70 mt-4 w-full bg-[#278A50] hover:bg-[#1F7442] text-white font-bold text-[18px] py-3.5 rounded-full shadow-lg shadow-[#278A50]/30 active:scale-[0.98] transition"><span>จ่ายแล้ว ✓</span></button>
           <button type="button" onclick="choosePayLater(this)" class="mt-2.5 text-[13px] font-semibold text-espresso-600 underline underline-offset-4">ยังไม่สะดวก ขอจ่ายทีหลัง</button>
         </div>
@@ -1341,9 +1344,9 @@ ${g}</svg>`;
     // =========================================================================
     // short Thai names for the LINE text only (the page and the Sheet keep the full names)
     const LINE_MENU_NAMES = {
-      'Americano': 'อเมริกาโน่', 'ES-YEN (เอสเย็น)': 'เอสเย็น', 'Latte (ลาเต้)': 'ลาเต้',
-      'Americano ส้ม': 'อเมริกาโน่ส้ม', 'Americano มะพร้าว': 'อเมริกาโน่มะพร้าว',
-      'Matcha (มัทฉะเพียว)': 'มัทฉะ', 'Matcha Latte': 'มัทฉะลาเต้', 'Matcha มะพร้าว': 'มัทฉะมะพร้าว',
+      'Americano': 'อเม', 'ES-YEN (เอสเย็น)': 'เอสเย็น', 'Latte (ลาเต้)': 'ลาเต้',
+      'Americano ส้ม': 'อเมส้ม', 'Americano มะพร้าว': 'อเมมะพร้าว',
+      'Matcha (มัทฉะเพียว)': 'มัทฉะ', 'Matcha Latte': 'มช ลาเต้', 'Matcha มะพร้าว': 'มช มะพร้าว',
       'ชาเย็น (ชาไทย)': 'ชาไทย', 'CoCo (โกโก้)': 'โกโก้'
     };
     function lineMenuName(name) {
@@ -1355,14 +1358,6 @@ ${g}</svg>`;
       return String(details || '').split(',').map((d) => d.trim()).filter(Boolean)
         .map((d) => LINE_DETAIL_WORDS[d] || d.replace(/^หวาน\s*/, ''));
     }
-
-    // payment status written after each cup in the LINE text and on the order list
-    const PAY_MARK = { 'จ่ายแล้ว': '✅จ่ายแล้ว', 'รอขุนทอง': '⏳รอขุนทอง', 'รอโอน': '💳รอโอน' };
-    const PAY_PILL = {
-      'จ่ายแล้ว': '<span class="inline-block text-[10px] font-semibold text-[#278A50] bg-[#E6F4EC] rounded-full px-1.5 py-px">จ่ายแล้ว</span>',
-      'รอขุนทอง': '<span class="inline-block text-[10px] font-semibold text-[#9A6A12] bg-[#FFF3DC] rounded-full px-1.5 py-px">รอขุนทอง</span>',
-      'รอโอน': '<span class="inline-block text-[10px] font-semibold text-espresso-600 bg-latte-100 rounded-full px-1.5 py-px">รอโอน</span>'
-    };
 
     function buildExactLineMessage(ordersArray = state.orders) {
       const link = (state.webLink || getDefaultUrl() || '').trim();
@@ -1386,7 +1381,7 @@ ${g}</svg>`;
 
       // one short line per cup, e.g. "2. จุ๊บแจง ลาเต้ กลาง 50% 45"
       const lines = ordersArray.map((item, idx) => {
-        const parts = [item.customerName, lineMenuName(item.menuName)].concat(lineDetails(item.details), [item.price, PAY_MARK[item.pay] || '']);
+        const parts = [item.customerName, lineMenuName(item.menuName)].concat(lineDetails(item.details), [item.price]);
         return `${idx + 1}. ${parts.filter((x) => x !== '' && x != null).join(' ')}`;
       });
 
@@ -1444,7 +1439,7 @@ ${g}</svg>`;
                 <p class="text-[14px] font-bold text-espresso-800 leading-tight truncate">${escapeHtml(nm)}${item.pending ? ' <span class="text-[10px] font-medium text-rose-600 animate-pulse">กำลังบันทึก…</span>' : ''}</p>
                 <p class="text-[11.5px] text-espresso-600 font-body leading-snug line-clamp-2">${escapeHtml(item.menuName)}${item.details ? ' · ' + escapeHtml(item.details) : ''}</p>
               </div>
-              <span class="shrink-0 flex flex-col items-end gap-0.5"><span class="font-sans text-[15px] font-bold text-rose-600 tabular-nums">฿${item.price}</span>${PAY_PILL[item.pay] || ''}</span>
+              <span class="shrink-0 flex flex-col items-end gap-0.5"><span class="font-sans text-[15px] font-bold text-rose-600 tabular-nums">฿${item.price}</span></span>
               <button
                 type="button"
                 onclick="confirmDeleteItem('${item.id}', '${escapeHtml(item.customerName)} - ${escapeHtml(item.menuName)}')"
@@ -1846,6 +1841,30 @@ ${g}</svg>`;
       for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) ctx.fillRect((k + quiet) * cell, (r + quiet) * cell, cell, cell);
       return c.toDataURL('image/png');
     }
+
+    // save the QR picture: share sheet ("Save Image") on phones, download elsewhere, long-press as last resort
+    window.saveQrImage = async function () {
+      const src = document.getElementById('payQrImg').src;
+      if (!src) return;
+      const fname = `sundays-qr-${state.myTotal || 0}.png`;
+      try {
+        const blob = await (await fetch(src)).blob();
+        const file = new File([blob], fname, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file] });
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return; // customer closed the share sheet
+      }
+      try {
+        const a = document.createElement('a'); a.href = src; a.download = fname;
+        document.body.appendChild(a); a.click(); a.remove();
+        showToast('บันทึก QR แล้ว ถ้าไม่เจอรูป กดค้างที่ QR แล้วเลือกบันทึกรูป');
+      } catch (_) {
+        showToast('กดค้างที่ QR แล้วเลือก "บันทึกรูป" ได้เลยครับ');
+      }
+    };
 
     function setPayStep(step) {
       const el = document.getElementById('lineReminder');
