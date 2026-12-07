@@ -192,9 +192,22 @@
     .hot-star{font-size:11px;background:linear-gradient(135deg,#E8C770,#B8862F);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 2px rgba(232,199,112,.6));animation:hot-twinkle 2.4s ease-in-out infinite}
     @keyframes hot-sheen{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
     @keyframes hot-twinkle{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+  /* ===== CHRISTMAS (toggle XMAS in script) ===== */
+    .xmas{display:none}
+    .xmas-on .xmas{display:block}
+    .xmas-on .xmas-inline{display:inline-flex}
+    #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:25}
+    .xm-lights{position:absolute;left:0;right:0;bottom:-13px;height:18px;pointer-events:none;z-index:31}
+    .xm-bulb{animation:xm-blink 2.4s ease-in-out infinite}
+    .xm-bulb:nth-of-type(3n){animation-delay:.8s}.xm-bulb:nth-of-type(3n+1){animation-delay:1.6s}
+    @keyframes xm-blink{0%,100%{opacity:1;filter:drop-shadow(0 0 3px currentColor)}50%{opacity:.45;filter:none}}
+    .xm-hat{position:absolute;left:-13px;top:-13px;width:26px;transform:rotate(-24deg);pointer-events:none}
+    .xm-title{font-family:'Playfair Display',serif;font-style:italic;font-weight:600;font-size:16px;line-height:1;white-space:nowrap;background:linear-gradient(100deg,#B64B50 0%,#C9A24B 40%,#F3DC96 50%,#C9A24B 60%,#2F7A4B 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:xm-shine 5s linear infinite;align-items:center;gap:6px}
+    @keyframes xm-shine{0%{background-position:100% 0}100%{background-position:-120% 0}}
+    .xm-sub{font-size:10px;letter-spacing:.16em;color:#2F7A4B;font-weight:500}
   </style>
 </head>
-<body class="min-h-screen pb-10 antialiased selection:bg-tea-700 selection:text-white">
+<body class="xmas-on min-h-screen pb-10 antialiased selection:bg-tea-700 selection:text-white">
 
   <div class="max-w-lg mx-auto min-h-screen bg-latte-100 shadow-sm relative">
 
@@ -206,19 +219,22 @@
           <span id="syncText" class="whitespace-nowrap">เปิดรับออเดอร์</span>
         </div>
       </div>
-      <h1 class="font-serif text-[28px] leading-none font-bold text-rose-600 tracking-tight">Sunday's</h1>
+      <h1 class="relative font-serif text-[28px] leading-none font-bold text-rose-600 tracking-tight">Sunday's<svg class="xmas xm-hat" viewBox="0 0 40 36" aria-hidden="true"><path d="M5 29 C9 14 18 4 31 6 C27 10 26 16 28 22 Z" fill="#B3262E"/><path d="M5 29 C9 14 18 4 31 6 C24 9 20 16 19 27 Z" fill="#D2353D"/><rect x="2" y="25" width="29" height="8" rx="4" fill="#FFF8F4" stroke="#EADFD6"/><circle cx="32" cy="7" r="4.2" fill="#FFF8F4" stroke="#EADFD6"/></svg></h1>
       <div class="flex justify-end">
         <button type="button" onclick="scrollToOrders()" aria-label="ดูรายการที่สั่งแล้ว" class="relative inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-semibold rounded-full pl-3 pr-2 py-1.5 shadow-sm shadow-rose-600/30 active:scale-95 transition whitespace-nowrap">
           ดูรายการ
           <span id="headerCupCount" class="min-w-[20px] h-[20px] px-1 rounded-full bg-white text-rose-600 text-[11px] font-bold grid place-items-center">0</span>
         </button>
       </div>
+      <svg class="xmas xm-lights" viewBox="0 0 400 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 2 Q25 12 50 4 T100 4 T150 4 T200 4 T250 4 T300 4 T350 4 T400 4" stroke="#5C4033" stroke-width="1" fill="none" opacity=".45"/><ellipse class="xm-bulb" style="color:#D2353D" cx="12" cy="13" rx="3.2" ry="4.4" fill="#D2353D"/><ellipse class="xm-bulb" style="color:#E8B84A" cx="37" cy="11" rx="3.2" ry="4.4" fill="#E8B84A"/><ellipse class="xm-bulb" style="color:#2F8A50" cx="62" cy="13" rx="3.2" ry="4.4" fill="#2F8A50"/><ellipse class="xm-bulb" style="color:#E9A99B" cx="87" cy="11" rx="3.2" ry="4.4" fill="#E9A99B"/><ellipse class="xm-bulb" style="color:#D2353D" cx="112" cy="13" rx="3.2" ry="4.4" fill="#D2353D"/><ellipse class="xm-bulb" style="color:#E8B84A" cx="137" cy="11" rx="3.2" ry="4.4" fill="#E8B84A"/><ellipse class="xm-bulb" style="color:#2F8A50" cx="162" cy="13" rx="3.2" ry="4.4" fill="#2F8A50"/><ellipse class="xm-bulb" style="color:#E9A99B" cx="187" cy="11" rx="3.2" ry="4.4" fill="#E9A99B"/><ellipse class="xm-bulb" style="color:#D2353D" cx="212" cy="13" rx="3.2" ry="4.4" fill="#D2353D"/><ellipse class="xm-bulb" style="color:#E8B84A" cx="237" cy="11" rx="3.2" ry="4.4" fill="#E8B84A"/><ellipse class="xm-bulb" style="color:#2F8A50" cx="262" cy="13" rx="3.2" ry="4.4" fill="#2F8A50"/><ellipse class="xm-bulb" style="color:#E9A99B" cx="287" cy="11" rx="3.2" ry="4.4" fill="#E9A99B"/><ellipse class="xm-bulb" style="color:#D2353D" cx="312" cy="13" rx="3.2" ry="4.4" fill="#D2353D"/><ellipse class="xm-bulb" style="color:#E8B84A" cx="337" cy="11" rx="3.2" ry="4.4" fill="#E8B84A"/><ellipse class="xm-bulb" style="color:#2F8A50" cx="362" cy="13" rx="3.2" ry="4.4" fill="#2F8A50"/><ellipse class="xm-bulb" style="color:#E9A99B" cx="387" cy="11" rx="3.2" ry="4.4" fill="#E9A99B"/></svg>
     </div>
 
+    <canvas id="snow" class="xmas" aria-hidden="true"></canvas>
     <!-- HERO -->
     <header class="sd-hero relative overflow-hidden px-5 pt-4 pb-12">
       <div class="sd-hero-img absolute -right-6 top-0 h-[290px]" aria-hidden="true"><img src="images/hero_cup.jpg" alt="" class="sd-hero-img2 h-full w-auto max-w-none" /></div>
       <div class="relative min-h-[250px] flex flex-col justify-center pr-[46%]">
+        <div class="xmas mb-2"><span class="xmas-inline xm-title"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c2 3 5 4 8 4-1 3-1 6 1 8-3 0-6 1-8 4-1-3-4-5-7-5 2-2 2-5 1-8 2 0 4-1 5-3z" fill="#2F7A4B"/><circle cx="10" cy="13" r="2.2" fill="#D2353D"/><circle cx="14" cy="14.5" r="2.2" fill="#B3262E"/></svg>Merry Christmas</span><div class="xm-sub mt-1">SEASON'S GREETINGS ✦</div></div>
         <h2 class="font-serif text-[26px] leading-[1.1] font-semibold text-espresso-800">A little pause,<br/>a lovely sip.</h2>
         <svg class="mt-1 ml-10" width="110" height="14" viewBox="0 0 110 14" fill="none"><path d="M2 11 C 30 2, 70 2, 108 6" stroke="#C8656A" stroke-width="2" stroke-linecap="round"/></svg>
         <p class="mt-3 text-[13px] text-espresso-700 font-body leading-relaxed">หยุดสักนิด... แล้วจิบความสุข<br/>กับ Sunday's <span class="text-rose-500">♡</span></p>
@@ -1818,6 +1834,23 @@ ${g}</svg>`;
       initSheetSafely().then((ok) => { if (!ok) initFirebaseSafely(); });
       initLiff();
     });
+  </script>
+
+  <script>
+  (function(){ // Christmas snow; set XMAS=false to turn the theme off
+    const XMAS = true;
+    if(!XMAS){document.body.classList.remove('xmas-on');return;}
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const c=document.getElementById('snow'); if(!c) return; const x=c.getContext('2d');
+    let W,H,f=[]; const dpr=Math.min(devicePixelRatio||1,2);
+    function size(){W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);}
+    size(); addEventListener('resize',size);
+    for(let i=0;i<46;i++) f.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,s:.3+Math.random()*.7,d:Math.random()*6.28});
+    (function t(){x.clearRect(0,0,W,H);
+      for(const p of f){p.y+=p.s;p.d+=.01;p.x+=Math.sin(p.d)*.35;if(p.y>H+5){p.y=-5;p.x=Math.random()*W;}
+        x.beginPath();x.arc(p.x,p.y,p.r,0,6.28);x.fillStyle='rgba(255,255,255,.9)';x.shadowColor='rgba(182,75,80,.25)';x.shadowBlur=3;x.fill();}
+      requestAnimationFrame(t);})();
+  })();
   </script>
 </body>
 </html>
