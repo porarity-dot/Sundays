@@ -206,7 +206,8 @@
     .xm-title{font-family:'Playfair Display',serif;font-style:italic;font-weight:600;font-size:16px;line-height:1;white-space:nowrap;background:linear-gradient(100deg,#B64B50 0%,#C9A24B 40%,#F3DC96 50%,#C9A24B 60%,#2F7A4B 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:xm-shine 5s linear infinite;align-items:center;gap:6px}
     @keyframes xm-shine{0%{background-position:100% 0}100%{background-position:-120% 0}}
     .xm-sub{font-size:10px;letter-spacing:.16em;color:#2F7A4B;font-weight:500}
-    .xm-santa{position:absolute;right:2px;top:-118px;width:124px;height:auto;filter:drop-shadow(0 6px 8px rgba(72,43,37,.25));transform-origin:50% 100%;z-index:3;pointer-events:none;animation:xm-bob 3.2s ease-in-out infinite}
+    .xm-santa{position:absolute;right:6px;top:-104px;width:124px;height:auto;z-index:0;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(72,43,37,.2));transform-origin:50% 100%;animation:xm-breathe 3.4s ease-in-out infinite}
+    @keyframes xm-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
     .xm-santa .arm{transform-origin:90px 82px;transform-box:view-box;animation:xm-wave 1.6s ease-in-out infinite}
     .xm-santa .eye{animation:xm-blinkeye 4s infinite;transform-origin:center;transform-box:fill-box}
     .xm-spark{animation:xm-tw 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
@@ -253,8 +254,9 @@
       </div>
 
       <!-- customer name (kept, remembered automatically) -->
-      <div id="nameCard" class="relative mt-4 sd-name rounded-[22px] p-[2px]">
-        <img class="xmas xm-santa" src="images/santa.png?v=1" alt="" aria-hidden="true" />
+      <div class="relative mt-4">
+      <img class="xmas xm-santa" src="images/santa.png?v=1" alt="" aria-hidden="true" />
+      <div id="nameCard" class="relative z-[1] sd-name rounded-[22px] p-[2px]">
                 <div class="sd-paper rounded-[20px] px-3.5 py-3 flex items-center gap-3">
           <div id="nameAvatar" class="sd-avatar shrink-0 relative w-12 h-12 rounded-full text-white grid place-items-center" aria-hidden="true">
             <svg id="nameAvatarIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.6 4.6-5.5 8-5.5s6.5 1.9 8 5.5"/></svg>
@@ -270,6 +272,7 @@
           </div>
           <span id="nameChip" class="shrink-0 text-[10px] text-espresso-600/70 leading-tight text-right">จำชื่อ<br/>ให้อัตโนมัติ</span>
         </div>
+      </div>
       </div>
     </header>
 
@@ -1318,7 +1321,7 @@ ${g}</svg>`;
         `มัฉชะ 55 / มัฉชะลาเต้ 60`,
         `โกโก้ 40`,
         `ครีมโซดา 35`,
-        `🚚พร้อมส่งเช้าวันอังคารค้าบบ`,
+        `🚚พร้อมส่งเช้าพรุ่งนี้ค้าบบ`,
         `ระดับความหวาน : หวาน 0% / 25% / 50% / 100%`,
         `กาแฟคั่ว : กลาง/เข้ม`,
         `นม: นมสด/นมโอ๊ด`,
