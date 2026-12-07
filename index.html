@@ -1949,7 +1949,9 @@ ${g}</svg>`;
         state.cart.forEach((r) => { r.pay = pay; });
         saved = await commitCart();
       } else {
-        saved = await setPayStatus(mine, pay);
+        // the cups are already in the Sheet (saved when the QR opened): a failed status update must not block the order
+        saved = true;
+        if (!(await setPayStatus(mine, pay))) console.warn('pay status not saved; order itself is saved');
       }
       if (!saved) {
         setBusy(''); if (label) label.textContent = oldLabel;
