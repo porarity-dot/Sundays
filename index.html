@@ -1340,11 +1340,16 @@ ${g}</svg>`;
       return `${header}\n\n${lines.join('\n')}`;
     }
 
+    // everyone's saved orders + this customer's basket (not saved until "เสร็จแล้ว")
+    function ordersWithCart() {
+      return state.orders.concat((state.cart || []).map((r, idx) => ({ id: `cart_${idx}`, ...r })));
+    }
+
     function renderLinePreview() {
-      const msg = buildExactLineMessage(state.orders);
-      document.getElementById('lineMessagePreview').textContent = msg;
+      document.getElementById('lineMessagePreview').textContent = buildExactLineMessage(state.orders);
+      // the auto-refresh (every 8 s) must keep the customer's own basket in the LINE text
       const modalBox = document.getElementById('modalLineMessageBox');
-      if (modalBox) modalBox.textContent = msg;
+      if (modalBox) modalBox.textContent = buildExactLineMessage(ordersWithCart());
     }
 
     function renderOrdersAndPreview() {
@@ -1690,9 +1695,7 @@ ${g}</svg>`;
     }
 
     window.copyLineMessage = async function (fromModal = false) {
-      const text = fromModal
-        ? document.getElementById('modalLineMessageBox').textContent
-        : buildExactLineMessage(state.orders);
+      const text = buildExactLineMessage(fromModal ? ordersWithCart() : state.orders);
 
       const helper = document.getElementById('clipboardHelper');
       helper.value = text;
@@ -1784,13 +1787,16 @@ ${g}</svg>`;
     window.finishOrderFlow = async function () {
       const btn = document.getElementById('finishBtn');
       if (btn) { btn.disabled = true; btn.querySelector('span').textContent = 'กำลังบันทึกออเดอร์…'; }
-      const text = state.lineText;
+      let text = state.lineText;
+      const mine = (state.cart || []).slice();
       const saved = await commitCart();
       if (!saved) {
         if (btn) { btn.disabled = false; btn.querySelector('span').textContent = 'เสร็จแล้ว'; }
         showToast('บันทึกออเดอร์ไม่สำเร็จ (เน็ตหลุด) กดเสร็จแล้วอีกครั้งนะครับ');
         return;
       }
+      // rebuild from the fresh list (includes anyone who ordered meanwhile), but only if our own cups are in it
+      if (mine.length && mine.every((r) => state.orders.some((o) => sameOrder(o, r)))) text = buildExactLineMessage(state.orders);
       if (btn) btn.querySelector('span').textContent = 'กำลังส่งเข้า LINE…';
       const sent = await sendCartToLine(text);
       if (!sent && text) {
