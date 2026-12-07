@@ -1312,6 +1312,23 @@ ${g}</svg>`;
     // =========================================================================
     // 7. EXACT LINE MESSAGE OUTPUT (NO GRAND TOTAL PRICE)
     // =========================================================================
+    // short Thai names for the LINE text only (the page and the Sheet keep the full names)
+    const LINE_MENU_NAMES = {
+      'Americano': 'อเมริกาโน่', 'ES-YEN (เอสเย็น)': 'เอสเย็น', 'Latte (ลาเต้)': 'ลาเต้',
+      'Americano ส้ม': 'อเมริกาโน่ส้ม', 'Americano มะพร้าว': 'อเมริกาโน่มะพร้าว',
+      'Matcha (มัทฉะเพียว)': 'มัทฉะ', 'Matcha Latte': 'มัทฉะลาเต้', 'Matcha มะพร้าว': 'มัทฉะมะพร้าว',
+      'ชาเย็น (ชาไทย)': 'ชาไทย', 'CoCo (โกโก้)': 'โกโก้'
+    };
+    function lineMenuName(name) {
+      const n = String(name || '').trim();
+      return LINE_MENU_NAMES[n] || n;
+    }
+    const LINE_DETAIL_WORDS = { 'คั่วกลาง': 'กลาง', 'คั่วเข้ม': 'เข้ม', 'นมโอ๊ต': 'โอ๊ต', 'ไม่ใส่น้ำเชื่อม': '0%', 'เพิ่มน้ำเชื่อม': '100%' };
+    function lineDetails(details) {
+      return String(details || '').split(',').map((d) => d.trim()).filter(Boolean)
+        .map((d) => LINE_DETAIL_WORDS[d] || d.replace(/^หวาน\s*/, ''));
+    }
+
     function buildExactLineMessage(ordersArray = state.orders) {
       const link = (state.webLink || getDefaultUrl() || '').trim();
       const header = [
@@ -1332,9 +1349,10 @@ ${g}</svg>`;
         return `${header}\n\n1. `;
       }
 
+      // one short line per cup, e.g. "2. จุ๊บแจง ลาเต้ กลาง 50% 45"
       const lines = ordersArray.map((item, idx) => {
-        const detailPart = item.details ? ` (${item.details})` : '';
-        return `${idx + 1}. ${item.customerName} ${item.menuName}${detailPart} ${item.price}`;
+        const parts = [item.customerName, lineMenuName(item.menuName)].concat(lineDetails(item.details), [item.price]);
+        return `${idx + 1}. ${parts.filter((x) => x !== '' && x != null).join(' ')}`;
       });
 
       return `${header}\n\n${lines.join('\n')}`;
