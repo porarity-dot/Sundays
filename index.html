@@ -525,7 +525,7 @@
       <div class="relative sd-dots bg-[#FFF8F4] rounded-[calc(2rem-2px)] m-[2px] flex flex-col items-center text-center px-6 pt-8 pb-6">
         <canvas id="sdConfetti" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
         <!-- ripple + drawn check -->
-        <div class="relative w-24 h-24 grid place-items-center" aria-hidden="true">
+        <div class="lr-hero relative w-24 h-24 grid place-items-center" aria-hidden="true">
           <span class="sd-ripple" style="animation-delay:0s"></span>
           <span class="sd-ripple" style="animation-delay:.6s"></span>
           <span class="sd-ripple" style="animation-delay:1.2s"></span>
@@ -533,15 +533,41 @@
             <svg width="38" height="38" viewBox="0 0 24 24" fill="none"><path class="sd-draw" d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
         </div>
-        <p class="sd-rise mt-5 text-[11px] tracking-[0.32em] text-[#278A50] font-semibold" style="animation-delay:.15s">ORDER CONFIRMED</p>
+        <p class="lr-hero sd-rise mt-5 text-[11px] tracking-[0.32em] text-[#278A50] font-semibold" style="animation-delay:.15s">ORDER CONFIRMED</p>
         <h2 id="lrTitle" class="sd-rise sd-gradtext mt-1.5 text-[26px] leading-tight font-bold" style="animation-delay:.25s">ส่งออเดอร์เรียบร้อยแล้ว</h2>
-        <p class="sd-rise mt-2 text-[17px] text-espresso-700 font-medium" style="animation-delay:.35s">ขอบคุณครับ <span class="text-rose-500">♡</span></p>
-        <div class="sd-rise mt-4 inline-flex items-center gap-2 bg-white border border-latte-200 rounded-full pl-1.5 pr-3.5 py-1.5 shadow-[0_6px_16px_-12px_rgba(120,60,50,.5)]" style="animation-delay:.45s">
+        <p class="lr-hero sd-rise mt-2 text-[17px] text-espresso-700 font-medium" style="animation-delay:.35s">ขอบคุณครับ <span class="text-rose-500">♡</span></p>
+        <div class="lr-hero sd-rise mt-4 inline-flex items-center gap-2 bg-white border border-latte-200 rounded-full pl-1.5 pr-3.5 py-1.5 shadow-[0_6px_16px_-12px_rgba(120,60,50,.5)]" style="animation-delay:.45s">
           <span class="w-7 h-7 rounded-full bg-rose-50 grid place-items-center text-[14px]">☕</span>
           <span class="text-[13px] text-espresso-700"><span id="doneName" class="font-semibold text-espresso-800"></span> · <span id="doneCups"></span> แก้ว</span>
         </div>
-        <p id="payNote" class="sd-rise mt-3 text-[12px] text-espresso-600 font-body" style="animation-delay:.5s"></p>
-        <button type="button" id="finishBtn" onclick="finishOrderFlow()" class="disabled:opacity-70 sd-rise mu-shimmer mt-6 w-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-[17px] py-3.5 rounded-full shadow-lg shadow-rose-600/30 active:scale-[0.98] transition" style="animation-delay:.55s"><span>เสร็จแล้ว</span></button>
+        <!-- PAYMENT CHOICE: pay now (PromptPay QR with the amount) or pay later (ขุนทอง collects) -->
+        <div id="payChoose" class="sd-rise w-full mt-5" style="animation-delay:.5s">
+          <p class="text-[14px] text-espresso-700 font-semibold">เลือกวิธีจ่ายเงิน <span class="font-normal text-espresso-600">· ยอด</span> <span class="payTotal text-rose-600 font-bold">฿0</span></p>
+          <button type="button" id="payNowBtn" onclick="choosePayNow()" class="disabled:opacity-70 mu-shimmer mt-2.5 w-full flex items-center gap-3 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl pl-3 pr-4 py-3 shadow-lg shadow-rose-600/30 active:scale-[0.98] transition text-left">
+            <span class="shrink-0 w-11 h-11 rounded-xl bg-white/20 grid place-items-center" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 18v3h-1"/></svg>
+            </span>
+            <span class="flex-1 min-w-0"><span data-label class="block text-[18px] font-bold leading-tight">จ่ายเลย</span><span class="block text-[13px] text-white/90 font-body">สแกน QR พร้อมเพย์</span></span>
+            <span class="text-[22px] leading-none" aria-hidden="true">›</span>
+          </button>
+          <button type="button" id="payLaterBtn" onclick="choosePayLater(this)" class="disabled:opacity-70 mt-2.5 w-full flex items-center gap-3 bg-white border-2 border-latte-200 hover:border-rose-300 text-espresso-800 rounded-2xl pl-3 pr-4 py-3 active:scale-[0.98] transition text-left">
+            <span class="shrink-0 w-11 h-11 rounded-xl bg-[#FFF3DC] grid place-items-center text-[22px]" aria-hidden="true">🕒</span>
+            <span class="flex-1 min-w-0"><span data-label class="block text-[18px] font-bold leading-tight">จ่ายทีหลัง</span><span class="block text-[13px] text-espresso-600 font-body">รอขุนทองมาเก็บเงิน</span></span>
+            <span class="text-[22px] leading-none text-espresso-600/60" aria-hidden="true">›</span>
+          </button>
+        </div>
+        <div id="payQR" class="hidden w-full flex-col items-center">
+          <p class="text-[14px] text-espresso-700 font-semibold">สแกนจ่ายด้วยแอปธนาคาร</p>
+          <p class="payTotal mt-0.5 font-sans text-[34px] leading-none font-bold text-rose-600 tabular-nums">฿0</p>
+          <div class="mt-3 bg-white rounded-2xl border border-latte-200 shadow-[0_8px_20px_-14px_rgba(120,60,50,.5)] overflow-hidden">
+            <div class="bg-[#113566] text-white text-[11px] font-bold tracking-[0.14em] py-1.5">THAI QR PAYMENT</div>
+            <img id="payQrImg" alt="QR พร้อมเพย์สำหรับจ่ายเงิน" class="block w-[208px] h-[208px] m-2" />
+            <p class="pb-2 text-[11px] text-espresso-600 font-body">พร้อมเพย์ · Sunday's</p>
+          </div>
+          <p class="mt-2.5 text-[12.5px] text-espresso-600 font-body leading-snug">สั่งจากมือถือเครื่องนี้? <b class="text-espresso-800">กดค้างที่ QR</b> เพื่อบันทึกรูป<br/>แล้วเปิดแอปธนาคาร เลือก <b class="text-espresso-800">สแกนจากรูปภาพ</b></p>
+          <button type="button" id="paidBtn" onclick="confirmPaid()" class="disabled:opacity-70 mt-4 w-full bg-[#278A50] hover:bg-[#1F7442] text-white font-bold text-[18px] py-3.5 rounded-full shadow-lg shadow-[#278A50]/30 active:scale-[0.98] transition"><span>จ่ายแล้ว ✓</span></button>
+          <button type="button" onclick="choosePayLater(this)" class="mt-2.5 text-[13px] font-semibold text-espresso-600 underline underline-offset-4">ยังไม่สะดวก ขอจ่ายทีหลัง</button>
+        </div>
         <p class="mt-5 font-serif text-[15px] font-semibold text-rose-600 leading-none">Sunday's</p>
         <p class="mt-1 text-[9px] tracking-[0.22em] text-[#A88E8A]">A LITTLE PAUSE, A LOVELY SIP</p>
       </div>
@@ -570,6 +596,7 @@
   </div>
   <textarea id="clipboardHelper" class="fixed -left-[9999px] top-0 opacity-0" readonly></textarea>
 
+  <script src="js/qrcode.js"></script>
   <script>
     // Shared order list for every customer, stored in Google Sheets.
     // Paste the Apps Script Web app URL (ends with /exec) here. See apps-script/Code.gs.
@@ -1329,6 +1356,14 @@ ${g}</svg>`;
         .map((d) => LINE_DETAIL_WORDS[d] || d.replace(/^หวาน\s*/, ''));
     }
 
+    // payment status written after each cup in the LINE text and on the order list
+    const PAY_MARK = { 'จ่ายแล้ว': '✅จ่ายแล้ว', 'รอขุนทอง': '⏳รอขุนทอง', 'รอโอน': '💳รอโอน' };
+    const PAY_PILL = {
+      'จ่ายแล้ว': '<span class="inline-block text-[10px] font-semibold text-[#278A50] bg-[#E6F4EC] rounded-full px-1.5 py-px">จ่ายแล้ว</span>',
+      'รอขุนทอง': '<span class="inline-block text-[10px] font-semibold text-[#9A6A12] bg-[#FFF3DC] rounded-full px-1.5 py-px">รอขุนทอง</span>',
+      'รอโอน': '<span class="inline-block text-[10px] font-semibold text-espresso-600 bg-latte-100 rounded-full px-1.5 py-px">รอโอน</span>'
+    };
+
     function buildExactLineMessage(ordersArray = state.orders) {
       const link = (state.webLink || getDefaultUrl() || '').trim();
       const header = [
@@ -1351,7 +1386,7 @@ ${g}</svg>`;
 
       // one short line per cup, e.g. "2. จุ๊บแจง ลาเต้ กลาง 50% 45"
       const lines = ordersArray.map((item, idx) => {
-        const parts = [item.customerName, lineMenuName(item.menuName)].concat(lineDetails(item.details), [item.price]);
+        const parts = [item.customerName, lineMenuName(item.menuName)].concat(lineDetails(item.details), [item.price, PAY_MARK[item.pay] || '']);
         return `${idx + 1}. ${parts.filter((x) => x !== '' && x != null).join(' ')}`;
       });
 
@@ -1409,7 +1444,7 @@ ${g}</svg>`;
                 <p class="text-[14px] font-bold text-espresso-800 leading-tight truncate">${escapeHtml(nm)}${item.pending ? ' <span class="text-[10px] font-medium text-rose-600 animate-pulse">กำลังบันทึก…</span>' : ''}</p>
                 <p class="text-[11.5px] text-espresso-600 font-body leading-snug line-clamp-2">${escapeHtml(item.menuName)}${item.details ? ' · ' + escapeHtml(item.details) : ''}</p>
               </div>
-              <span class="shrink-0 font-sans text-[15px] font-bold text-rose-600 tabular-nums">฿${item.price}</span>
+              <span class="shrink-0 flex flex-col items-end gap-0.5"><span class="font-sans text-[15px] font-bold text-rose-600 tabular-nums">฿${item.price}</span>${PAY_PILL[item.pay] || ''}</span>
               <button
                 type="button"
                 onclick="confirmDeleteItem('${item.id}', '${escapeHtml(item.customerName)} - ${escapeHtml(item.menuName)}')"
@@ -1783,11 +1818,55 @@ ${g}</svg>`;
       })(t0);
     }
 
+    // ---- Thai QR PromptPay (EMVCo) with the order amount filled in ----
+    // shop's KBank "make" e-wallet (from RZ's QR: 0016A000000677010111 + 0315004666000165476)
+    const PROMPTPAY_MERCHANT = '0016A000000677010111' + '0315004666000165476';
+    function tlv(id, v) { return id + String(v.length).padStart(2, '0') + v; }
+    function crc16(str) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < str.length; i++) {
+        crc ^= str.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+    function promptPayPayload(amount) {
+      const a = Number(amount) || 0;
+      const p = tlv('00', '01') + tlv('01', a > 0 ? '12' : '11') + tlv('29', PROMPTPAY_MERCHANT) + tlv('53', '764')
+        + (a > 0 ? tlv('54', a.toFixed(2)) : '') + tlv('58', 'TH') + '6304';
+      return p + crc16(p);
+    }
+    // PNG (not GIF) so bank apps can read it when the customer scans from their photo gallery
+    function qrDataUrl(text) {
+      const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+      const n = qr.getModuleCount(), cell = 10, quiet = 4, size = (n + quiet * 2) * cell;
+      const c = document.createElement('canvas'); c.width = c.height = size;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size); ctx.fillStyle = '#000';
+      for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) ctx.fillRect((k + quiet) * cell, (r + quiet) * cell, cell, cell);
+      return c.toDataURL('image/png');
+    }
+
+    function setPayStep(step) {
+      const el = document.getElementById('lineReminder');
+      const qrStep = step === 'qr';
+      el.querySelectorAll('.lr-hero').forEach((n) => n.classList.toggle('hidden', qrStep));
+      document.getElementById('payChoose').classList.toggle('hidden', qrStep);
+      const q = document.getElementById('payQR');
+      q.classList.toggle('hidden', !qrStep); q.classList.toggle('flex', qrStep);
+    }
+
     function showLineReminder() {
       const nm = (state.customerName || '').trim();
       document.getElementById('doneName').textContent = nm || 'ออเดอร์ของคุณ';
       const cups = (state.cart || []).length || state.orders.filter((o) => (o.customerName || '').trim() === nm).length;
       document.getElementById('doneCups').textContent = cups || 1;
+      // the customer's own cups for this order (payment status is set on these)
+      state.myRecs = (state.cart || []).slice();
+      state.myTotal = state.myRecs.reduce((t, r) => t + (Number(r.price) || 0), 0);
+      state.preSave = null;
+      document.querySelectorAll('.payTotal').forEach((n) => { n.textContent = '฿' + state.myTotal; });
+      setPayStep('choose');
       const el = document.getElementById('lineReminder');
       el.classList.remove('hidden');
       el.classList.add('flex');
@@ -1802,32 +1881,76 @@ ${g}</svg>`;
       el.classList.remove('flex');
     };
 
-    window.finishOrderFlow = async function () {
-      const btn = document.getElementById('finishBtn');
-      if (btn) { btn.disabled = true; btn.querySelector('span').textContent = 'กำลังบันทึกออเดอร์…'; }
-      let text = state.lineText;
-      const mine = (state.cart || []).slice();
-      const saved = await commitCart();
+    // "จ่ายเลย": show the QR, and save the order right away (status รอโอน) so it is not lost
+    // if the phone closes this page while the customer is in the bank app
+    window.choosePayNow = function () {
+      try { document.getElementById('payQrImg').src = qrDataUrl(promptPayPayload(state.myTotal)); }
+      catch (e) { console.warn('QR failed', e); }
+      setPayStep('qr');
+      if ((state.cart || []).length && !state.preSave) {
+        state.cart.forEach((r) => { r.pay = 'รอโอน'; });
+        state.preSave = commitCart().finally(() => { state.preSave = null; });
+      }
+    };
+    window.confirmPaid = function () { finishOrderFlow('จ่ายแล้ว', document.getElementById('paidBtn')); };
+    window.choosePayLater = function (el) { finishOrderFlow('รอขุนทอง', el || document.getElementById('payLaterBtn')); };
+
+    // change the payment status of cups already in the Sheet
+    async function setPayStatus(recs, pay) {
+      if (!recs.length) return true;
+      if (window.SHEET_API_URL && state.sheetOk) {
+        const keys = recs.map((r) => ({ createdAt: r.createdAt, customerName: r.customerName }));
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try { applySheetOrders(await sheetCall({ action: 'pay', pay, keys })); return true; }
+          catch (e) { console.warn('pay status failed', e); await new Promise((r) => setTimeout(r, 1500 * (attempt + 1))); }
+        }
+        return false;
+      }
+      state.orders.forEach((o) => { if (recs.some((r) => sameOrder(o, r))) o.pay = pay; });
+      saveOrdersCache(); renderOrdersAndPreview();
+      return true;
+    }
+
+    // everyone's orders, with this customer's cups carrying the chosen payment status
+    function ordersWithMine(mine, pay) {
+      const rest = state.orders.filter((o) => !mine.some((m) => sameOrder(o, m)));
+      return rest.concat(mine.map((m, i) => ({ id: 'mine_' + i, ...m, pay })))
+        .sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
+    }
+
+    async function finishOrderFlow(pay, btn) {
+      const label = btn ? (btn.querySelector('[data-label]') || btn.querySelector('span') || btn) : null;
+      const oldLabel = label ? label.textContent : '';
+      const setBusy = (t) => { document.querySelectorAll('#payNowBtn,#payLaterBtn,#paidBtn').forEach((b) => { b.disabled = !!t; }); if (label && t) label.textContent = t; };
+      setBusy('กำลังบันทึกออเดอร์…');
+      const mine = (state.myRecs || []).slice();
+      if (state.preSave) await state.preSave;
+      let saved;
+      if ((state.cart || []).length) {
+        state.cart.forEach((r) => { r.pay = pay; });
+        saved = await commitCart();
+      } else {
+        saved = await setPayStatus(mine, pay);
+      }
       if (!saved) {
-        if (btn) { btn.disabled = false; btn.querySelector('span').textContent = 'เสร็จแล้ว'; }
-        showToast('บันทึกออเดอร์ไม่สำเร็จ (เน็ตหลุด) กดเสร็จแล้วอีกครั้งนะครับ');
+        setBusy(''); if (label) label.textContent = oldLabel;
+        showToast('บันทึกออเดอร์ไม่สำเร็จ (เน็ตหลุด) กดอีกครั้งนะครับ');
         return;
       }
-      // rebuild from the fresh list (includes anyone who ordered meanwhile), but only if our own cups are in it
-      if (mine.length && mine.every((r) => state.orders.some((o) => sameOrder(o, r)))) text = buildExactLineMessage(state.orders);
-      if (btn) btn.querySelector('span').textContent = 'กำลังส่งเข้า LINE…';
+      const text = buildExactLineMessage(ordersWithMine(mine, pay));
+      if (label) label.textContent = 'กำลังส่งเข้า LINE…';
       const sent = await sendCartToLine(text);
       if (!sent && text) {
         // not in LINE app: copy again so the customer can paste it
         try { const h = document.getElementById('clipboardHelper'); h.value = text; h.select(); document.execCommand('copy'); } catch (_) {}
       }
-      if (btn) { btn.disabled = false; btn.querySelector('span').textContent = 'เสร็จแล้ว'; }
+      setBusy(''); if (label) label.textContent = oldLabel;
       closeLineReminder();
       const d = document.getElementById('doneScreen');
       d.classList.remove('hidden'); d.classList.add('flex');
       if (liffReady) { setTimeout(() => { try { window.liff.closeWindow(); } catch (_) {} }, 600); return; }
       try { window.close(); } catch (e) {}
-    };
+    }
     window.backToMenu = function () {
       const d = document.getElementById('doneScreen');
       d.classList.add('hidden'); d.classList.remove('flex');

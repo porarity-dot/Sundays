@@ -16,7 +16,11 @@
  */
 const SHEET_NAME = 'Orders';
 const RESET_PIN = '888'; // must match RESET_PIN in index.html
-const HEADERS = ['id', 'createdAt', 'เวลา', 'ชื่อลูกค้า', 'เมนู', 'รายละเอียด', 'ราคา', 'แถวบันทึกการขาย'];
+const HEADERS = ['id', 'createdAt', 'เวลา', 'ชื่อลูกค้า', 'เมนู', 'รายละเอียด', 'ราคา', 'แถวบันทึกการขาย', 'การจ่ายเงิน'];
+// column I "การจ่ายเงิน": รอโอน (saw the QR, not confirmed yet) / จ่ายแล้ว / รอขุนทอง (pays later).
+// The shop can change it by hand with the dropdown; the website and the LINE text show it.
+const PAY_COL = 9;
+const PAY_STATUS = ['รอโอน', 'จ่ายแล้ว', 'รอขุนทอง'];
 const TZ = 'Asia/Bangkok';
 
 // ---- sales log ("บันทึกการขาย") ----
@@ -45,6 +49,8 @@ function sheet_() {
   }
   if (sh.getRange(1, HEADERS.length).getValue() !== HEADERS[HEADERS.length - 1]) {
     sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
+    sh.getRange(2, PAY_COL, sh.getMaxRows() - 1, 1).setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(PAY_STATUS, true).setAllowInvalid(true).build());
   }
   return sh;
 }
@@ -61,7 +67,8 @@ function listOrders_() {
       customerName: String(r[3]),
       menuName: String(r[4]),
       details: String(r[5]),
-      price: Number(r[6]) || 0
+      price: Number(r[6]) || 0,
+      pay: String(r[8] || '')
     }));
 }
 
@@ -144,7 +151,8 @@ function doPost(e) {
           clean_(r.menuName, 60),
           clean_(r.details, 120),
           Number(r.price) || 0,
-          salesRow || ''
+          salesRow || '',
+          PAY_STATUS.indexOf(r.pay) >= 0 ? r.pay : ''
         ];
       });
       if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEADERS.length).setValues(rows);
@@ -156,6 +164,17 @@ function doPost(e) {
           removeSale_(sales, Number(data[i][7]), String(data[i][3]));
           sh.deleteRow(i + 2);
         }
+      }
+    } else if (body.action === 'pay') {
+      // set the payment status of the given cups (matched by createdAt + customer name)
+      if (PAY_STATUS.indexOf(body.pay) < 0) return json_({ ok: false, error: 'bad pay status' });
+      const keys = (body.keys || []).slice(0, 20);
+      const n = sh.getLastRow() - 1;
+      const data = n > 0 ? sh.getRange(2, 1, n, HEADERS.length).getValues() : [];
+      for (let i = 0; i < data.length; i++) {
+        const hit = keys.some(k => Number(k.createdAt) === Number(data[i][1]) &&
+          clean_(k.customerName, 60) === String(data[i][3]).trim());
+        if (hit) sh.getRange(i + 2, PAY_COL).setValue(body.pay);
       }
     } else if (body.action === 'reset') {
       if (String(body.pin) !== RESET_PIN) return json_({ ok: false, error: 'wrong pin' });
