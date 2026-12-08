@@ -18,7 +18,7 @@ const SHEET_NAME = 'Orders';
 const RESET_PIN = '888'; // must match RESET_PIN in index.html
 const HEADERS = ['id', 'createdAt', 'เวลา', 'ชื่อลูกค้า', 'เมนู', 'รายละเอียด', 'ราคา', 'แถวบันทึกการขาย', 'การจ่ายเงิน'];
 // column I "การจ่ายเงิน": รอโอน (saw the QR, not confirmed yet) / จ่ายแล้ว / รอขุนทอง (pays later).
-// The shop can change it by hand with the dropdown; the website and the LINE text show it.
+// Shown only here in the Sheet (not on the website or in LINE); the shop can change it with the dropdown.
 const PAY_COL = 9;
 const PAY_STATUS = ['รอโอน', 'จ่ายแล้ว', 'รอขุนทอง'];
 const TZ = 'Asia/Bangkok';
