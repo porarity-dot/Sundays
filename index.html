@@ -590,6 +590,18 @@
     <p class="absolute bottom-6 text-[10px] tracking-[0.18em] text-[#A88E8A]">SUNDAY'S · A LITTLE PAUSE, A LOVELY SIP</p>
   </div>
 
+  <!-- AD POP-UP: Sweet Combo poster (shown on open). Set AD_POPUP=false in script to turn off. -->
+  <div id="adPopup" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-[#2E1B17]/60 backdrop-blur-[2px]" onclick="if(event.target===this)closeAd()">
+    <div class="sd-pop-in relative flex flex-col items-center" style="width:min(92vw,420px,calc((100dvh - 150px) * 0.833))">
+      <button type="button" onclick="closeAd()" aria-label="ปิด" class="absolute -top-3 -right-3 z-10 w-10 h-10 rounded-full bg-white text-espresso-800 grid place-items-center shadow-lg">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2.4" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <img src="images/sweet_combo.jpg?v=1" alt="Sweet Combo กาแฟเย็น + เค้กกล้วยหอม เพียง 79 บาท รอ pre order เร็วๆ นี้" class="w-full rounded-[22px] shadow-2xl" />
+      <button type="button" onclick="closeAd()" class="mt-4 w-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-[16px] py-3 rounded-full shadow-lg shadow-rose-600/30 active:scale-[0.98] transition">ดูเมนูทั้งหมด</button>
+      <label class="mt-2.5 inline-flex items-center gap-1.5 text-[12px] text-white/90"><input id="adHide" type="checkbox" class="accent-rose-600"> ไม่ต้องแสดงอีกวันนี้</label>
+    </div>
+  </div>
+
   <!-- TOAST & CLIPBOARD HELPER -->
   <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 -translate-y-4 transition-all duration-300">
     <div class="bg-espresso-900 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 border border-latte-100/15">
@@ -2004,6 +2016,20 @@ ${g}</svg>`;
         .replace(/"/g, '&quot;');
     }
 
+    // AD POP-UP (Sweet Combo). Set AD_POPUP=false to turn it off.
+    const AD_POPUP = true;
+    function openAd() {
+      if (!AD_POPUP) return;
+      try { if (localStorage.getItem('sundays_ad_hide') === new Date().toDateString()) return; } catch (_) {}
+      const el = document.getElementById('adPopup');
+      el.classList.remove('hidden'); el.classList.add('flex');
+    }
+    window.closeAd = function () {
+      const el = document.getElementById('adPopup');
+      el.classList.add('hidden'); el.classList.remove('flex');
+      try { if (document.getElementById('adHide').checked) localStorage.setItem('sundays_ad_hide', new Date().toDateString()); } catch (_) {}
+    };
+
     // =========================================================================
     // 11. BOOTSTRAP ON DOMContentLoaded
     // =========================================================================
@@ -2014,6 +2040,7 @@ ${g}</svg>`;
       renderOrdersAndPreview();
       initSheetSafely().then((ok) => { if (!ok) initFirebaseSafely(); });
       initLiff();
+      setTimeout(openAd, 350);
     });
   </script>
 
