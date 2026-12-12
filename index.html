@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Sunday's | สั่งเครื่องดื่มออนไลน์</title>
+  <link rel="icon" type="image/png" href="images/favicon.png?v=1" />
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png?v=1" />
+  <meta name="theme-color" content="#FFF8F4" />
+  <meta property="og:title" content="Sunday's Coffee &amp; More | สั่งเครื่องดื่มออนไลน์" />
+  <meta property="og:description" content="เลือกเมนู แล้วส่งออเดอร์เข้ากลุ่ม LINE ได้เลย" />
+  <meta property="og:image" content="https://porarity-dot.github.io/Sundays/images/og.jpg?v=1" />
+  <meta property="og:type" content="website" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -202,7 +209,7 @@
     .xm-bulb{animation:xm-blink 2.4s ease-in-out infinite}
     .xm-bulb:nth-of-type(3n){animation-delay:.8s}.xm-bulb:nth-of-type(3n+1){animation-delay:1.6s}
     @keyframes xm-blink{0%,100%{opacity:1;filter:drop-shadow(0 0 3px currentColor)}50%{opacity:.45;filter:none}}
-    .xm-hat{position:absolute;left:-13px;top:-13px;width:26px;transform:rotate(-24deg);pointer-events:none}
+    .xm-hat{position:absolute;left:-9px;top:-9px;width:24px;transform:rotate(-24deg);pointer-events:none}
     .xm-title{font-family:'Playfair Display',serif;font-style:italic;font-weight:600;font-size:16px;line-height:1;white-space:nowrap;background:linear-gradient(100deg,#B64B50 0%,#C9A24B 40%,#F3DC96 50%,#C9A24B 60%,#2F7A4B 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:xm-shine 5s linear infinite;align-items:center;gap:6px}
     @keyframes xm-shine{0%{background-position:100% 0}100%{background-position:-120% 0}}
     .xm-sub{font-size:10px;letter-spacing:.16em;color:#2F7A4B;font-weight:500}
@@ -229,7 +236,7 @@
           <span id="syncText" class="whitespace-nowrap">เปิดรับออเดอร์</span>
         </div>
       </div>
-      <h1 class="relative font-serif text-[28px] leading-none font-bold text-rose-600 tracking-tight">Sunday's<svg class="xmas xm-hat" viewBox="0 0 40 36" aria-hidden="true"><path d="M5 29 C9 14 18 4 31 6 C27 10 26 16 28 22 Z" fill="#B3262E"/><path d="M5 29 C9 14 18 4 31 6 C24 9 20 16 19 27 Z" fill="#D2353D"/><rect x="2" y="25" width="29" height="8" rx="4" fill="#FFF8F4" stroke="#EADFD6"/><circle cx="32" cy="7" r="4.2" fill="#FFF8F4" stroke="#EADFD6"/></svg></h1>
+      <h1 class="relative leading-none -my-[10px]"><img src="images/logo.png?v=1" alt="Sunday's Coffee &amp; More" class="block h-[58px] w-[58px]" width="58" height="58" /><svg class="xmas xm-hat" viewBox="0 0 40 36" aria-hidden="true"><path d="M5 29 C9 14 18 4 31 6 C27 10 26 16 28 22 Z" fill="#B3262E"/><path d="M5 29 C9 14 18 4 31 6 C24 9 20 16 19 27 Z" fill="#D2353D"/><rect x="2" y="25" width="29" height="8" rx="4" fill="#FFF8F4" stroke="#EADFD6"/><circle cx="32" cy="7" r="4.2" fill="#FFF8F4" stroke="#EADFD6"/></svg></h1>
       <div class="flex justify-end">
         <button type="button" onclick="scrollToOrders()" aria-label="ดูรายการที่สั่งแล้ว" class="relative inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-semibold rounded-full pl-3 pr-2 py-1.5 shadow-sm shadow-rose-600/30 active:scale-95 transition whitespace-nowrap">
           ดูรายการ
