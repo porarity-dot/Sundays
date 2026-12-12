@@ -721,10 +721,10 @@ ${g}</svg>`;
     // soon: true shows the card greyed out with "เร็วๆ นี้" (not orderable yet).
     const ROAST_LEVELS = [
       { id: 'คั่วอ่อน', label: 'กลางค่อนอ่อน', line: 'กลางอ่อน', notes: ['ผลไม้', 'หอมสดชื่น'], bitter: 1, bean: '#B07A4A', sub: 'เปรี้ยวนิดๆ หอมผลไม้ จบสะอาด' },
-      { id: 'คั่วกลาง', label: 'กลางค่อนเข้ม', line: 'กลางเข้ม', notes: ['ช็อกโกแลต', 'คาราเมล'], bitter: 3, bean: '#6B3F22', sub: 'นุ่มกลมกล่อม หวานปลาย เข้ากับนมที่สุด', badge: 'สูตรร้าน' },
+      { id: 'คั่วกลาง', label: 'กลางค่อนเข้ม', line: 'กลางเข้ม', notes: ['ช็อกโกแลต', 'คาราเมล'], bitter: 3, bean: '#6B3F22', sub: 'นุ่มกลมกล่อม หวานปลาย เข้ากับนมที่สุด', soon: true },
       { id: 'คั่วเข้ม', label: 'คั่วเข้ม', line: 'เข้ม', notes: ['ดาร์กช็อก', 'ขมเข้ม'], bitter: 5, bean: '#2B1A10', sub: 'ขมเข้มถึงใจ สายตื่นต้องตัวนี้', soon: false }
     ];
-    const ROAST_DEFAULT = 'คั่วกลาง';
+    const ROAST_DEFAULT = 'คั่วอ่อน';
     const roastLevel = (id) => ROAST_LEVELS.find((r) => r.id === id);
     function beanSvg(color, size) {
       return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="7.2" ry="10" transform="rotate(35 12 12)" fill="${color}"/><path d="M8.2 5.8c3.2 2.6 1.2 6.4 3.8 8.6 1.6 1.4 2.4 2.6 2.1 4.2" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4" stroke-linecap="round"/></svg>`;
@@ -1398,7 +1398,7 @@ ${g}</svg>`;
         `ครีมโซดา 35`,
         `🚚พร้อมส่งเช้าพรุ่งนี้ค้าบบ`,
         `ระดับความหวาน : หวาน 0% / 25% / 50% / 100%`,
-        `กาแฟคั่ว : กลางอ่อน/กลางเข้ม/เข้ม`,
+        `กาแฟคั่ว : ${ROAST_LEVELS.filter((r) => !r.soon).map((r) => r.line).join('/')}`,
         `นม: นมสด/นมโอ๊ด`,
         `👉 ไม่ต้องเสียเวลาพิมพ์! กดลิงก์นี้ เลือกเมนู แล้วระบบพิมพ์ออเดอร์ให้อัตโนมัติ: ${link}`
       ].join('\n');
