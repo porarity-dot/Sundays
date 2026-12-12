@@ -1165,10 +1165,10 @@ ${g}</svg>`;
             <button
               type="button"
               ${r.soon ? 'disabled' : `onclick="pickOption('roast', '${r.id}')"`}
-              class="relative pt-3 pb-2 px-1.5 rounded-2xl border-2 flex flex-col items-center transition active:scale-95 ${r.soon ? 'opacity-50 grayscale' : ''} ${
+              class="relative min-w-0 pt-3.5 pb-2.5 px-1 rounded-2xl border-2 flex flex-col items-center text-center transition active:scale-95 ${r.soon ? 'opacity-50 grayscale' : ''} ${
                 active ? 'opt-on border-[color:var(--acc-b)] bg-[color:var(--acc-soft)] shadow-lg' : 'border-transparent bg-[color:var(--acc-faint)]'
               }"
-            >${check}${badge}<span class="flex -space-x-1.5 mb-1 ${active ? 'opt-icon-on' : ''}">${beanSvg(r.bean, 20)}${beanSvg(r.bean, 20)}</span><span class="text-[15px] font-normal leading-tight whitespace-nowrap tracking-tight ${active ? 'text-[color:var(--acc-dark)]' : 'text-espresso-800'}">${r.label}</span><span class="text-[11.5px] font-light text-espresso-600/80 leading-tight mt-0.5 whitespace-nowrap">${r.notes.join(' · ')}</span><span class="flex items-center gap-1 mt-1.5"><span class="text-[10.5px] text-espresso-600/70">ขม</span><span class="flex gap-0.5">${dots}</span></span></button>
+            >${check}${badge}<span class="flex -space-x-1.5 mb-1 ${active ? 'opt-icon-on' : ''}">${beanSvg(r.bean, 20)}${beanSvg(r.bean, 20)}</span><span class="text-[14px] font-normal leading-tight tracking-tight ${active ? 'text-[color:var(--acc-dark)]' : 'text-espresso-800'}">${r.label}</span><span class="text-[11.5px] font-light text-espresso-600/80 leading-snug mt-1">${r.notes.join('<br>')}</span><span class="flex items-center gap-1 mt-1.5"><span class="text-[10.5px] text-espresso-600/70">ขม</span><span class="flex gap-0.5">${dots}</span></span></button>
           `;
         }).join('');
         const cur = roastLevel(state.modal.roast);
