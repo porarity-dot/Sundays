@@ -400,7 +400,7 @@
           </div>
         </div>
 
-        <!-- Sweetness (apple/peach tea: only หวานปกติ / ไม่ใส่น้ำเชื่อม) -->
+        <!-- Sweetness (lychee/peach tea: only หวานปกติ / ไม่ใส่น้ำเชื่อม) -->
         <div id="sweetBlock">
           <div class="flex items-baseline justify-between mb-2"><span class="text-[17px] font-semibold text-espresso-800">ระดับความหวาน</span><span class="text-[13px] text-espresso-600/70">เลือก 1 อย่าง</span></div>
           <div id="sweetnessGroup" class="grid grid-cols-5 gap-1.5 pt-1"></div>
@@ -639,7 +639,7 @@
       { id: 'matcha_coconut', name: 'Matcha มะพร้าว', category: 'มัทฉะ', price: 65, hasRoast: false, hasMilk: false },
       { id: 'green_tea', name: 'ชาเขียว', category: 'ชา', price: 40, hasRoast: false, hasMilk: true },
       { id: 'thai_tea', name: 'ชาเย็น (ชาไทย)', category: 'ชา', price: 40, hasRoast: false, hasMilk: true },
-      { id: 'apple_tea', name: 'ชาแอปเปิ้ล', category: 'ชา', price: 40, hasRoast: false, hasMilk: false, noSweet: true },
+      { id: 'lychee_tea', name: 'ชาลิ้นจี่', category: 'ชา', price: 40, hasRoast: false, hasMilk: false, noSweet: true, logId: 'apple_tea' }, // logId: sales log still uses the old Apple Tea row until the sheet + Apps Script are updated
       { id: 'peach_tea', name: 'ชาพีช', category: 'ชา', price: 40, hasRoast: false, hasMilk: false, noSweet: true },
       { id: 'cream_soda', name: 'ครีมโซดา', category: 'โกโก้ & โซดา', price: 35, hasRoast: false, hasMilk: false },
       { id: 'coco', name: 'CoCo (โกโก้)', category: 'โกโก้ & โซดา', price: 40, hasRoast: false, hasMilk: true }
@@ -649,7 +649,7 @@
     // 1b. DRINK ILLUSTRATIONS (crisp SVG, any screen size)
     // To use a real photo instead, put it in images/<id>.jpg and list the id in PHOTOS.
     // =========================================================================
-    const PHOTOS = ["matcha_coconut","americano","esyen","latte","americano_coconut","americano_orange","matcha","matcha_latte","green_tea","thai_tea","apple_tea","peach_tea","cream_soda","coco"];
+    const PHOTOS = ["matcha_coconut","americano","esyen","latte","americano_coconut","americano_orange","matcha","matcha_latte","green_tea","thai_tea","lychee_tea","peach_tea","cream_soda","coco"];
     const DRINK_ART = {
       americano:         { bg: '#EFDCC8', layers: [['#3B1F14', 1]] },
       esyen:             { bg: '#EFDCC8', layers: [['#C99A6E', .45], ['#6E3F24', .55]] },
@@ -661,7 +661,7 @@
       matcha_coconut:    { bg: '#E3EBD8', layers: [['#EEF2EA', .48], ['#6A9A40', .52]], garnish: 'coconut' },
       green_tea:         { bg: '#E1ECD2', layers: [['#B5D18A', .78], ['#F3EFE2', .22]] },
       thai_tea:          { bg: '#F8DCC4', layers: [['#E0782C', .74], ['#F4E7D2', .26]] },
-      apple_tea:         { bg: '#F4E6C4', layers: [['#D9A23E', 1]], garnish: 'apple' },
+      lychee_tea:        { bg: '#F4E6C4', layers: [['#D9A23E', 1]], garnish: 'apple' },
       peach_tea:         { bg: '#F9DED0', layers: [['#F0A066', 1]], garnish: 'peach' },
       cream_soda:        { bg: '#DDEEDD', layers: [['#46B865', .66], ['#F6EFE4', .34]] },
       coco:              { bg: '#EBDACB', layers: [['#6A3D29', .76], ['#EFE3D2', .24]] }
@@ -711,7 +711,7 @@ ${g}</svg>`;
       { id: 'หวาน 100%', label: 'หวาน 100%', icon: '🍯', name: 'หวานปกติ', sub: 'สูตรร้าน', tint: 'bg-rose-100/80' },
       { id: 'หวาน 150%', label: 'หวาน 150%', icon: '✨', name: 'หวานฉ่ำ', sub: 'หวานสะใจ', tint: 'bg-rose-100' }
     ];
-    // ชาแอปเปิ้ล / ชาพีช: no syrup (default) or add syrup
+    // ชาลิ้นจี่ / ชาพีช: no syrup (default) or add syrup
     const TEA_SWEET_LEVELS = [
       { id: 'ไม่ใส่น้ำเชื่อม', label: '0%', name: 'ไม่ใส่น้ำเชื่อม' },
       { id: 'เพิ่มน้ำเชื่อม', label: '100%', name: 'เพิ่มน้ำเชื่อม' }
@@ -1083,7 +1083,7 @@ ${g}</svg>`;
     const ACCENT = {
       americano: '#5B3A2C', esyen: '#8A5A3C', latte: '#A87B55', americano_orange: '#D9821F', americano_coconut: '#6E4B3A',
       matcha: '#4F7A32', matcha_latte: '#6A8F45', matcha_coconut: '#5C8A44', green_tea: '#6F9A4A',
-      thai_tea: '#D96A28', apple_tea: '#C2492B', peach_tea: '#E0874A', cream_soda: '#3E9E58', coco: '#6B3F2A'
+      thai_tea: '#D96A28', lychee_tea: '#C8566A', peach_tea: '#E0874A', cream_soda: '#3E9E58', coco: '#6B3F2A'
     };
     function applyAccent(id) {
       const c = ACCENT[id] || '#B64B50';
@@ -1253,7 +1253,7 @@ ${g}</svg>`;
           price: unitPrice,
           createdAt: now + i,
           // structured fields for the "บันทึกการขาย" sales log in Google Sheets
-          menuId: drink.id,
+          menuId: drink.logId || drink.id,
           milk: drink.hasMilk ? state.modal.milk : '',
           roast: drink.hasRoast ? state.modal.roast : '',
           sweetness: sweetLog || ''
