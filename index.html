@@ -661,12 +661,18 @@
       // ===== เมนูพิเศษ LIMITED (Sunday's × Butter Based) =====
       // soldOut: true = แสดงป้าย "หมดแล้ว" และกดสั่งไม่ได้
       { id: 'sweet_combo', name: 'Sweet Combo', category: 'เมนูพิเศษ', price: 79, combo: true, limited: true, soldOut: false,
-        desc: 'เครื่องดื่ม 1 แก้ว + เค้กกล้วยหอม 1 ถาด' },
-      { id: 'banana_cake', name: 'เค้กกล้วยหอม', category: 'เมนูพิเศษ', price: 45, food: true, limited: true, soldOut: false,
-        desc: 'หอม นุ่ม ละมุน จากร้าน Butter Based' }
+        desc: 'เครื่องดื่ม 1 แก้ว + เค้กกล้วยหอม 1 ถาด' }
     ];
-    // drinks that can go in the Sweet Combo (79฿ flat; oat milk still +10฿)
-    const COMBO_DRINKS = ['americano', 'esyen', 'latte', 'green_tea', 'thai_tea', 'lychee_tea', 'peach_tea', 'cream_soda', 'coco'];
+    // Sweet Combo: only COMBO_LIMIT sets per order round (counted from today's order list, which resets each day)
+    const COMBO_LIMIT = 10;
+    // drinks that can go in the Sweet Combo (79฿; COMBO_EXTRA adds to it; oat milk still +10฿)
+    const COMBO_DRINKS = ['americano', 'esyen', 'latte', 'green_tea', 'thai_tea', 'lychee_tea', 'peach_tea', 'cream_soda', 'coco', 'matcha', 'matcha_latte'];
+    const COMBO_EXTRA = { matcha: 20, matcha_latte: 20 };
+    const isCombo = (o) => /^Sweet Combo/.test(String(o.menuName || ''));
+    function comboLeft() {
+      const used = state.orders.filter(isCombo).length + (state.cart || []).filter(isCombo).length;
+      return Math.max(0, COMBO_LIMIT - used);
+    }
     const COMBO_DEFAULT = 'americano';
 
     // =========================================================================
@@ -725,7 +731,6 @@ ${g}</svg>`;
     }
     MENU_ITEMS.forEach((it) => { it.img = PHOTOS.includes(it.id) ? `images/${it.id}.jpg?v=4` : drinkArt(it.id); });
     MENU_ITEMS.find((m) => m.id === 'sweet_combo').img = 'images/sweet_combo_card.jpg?v=1';
-    MENU_ITEMS.find((m) => m.id === 'banana_cake').img = 'images/banana_cake.jpg?v=1';
 
     const RESET_PIN = '888';
     const CATEGORIES = ['ทั้งหมด', 'เมนูพิเศษ', 'กาแฟ', 'ชา', 'มัทฉะ', 'โกโก้ & โซดา'];
@@ -1071,31 +1076,37 @@ ${g}</svg>`;
     }
 
     function renderSpecialSection(items) {
-      const cards = items.map((item, idx) => `
-        <div ${item.soldOut ? '' : `onclick="openCustomModal('${item.id}')"`} style="animation-delay:${idx * 60}ms"
-          class="mu-fade mu-card relative bg-white rounded-2xl overflow-hidden border-2 border-rose-200 shadow-[0_10px_22px_-12px_rgba(179,38,46,.45)] ${item.soldOut ? 'opacity-60 grayscale' : 'cursor-pointer active:scale-[0.97]'} flex flex-col">
-          <div class="relative w-full aspect-square bg-latte-100 overflow-hidden">
+      const cards = items.map((item, idx) => {
+        const left = item.combo ? comboLeft() : null;
+        const out = item.soldOut || left === 0;
+        return `
+        <div ${out ? '' : `onclick="openCustomModal('${item.id}')"`} style="animation-delay:${idx * 60}ms"
+          class="mu-fade mu-card relative bg-white rounded-2xl overflow-hidden border-2 border-rose-200 shadow-[0_10px_22px_-12px_rgba(179,38,46,.45)] ${out ? 'opacity-60 grayscale' : 'cursor-pointer active:scale-[0.98]'} flex">
+          <div class="relative w-[46%] shrink-0 aspect-square bg-latte-100 overflow-hidden">
             <span class="ltd-badge">LIMITED</span>
-            ${item.soldOut ? '<span class="absolute inset-0 grid place-items-center bg-white/50"><span class="px-3 py-1 rounded-full bg-espresso-800 text-white text-[13px] font-bold">หมดแล้ว</span></span>' : ''}
+            ${out ? '<span class="absolute inset-0 grid place-items-center bg-white/50"><span class="px-3 py-1 rounded-full bg-espresso-800 text-white text-[13px] font-bold">หมดแล้ว</span></span>' : ''}
             <img src="${item.img}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />
           </div>
-          <div class="px-2.5 pt-2 pb-2.5 flex-1 flex flex-col">
-            <h3 class="font-serif font-semibold text-[15px] text-espresso-800 leading-tight">${escapeHtml(item.name)}</h3>
-            <p class="text-[11.5px] text-espresso-600 leading-snug mt-0.5">${escapeHtml(item.desc || '')}</p>
+          <div class="p-3 flex-1 flex flex-col">
+            <h3 class="font-serif font-semibold text-[18px] text-espresso-800 leading-tight">${escapeHtml(item.name)}</h3>
+            <p class="text-[12.5px] text-espresso-600 leading-snug mt-1">${escapeHtml(item.desc || '')}</p>
+            <p class="text-[11.5px] text-espresso-600/80 leading-snug mt-1">มัทฉะ / มัทฉะลาเต้ +20฿</p>
+            ${left !== null ? `<p class="mt-2 text-[12px] font-semibold ${left <= 3 ? 'text-rose-600' : 'text-espresso-700'}">${out ? 'หมดแล้วรอบนี้' : `🔥 เหลือ ${left}/${COMBO_LIMIT} ชุด`}</p>` : ''}
             <div class="mt-auto pt-2 flex items-center justify-between">
-              <span class="font-bold text-[17px] text-rose-600">฿${item.price}</span>
-              <span class="w-8 h-8 rounded-full bg-rose-600 text-white grid place-items-center text-lg leading-none shadow-sm shadow-rose-600/40">+</span>
+              <span class="font-bold text-[20px] text-rose-600">฿${item.price}</span>
+              <span class="w-9 h-9 rounded-full bg-rose-600 text-white grid place-items-center text-xl leading-none shadow-sm shadow-rose-600/40">+</span>
             </div>
           </div>
-        </div>`).join('');
+        </div>`;
+      }).join('');
       return `
         <section class="ltd-wrap rounded-3xl p-3 pt-3.5">
           <div class="flex items-center justify-between gap-2 mb-1">
             <h2 class="text-lg font-bold text-espresso-800">🍌 เมนูพิเศษ <span class="ltd-pill">Limited</span></h2>
-            <span class="text-[11px] font-semibold text-rose-600 whitespace-nowrap">จำนวนจำกัด หมดแล้วหมดเลย</span>
+            <span class="text-[11px] font-semibold text-rose-600 whitespace-nowrap">แค่ ${COMBO_LIMIT} ชุดเท่านั้น</span>
           </div>
           <p class="text-[12px] text-espresso-600 mb-2.5">Sunday's × Butter Based ร้านกล้วยหอม</p>
-          <div class="grid grid-cols-2 gap-2.5">${cards}</div>
+          <div class="grid gap-2.5">${cards}</div>
         </section>`;
     }
 
@@ -1139,7 +1150,7 @@ ${g}</svg>`;
     }
     function calcUnitPrice(drink, milk) {
       const od = drink.combo ? MENU_ITEMS.find((m) => m.id === state.modal.comboDrink) : drink;
-      return drink.price + (od && od.hasMilk && milk === 'นมโอ๊ต' ? 10 : 0);
+      return drink.price + (drink.combo && od ? (COMBO_EXTRA[od.id] || 0) : 0) + (od && od.hasMilk && milk === 'นมโอ๊ต' ? 10 : 0);
     }
 
     // Per-drink accent colour (pop-up tints to match the drink)
@@ -1165,7 +1176,7 @@ ${g}</svg>`;
       const drink = MENU_ITEMS.find((m) => m.id === drinkId);
       if (!drink) return;
 
-      if (drink.soldOut) { showToast('เมนูนี้หมดแล้วครับ'); return; }
+      if (drink.soldOut || (drink.combo && comboLeft() === 0)) { showToast('เมนูนี้หมดแล้วครับ'); return; }
       state.activeDrink = drink;
       applyAccent(drink.id);
       state.modal = { comboDrink: drink.combo ? COMBO_DEFAULT : '', qty: 1 };
@@ -1220,6 +1231,7 @@ ${g}</svg>`;
         return `<button type="button" onclick="pickComboDrink('${id}')" class="relative rounded-2xl border-2 p-1 pb-1.5 flex flex-col items-center transition active:scale-95 ${active ? 'opt-on border-[color:var(--acc-b)] bg-[color:var(--acc-soft)] shadow-lg' : 'border-transparent bg-[color:var(--acc-faint)]'}">
           ${active ? '<span class="opt-check absolute -top-1.5 -right-1.5 w-5 h-5 z-10 rounded-full bg-[color:var(--acc)] text-white flex items-center justify-center shadow ring-2 ring-white"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>' : ''}
           <img src="${m.img}" alt="" class="w-full aspect-square object-cover rounded-xl" />
+          ${COMBO_EXTRA[id] ? `<span class="absolute top-1 left-1 px-1 rounded-md bg-white/90 text-[10.5px] font-bold text-rose-600">+${COMBO_EXTRA[id]}</span>` : ''}
           <span class="text-[12px] leading-tight mt-1 text-center ${active ? 'text-[color:var(--acc-dark)] font-semibold' : 'text-espresso-800'}">${escapeHtml(lineMenuName(m.name))}</span>
         </button>`;
       }).join('');
@@ -1301,6 +1313,7 @@ ${g}</svg>`;
     window.adjustModalQty = function (delta) {
       const next = state.modal.qty + delta;
       if (next < 1 || next > 30) return;
+      if (state.activeDrink?.combo && next > comboLeft()) { showToast(`Sweet Combo เหลือ ${comboLeft()} ชุด`); return; }
       state.modal.qty = next;
       updateModalSummary();
     };
@@ -1328,6 +1341,10 @@ ${g}</svg>`;
       const sweetText = state.modal.sweetness;
       // the sales log has no 150% level yet: count it as 100% there
       const od = optDrink();
+      if (state.activeDrink.combo && state.modal.qty > comboLeft()) {
+        showToast(comboLeft() ? `Sweet Combo เหลือแค่ ${comboLeft()} ชุดครับ` : 'Sweet Combo หมดแล้วครับ');
+        return;
+      }
       const sweetLog = (od?.noSweet || state.activeDrink.food) ? '' : (state.modal.sweetness === 'หวาน 150%' ? 'หวาน 100%' : state.modal.sweetness);
 
       saveCustomerName(customerName);
@@ -1476,7 +1493,7 @@ ${g}</svg>`;
     const LINE_MENU_NAMES = {
       'Americano': 'อเม', 'ES-YEN (เอสเย็น)': 'เอสเย็น', 'Latte (ลาเต้)': 'ลาเต้',
       'Americano ส้ม': 'อเมส้ม', 'Americano มะพร้าว': 'อเมมะพร้าว',
-      'Matcha (มัทฉะเพียว)': 'มัทฉะ', 'Matcha Latte': 'มช ลาเต้', 'Matcha มะพร้าว': 'มช มะพร้าว',
+      'Matcha (มัทฉะเพียว)': 'มัทฉะ', 'Matcha Latte': 'มฉ ลาเต้', 'Matcha มะพร้าว': 'มช มะพร้าว',
       'ชาเย็น (ชาไทย)': 'ชาไทย', 'CoCo (โกโก้)': 'โกโก้', 'เค้กกล้วยหอม': '🍌เค้กกล้วย'
     };
     function lineMenuName(name) {
@@ -1492,9 +1509,9 @@ ${g}</svg>`;
     }
 
     function specialHeaderLines() {
-      const sp = MENU_ITEMS.filter((m) => m.limited && !m.soldOut);
+      const sp = MENU_ITEMS.filter((m) => m.limited && !m.soldOut && !(m.combo && comboLeft() === 0));
       if (!sp.length) return [];
-      return [`🍌 Limited: ` + sp.map((m) => m.combo ? `Sweet Combo ${m.price} (เครื่องดื่ม+เค้ก)` : `${m.name} ${m.price}`).join(' / ')];
+      return [`🍌 Limited: ` + sp.map((m) => m.combo ? `Sweet Combo ${m.price} (เครื่องดื่ม+เค้กกล้วยหอม, มีแค่ ${COMBO_LIMIT} ชุด)` : `${m.name} ${m.price}`).join(' / ')];
     }
 
     function buildExactLineMessage(ordersArray = state.orders) {
@@ -1540,6 +1557,8 @@ ${g}</svg>`;
     }
 
     function renderOrdersAndPreview() {
+      // refresh the special-menu card when the number of combos left changes
+      { const left = comboLeft(); if (state.lastComboLeft !== undefined && state.lastComboLeft !== left) renderMenuGrid(); state.lastComboLeft = left; }
       const uniqueNames = new Set(
         state.orders.map((o) => (o.customerName || '').trim()).filter(Boolean)
       );
