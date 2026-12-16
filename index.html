@@ -1532,7 +1532,17 @@ ${g}</svg>`;
     function specialHeaderLines() {
       const sp = MENU_ITEMS.filter((m) => m.limited && !m.soldOut && !(m.combo && comboLeft() === 0));
       if (!sp.length) return [];
-      return [`🍌 Limited: ` + sp.map((m) => m.combo ? `Sweet Combo ${m.price} (เครื่องดื่ม+เค้กกล้วยหอม, มีแค่ ${COMBO_LIMIT} ชุด, ส่ง 24 ธ.ค.)` : `${m.name} ${m.price}`).join(' / ')];
+      return [`🍌 Limited: ` + sp.map((m) => m.combo ? `Sweet Combo ${m.price} (เครื่องดื่ม+เค้กกล้วยหอม, มีแค่ ${COMBO_LIMIT} ชุด)` : `${m.name} ${m.price}`).join(' / ')];
+    }
+
+    // delivery notes: normal drinks ship tomorrow morning, Sweet Combo is a pre-order shipping 24 Dec
+    const COMBO_DELIVERY_NOTE = 'Pre-order ส่ง 24 ธ.ค.';
+    function isComboOrder(item) { return item && (item.menuId === 'sweet_combo' || /^Sweet Combo\b/.test(String(item.menuName || ''))); }
+    function deliveryLines(ordersArray) {
+      const comboOn = specialHeaderLines().length > 0 && MENU_ITEMS.some((m) => m.combo && m.limited && !m.soldOut);
+      const hasCombo = (ordersArray || []).some(isComboOrder);
+      if (!comboOn && !hasCombo) return [`🚚พร้อมส่งเช้าพรุ่งนี้ค้าบบ`];
+      return [`🚚เครื่องดื่มปกติ พร้อมส่งเช้าพรุ่งนี้ค้าบบ`, `🎄Sweet Combo ${COMBO_DELIVERY_NOTE}`];
     }
 
     function buildExactLineMessage(ordersArray = state.orders) {
@@ -1545,7 +1555,7 @@ ${g}</svg>`;
         `โกโก้ 40`,
         `ครีมโซดา 35`,
         ...specialHeaderLines(),
-        `🚚พร้อมส่งเช้าพรุ่งนี้ค้าบบ`,
+        ...deliveryLines(ordersArray),
         `ระดับความหวาน : หวาน 0% / 25% / 50% / 100%`,
         `กาแฟคั่ว : ${ROAST_LEVELS.filter((r) => !r.soon).map((r) => r.line).join('/')}`,
         `นม: นมสด/นมโอ๊ด`,
@@ -1558,7 +1568,7 @@ ${g}</svg>`;
 
       // one short line per cup, e.g. "2. จุ๊บแจง ลาเต้ กลาง 50% 45"
       const lines = ordersArray.map((item, idx) => {
-        const parts = [item.customerName, lineMenuName(item.menuName)].concat(lineDetails(item.details), [item.price]);
+        const parts = [item.customerName, lineMenuName(item.menuName)].concat(lineDetails(item.details), [item.price], isComboOrder(item) ? [`(${COMBO_DELIVERY_NOTE})`] : []);
         return `${idx + 1}. ${parts.filter((x) => x !== '' && x != null).join(' ')}`;
       });
 
