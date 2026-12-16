@@ -1538,32 +1538,29 @@ ${g}</svg>`;
     // delivery notes: normal drinks ship tomorrow morning, Sweet Combo is a pre-order shipping 24 Dec
     const COMBO_DELIVERY_NOTE = 'Pre-order ส่ง 24 ธ.ค.';
     function isComboOrder(item) { return item && (item.menuId === 'sweet_combo' || /^Sweet Combo\b/.test(String(item.menuName || ''))); }
-    function deliveryLines(ordersArray) {
-      const comboOn = specialHeaderLines().length > 0 && MENU_ITEMS.some((m) => m.combo && m.limited && !m.soldOut);
+    const LINE_ORDER_LINK = 'https://liff.line.me/2013022292-DKPrc4SS';
+    function comboHeaderLines(ordersArray) {
+      const combo = MENU_ITEMS.find((m) => m.combo);
+      const comboOn = combo && combo.limited && !combo.soldOut && comboLeft() > 0;
       const hasCombo = (ordersArray || []).some(isComboOrder);
-      if (!comboOn && !hasCombo) return [`🚚พร้อมส่งเช้าพรุ่งนี้ค้าบบ`];
-      return [`🚚เครื่องดื่มปกติ พร้อมส่งเช้าพรุ่งนี้ค้าบบ`, `🎄Sweet Combo ${COMBO_DELIVERY_NOTE}`];
+      if (!combo || (!comboOn && !hasCombo)) return [];
+      return [`🎄Sweet Combo ${combo.price} (เครื่องดื่ม+เค้กกล้วยหอม) ${COMBO_DELIVERY_NOTE}`];
     }
 
     function buildExactLineMessage(ordersArray = state.orders) {
-      const link = (state.webLink || getDefaultUrl() || '').trim();
+      // a link the shop typed into the link box wins; otherwise the LINE (LIFF) link
+      const typed = (state.webLink || '').trim();
+      const link = typed && typed !== getDefaultUrl() && !/porarity-dot\.github\.io/i.test(typed) ? typed : LINE_ORDER_LINK;
       const header = [
-        `☕ออเดอร์ Sunday's`,
-        `กาแฟ 40 / กาแฟนม 45`,
-        `ชาเขียว,ชาไทย 40`,
-        `มัฉชะ 55 / มัฉชะลาเต้ 60`,
-        `โกโก้ 40`,
-        `ครีมโซดา 35`,
-        ...specialHeaderLines(),
-        ...deliveryLines(ordersArray),
-        `ระดับความหวาน : หวาน 0% / 25% / 50% / 100%`,
-        `กาแฟคั่ว : ${ROAST_LEVELS.filter((r) => !r.soon).map((r) => r.line).join('/')}`,
-        `นม: นมสด/นมโอ๊ด`,
-        `👉 ไม่ต้องเสียเวลาพิมพ์! กดลิงก์นี้ เลือกเมนู แล้วระบบพิมพ์ออเดอร์ให้อัตโนมัติ: ${link}`
+        `ออร์เดอร์ Sunday's`,
+        `ชากาแฟ เริ่มต้น 40 บาท`,
+        `นมสดนมโอ๊ด`,
+        `ดูเมนูพร้อมสั่งได้ที่ ${link}`,
+        ...comboHeaderLines(ordersArray)
       ].join('\n');
 
       if (!ordersArray || ordersArray.length === 0) {
-        return `${header}\n\n1. `;
+        return `${header}\n1. `;
       }
 
       // one short line per cup, e.g. "2. จุ๊บแจง ลาเต้ กลาง 50% 45"
@@ -1572,7 +1569,7 @@ ${g}</svg>`;
         return `${idx + 1}. ${parts.filter((x) => x !== '' && x != null).join(' ')}`;
       });
 
-      return `${header}\n\n${lines.join('\n')}`;
+      return `${header}\n${lines.join('\n')}`;
     }
 
     // everyone's saved orders + this customer's basket (not saved until "เสร็จแล้ว")
