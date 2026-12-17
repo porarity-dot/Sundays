@@ -10,6 +10,7 @@
  * 4. Copy the Web app URL (ends with /exec) into SHEET_API_URL in index.html.
  *
  * "Orders" tab  = today's round (what the website shows; cleared by the reset button with the PIN).
+ *                 Sweet Combo rows are a pre-order list: the reset button keeps them.
  * "บันทึกการขาย" = permanent sales log. Every cup ordered on the website is also written there
  *                 (columns A-H; price/cost/profit come from the sheet's own formulas), so the
  *                 daily summary and analysis tabs update automatically. Reset does NOT touch it.
@@ -70,6 +71,10 @@ function listOrders_() {
       price: Number(r[6]) || 0,
       pay: String(r[8] || '')
     }));
+}
+
+function isCombo_(menuName) {
+  return /^Sweet Combo/.test(String(menuName || ''));
 }
 
 function json_(obj) {
@@ -139,7 +144,7 @@ function doPost(e) {
 
     if (body.action === 'add') {
       const records = (body.records || []).slice(0, 20);
-      const existing = listOrders_().length;
+      const existing = listOrders_().filter(o => !isCombo_(o.menuName)).length;
       const rows = records.map((r, i) => {
         const createdAt = Number(r.createdAt) || Date.now();
         const salesRow = addSale_(sales, r, existing + i + 1, Utilities.formatDate(new Date(createdAt), TZ, 'yyyy-MM-dd'));
@@ -178,8 +183,14 @@ function doPost(e) {
       }
     } else if (body.action === 'reset') {
       if (String(body.pin) !== RESET_PIN) return json_({ ok: false, error: 'wrong pin' });
-      // start a new round: clears today's list only; the sales log keeps everything
-      if (sh.getLastRow() > 1) sh.deleteRows(2, sh.getLastRow() - 1);
+      // start a new round: clears today's drink list only; Sweet Combo pre-orders and the sales log stay
+      const n = sh.getLastRow() - 1;
+      if (n > 0) {
+        const keep = sh.getRange(2, 1, n, HEADERS.length).getValues().filter(r => r[0] !== '' && isCombo_(r[4]));
+        sh.getRange(2, 1, n, HEADERS.length).clearContent();
+        if (keep.length) sh.getRange(2, 1, keep.length, HEADERS.length).setValues(keep);
+        if (n > keep.length) sh.deleteRows(keep.length + 2, n - keep.length);
+      }
     } else {
       return json_({ ok: false, error: 'unknown action' });
     }

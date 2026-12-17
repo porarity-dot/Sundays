@@ -359,6 +359,17 @@
           <p id="liffStatus" class="hidden text-[10px] text-espresso-600/70 text-center font-mono break-all"></p>
         </div>
       </div>
+
+      <!-- SWEET COMBO PRE-ORDER LIST (kept when the drink queue is reset) -->
+      <div id="comboOrdersCard" class="bg-white rounded-3xl border border-latte-300 shadow-xs overflow-hidden">
+        <div class="px-4 py-3.5 bg-[#FFF4D6] border-b border-[#EBC46A]/60 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-[15px] font-bold text-espresso-800 flex items-center gap-1.5">🍌 คนสั่ง Sweet Combo <span id="comboOrderSummary" class="text-[12px] font-semibold rounded-full px-2.5 py-0.5 bg-white border border-[#EBC46A] text-rose-600">0 ชุด</span></h2>
+            <p class="text-[11px] text-espresso-600 font-body mt-0.5">Pre-order ส่ง 24 ธ.ค. &bull; รีเซ็ตรอบใหม่แล้วรายการนี้ไม่หาย</p>
+          </div>
+        </div>
+        <div id="comboOrdersList" class="p-3 space-y-2 max-h-[26rem] overflow-y-auto bg-latte-50/60"></div>
+      </div>
     </section>
   </div>
 
@@ -683,14 +694,20 @@
       { id: 'sweet_combo', name: 'Sweet Combo', category: 'เมนูพิเศษ', price: 79, combo: true, limited: true, soldOut: false,
         desc: 'เครื่องดื่ม 1 แก้ว + เค้กกล้วยหอม 1 ถาด' }
     ];
-    // Sweet Combo: only COMBO_LIMIT sets per order round (counted from today's order list, which resets each day)
+    // Sweet Combo: only COMBO_LIMIT sets per day (Bangkok date). Combo orders are a pre-order list that
+    // the "รีเซ็ตรอบใหม่" button keeps; only the drink queue is cleared.
     const COMBO_LIMIT = 10;
     // drinks that can go in the Sweet Combo (79฿; COMBO_EXTRA adds to it; oat milk still +10฿)
     const COMBO_DRINKS = ['americano', 'esyen', 'latte', 'green_tea', 'thai_tea', 'lychee_tea', 'peach_tea', 'cream_soda', 'coco', 'matcha', 'matcha_latte'];
     const COMBO_EXTRA = { matcha: 20, matcha_latte: 20 };
     const isCombo = (o) => /^Sweet Combo/.test(String(o.menuName || ''));
+    const bkkDay = (t) => new Date((Number(t) || Date.now()) + 7 * 3600e3).toISOString().slice(0, 10);
+    const isTodayCombo = (o) => isCombo(o) && bkkDay(o.createdAt) === bkkDay(Date.now());
+    const drinkOrders = () => state.orders.filter((o) => !isCombo(o));
+    // what goes in the LINE text: the drink queue + combos ordered today (older pre-orders stay only in the combo list)
+    const roundOrders = (list) => (list || []).filter((o) => !isCombo(o) || isTodayCombo(o));
     function comboLeft() {
-      const used = state.orders.filter(isCombo).length + (state.cart || []).filter(isCombo).length;
+      const used = state.orders.filter(isTodayCombo).length + (state.cart || []).filter(isCombo).length;
       return Math.max(0, COMBO_LIMIT - used);
     }
     const COMBO_DEFAULT = 'americano';
@@ -1548,6 +1565,7 @@ ${g}</svg>`;
     }
 
     function buildExactLineMessage(ordersArray = state.orders) {
+      ordersArray = roundOrders(ordersArray);
       // a link the shop typed into the link box wins; otherwise the LINE (LIFF) link
       const typed = (state.webLink || '').trim();
       const link = typed && typed !== getDefaultUrl() && !/porarity-dot\.github\.io/i.test(typed) ? typed : LINE_ORDER_LINK;
@@ -1584,13 +1602,55 @@ ${g}</svg>`;
       if (modalBox) modalBox.textContent = buildExactLineMessage(ordersWithCart());
     }
 
+    // Sweet Combo pre-order list: every combo still in the Sheet, oldest first (reset doesn't clear it)
+    function renderComboOrders() {
+      const card = document.getElementById('comboOrdersCard');
+      if (!card) return;
+      const list = state.orders.filter(isCombo);
+      const combo = MENU_ITEMS.find((m) => m.combo);
+      card.classList.toggle('hidden', !list.length && !(combo && combo.limited && !combo.soldOut));
+      document.getElementById('comboOrderSummary').textContent = `${list.length} ชุด`;
+      const el = document.getElementById('comboOrdersList');
+      if (!list.length) {
+        el.innerHTML = `<div class="text-center py-5 bg-latte-50 rounded-2xl border border-dashed border-latte-300">
+            <p class="text-xs font-bold text-espresso-800">ยังไม่มีคนสั่ง Sweet Combo</p></div>`;
+        return;
+      }
+      const day = (t) => { const d = new Date((Number(t) || Date.now()) + 7 * 3600e3); return `${d.getUTCDate()}/${d.getUTCMonth() + 1}`; };
+      el.innerHTML = list.map((item, idx) => {
+        const nm = (item.customerName || '').trim();
+        const drink = String(item.menuName || '').replace(/^Sweet Combo\s*/, '').replace(/^\((.*)\)$/, '$1');
+        return `
+            <div class="relative flex items-center gap-3 rounded-2xl border px-3 py-2.5 bg-white border-latte-200">
+              <div class="shrink-0 w-7 text-center"><span class="font-sans text-[16px] font-bold text-espresso-600/70 tabular-nums">${idx + 1}</span></div>
+              <div class="min-w-0 flex-1">
+                <p class="text-[14px] font-bold text-espresso-800 leading-tight truncate">${escapeHtml(nm)}${item.pending ? ' <span class="text-[10px] font-medium text-rose-600 animate-pulse">กำลังบันทึก…</span>' : ''}</p>
+                <p class="text-[11.5px] text-espresso-600 font-body leading-snug line-clamp-2">${escapeHtml(drink)}${item.details ? ' · ' + escapeHtml(item.details) : ''}</p>
+              </div>
+              <span class="shrink-0 flex flex-col items-end gap-0.5"><span class="font-sans text-[15px] font-bold text-rose-600 tabular-nums">฿${item.price}</span><span class="text-[10px] text-espresso-600/70 font-body">สั่ง ${day(item.createdAt)}</span></span>
+              <button
+                type="button"
+                onclick="confirmDeleteItem('${item.id}', '${escapeHtml(item.customerName)} - Sweet Combo')"
+                title="ลบรายการนี้"
+                class="p-1 rounded-lg text-espresso-600/40 hover:text-red-600 hover:bg-red-50 transition shrink-0"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+              </button>
+            </div>`;
+      }).join('');
+    }
+
     function renderOrdersAndPreview() {
       // refresh the special-menu card when the number of combos left changes
       { const left = comboLeft(); if (state.lastComboLeft !== undefined && state.lastComboLeft !== left) renderMenuGrid(); state.lastComboLeft = left; }
+      renderComboOrders();
+      const queue = drinkOrders();
       const uniqueNames = new Set(
-        state.orders.map((o) => (o.customerName || '').trim()).filter(Boolean)
+        queue.map((o) => (o.customerName || '').trim()).filter(Boolean)
       );
-      const totalCups = state.orders.length;
+      const totalCups = queue.length;
 
       document.getElementById('headerCupCount').textContent = totalCups;
       const bar = document.getElementById('barCupCount'); if (bar) bar.textContent = totalCups;
@@ -1612,7 +1672,7 @@ ${g}</svg>`;
           'bg-gradient-to-r from-[#F1F1F4] to-white border-[#C9C9D2]',
           'bg-gradient-to-r from-[#F8E6DA] to-white border-[#D9A27E]'
         ];
-        listEl.innerHTML = state.orders.map((item, idx) => {
+        listEl.innerHTML = queue.map((item, idx) => {
           const nm = (item.customerName || '').trim();
           const top = idx < 3;
           return `
@@ -1706,25 +1766,47 @@ ${g}</svg>`;
     };
 
     window.openResetDialog = function () {
-      if (state.orders.length === 0) {
+      const drinks = drinkOrders().filter((o) => !o.pending);
+      if (drinks.length === 0) {
         showToast('ยังไม่มีรายการในคิวครับ');
         return;
       }
       openConfirm(
         'รีเซ็ตรอบใหม่?',
-        `ต้องการล้างรายการสั่งซื้อทั้งหมด (${state.orders.length} แก้ว) เพื่อเริ่มรอบใหม่ใช่หรือไม่?`,
+        `ต้องการล้างคิวเครื่องดื่ม (${drinks.length} แก้ว) เพื่อเริ่มรอบใหม่ใช่หรือไม่? รายการ Sweet Combo จะยังอยู่`,
         async (pin) => {
+          const combos = state.orders.filter((o) => isCombo(o) && !o.pending);
           try {
             if (state.sheetOk) {
-              await sheetCall({ action: 'reset', pin });
+              let list = await sheetCall({ action: 'reset', pin });
+              // an older Apps Script clears every row: put the Sweet Combo pre-orders back
+              // (combos are not in the sales log, so adding them again doesn't count them twice)
+              const lost = combos.filter((c) => !list.some((o) => sameOrder(o, c)));
+              if (lost.length) {
+                const records = lost.map((c) => ({ customerName: c.customerName, menuName: c.menuName, details: c.details,
+                  price: c.price, createdAt: c.createdAt, pay: c.pay || '', menuId: 'sweet_combo' }));
+                const batch = records.map((r, i) => ({ id: `pending_keep_${Date.now()}_${i}`, pending: true, ...r }));
+                state.pending.push(...batch);
+                applySheetOrders(list);
+                const ok = await saveToSheetInBackground(records, batch);
+                if (!ok) {
+                  try { localStorage.setItem('sundays_combo_backup', JSON.stringify(lost)); } catch (_) {}
+                  showToast('รีเซ็ตแล้ว แต่ใส่รายการ Sweet Combo กลับไม่สำเร็จ');
+                  return;
+                }
+              } else {
+                applySheetOrders(list);
+              }
             } else if (state.firebaseOk && state.db && state.user) {
               const colRef = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'sunday_coffee_orders');
               const snap = await getDocs(colRef);
               const tasks = [];
-              snap.forEach((d) => tasks.push(deleteDoc(d.ref)));
+              snap.forEach((d) => { if (!isCombo(d.data())) tasks.push(deleteDoc(d.ref)); });
               await Promise.all(tasks);
+              state.orders = combos;
+            } else {
+              state.orders = combos;
             }
-            state.orders = [];
             saveOrdersCache();
             renderOrdersAndPreview();
             showToast('รีเซ็ตรอบใหม่เรียบร้อยแล้ว');
