@@ -74,7 +74,7 @@ function listOrders_() {
 }
 
 function isCombo_(menuName) {
-  return /^Sweet Combo/.test(String(menuName || ''));
+  return /^\s*Sweet\s+Combo\b/i.test(String(menuName || ''));
 }
 
 function json_(obj) {
@@ -131,7 +131,7 @@ function removeSale_(sales, row, customerName) {
 }
 
 function doGet() {
-  return json_({ ok: true, orders: listOrders_() });
+  return json_({ ok: true, comboLimit: 10, orders: listOrders_() });
 }
 
 function doPost(e) {
@@ -143,11 +143,20 @@ function doPost(e) {
     const sales = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SALES_SHEET);
 
     if (body.action === 'add') {
-      const records = (body.records || []).slice(0, 20);
-      const existing = listOrders_().filter(o => !isCombo_(o.menuName)).length;
+      const orders = listOrders_();
+      const records = (body.records || []).filter(r => !orders.some(o =>
+        o.createdAt === Number(r.createdAt) && o.customerName === clean_(r.customerName, 60)
+        && isCombo_(o.menuName) === isCombo_(r.menuName)));
+      const used = orders.filter(o => isCombo_(o.menuName)).length;
+      const requested = records.filter(r => isCombo_(clean_(r.menuName, 60))).length;
+      if (requested && Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd') > '2026-12-24')
+        return json_({ok:false, error:'COMBO_CLOSED', orders});
+      if (requested && used + requested > 10)
+        return json_({ok:false, error:'COMBO_FULL', orders});
+      let queueNo = orders.length - used;
       const rows = records.map((r, i) => {
         const createdAt = Number(r.createdAt) || Date.now();
-        const salesRow = addSale_(sales, r, existing + i + 1, Utilities.formatDate(new Date(createdAt), TZ, 'yyyy-MM-dd'));
+        const salesRow = isCombo_(r.menuName) ? 0 : addSale_(sales, r, ++queueNo, Utilities.formatDate(new Date(createdAt), TZ, 'yyyy-MM-dd'));
         return [
           Utilities.getUuid(),
           createdAt,
@@ -173,7 +182,7 @@ function doPost(e) {
     } else if (body.action === 'pay') {
       // set the payment status of the given cups (matched by createdAt + customer name)
       if (PAY_STATUS.indexOf(body.pay) < 0) return json_({ ok: false, error: 'bad pay status' });
-      const keys = (body.keys || []).slice(0, 20);
+      const keys = (body.keys || []);
       const n = sh.getLastRow() - 1;
       const data = n > 0 ? sh.getRange(2, 1, n, HEADERS.length).getValues() : [];
       for (let i = 0; i < data.length; i++) {
@@ -183,13 +192,11 @@ function doPost(e) {
       }
     } else if (body.action === 'reset') {
       if (String(body.pin) !== RESET_PIN) return json_({ ok: false, error: 'wrong pin' });
-      // start a new round: clears today's drink list only; Sweet Combo pre-orders and the sales log stay
       const n = sh.getLastRow() - 1;
-      if (n > 0) {
-        const keep = sh.getRange(2, 1, n, HEADERS.length).getValues().filter(r => r[0] !== '' && isCombo_(r[4]));
-        sh.getRange(2, 1, n, HEADERS.length).clearContent();
-        if (keep.length) sh.getRange(2, 1, keep.length, HEADERS.length).setValues(keep);
-        if (n > keep.length) sh.deleteRows(keep.length + 2, n - keep.length);
+      const ids = Array.isArray(body.drinkIds) ? new Set(body.drinkIds) : null;
+      const rows = n > 0 ? sh.getRange(2, 1, n, HEADERS.length).getValues() : [];
+      for (let i = n - 1; i >= 0; i--) {
+        if (!isCombo_(rows[i][4]) && (!ids || ids.has(String(rows[i][0])))) sh.deleteRow(i + 2);
       }
     } else {
       return json_({ ok: false, error: 'unknown action' });
@@ -198,6 +205,6 @@ function doPost(e) {
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   } finally {
-    lock.releaseLock();
+    try { SpreadsheetApp.flush(); } finally { lock.releaseLock(); }
   }
 }
