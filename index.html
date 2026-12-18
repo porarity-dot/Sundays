@@ -306,7 +306,7 @@
           </div>
           <button
             type="button"
-            onclick="openResetDialog()"
+            id="resetRoundBtn" onclick="openResetDialog()"
             class="relative z-[1] text-[11px] font-medium bg-white/15 hover:bg-white/25 text-white/90 border border-white/30 backdrop-blur-sm px-2.5 py-1.5 rounded-xl transition shrink-0 active:scale-95"
           >
             รีเซ็ตรอบใหม่
@@ -563,9 +563,9 @@
             <svg width="38" height="38" viewBox="0 0 24 24" fill="none"><path class="sd-draw" d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
         </div>
-        <p class="lr-hero sd-rise mt-5 text-[11px] tracking-[0.32em] text-[#278A50] font-semibold" style="animation-delay:.15s">ORDER CONFIRMED</p>
-        <h2 id="lrTitle" class="sd-rise sd-gradtext mt-1.5 text-[26px] leading-tight font-bold" style="animation-delay:.25s">ส่งออเดอร์เรียบร้อยแล้ว</h2>
-        <p class="lr-hero sd-rise mt-2 text-[17px] text-espresso-700 font-medium" style="animation-delay:.35s">ขอบคุณครับ <span class="text-rose-500">♡</span></p>
+        <p class="lr-hero sd-rise mt-5 text-[11px] tracking-[0.32em] text-[#278A50] font-semibold" style="animation-delay:.15s">CHECKOUT</p>
+        <h2 id="lrTitle" class="sd-rise sd-gradtext mt-1.5 text-[26px] leading-tight font-bold" style="animation-delay:.25s">ยืนยันออเดอร์</h2>
+        <p class="lr-hero sd-rise mt-2 text-[17px] text-espresso-700 font-medium" style="animation-delay:.35s">เลือกวิธีจ่ายเพื่อบันทึกออเดอร์</p>
         <div class="lr-hero sd-rise mt-4 inline-flex items-center gap-2 bg-white border border-latte-200 rounded-full pl-1.5 pr-3.5 py-1.5 shadow-[0_6px_16px_-12px_rgba(120,60,50,.5)]" style="animation-delay:.45s">
           <span class="w-7 h-7 rounded-full bg-rose-50 grid place-items-center text-[14px]">☕</span>
           <span class="text-[13px] text-espresso-700"><span id="doneName" class="font-semibold text-espresso-800"></span> · <span id="doneCups"></span> แก้ว</span>
@@ -599,7 +599,7 @@
           </button>
           <p class="mt-2 text-[12.5px] text-espresso-600 font-body leading-snug">บันทึกรูปแล้วเปิดแอปธนาคาร เลือก <b class="text-espresso-800">สแกนจากรูปภาพ</b></p>
           <button type="button" id="paidBtn" onclick="confirmPaid()" class="disabled:opacity-70 mt-4 w-full bg-[#278A50] hover:bg-[#1F7442] text-white font-bold text-[18px] py-3.5 rounded-full shadow-lg shadow-[#278A50]/30 active:scale-[0.98] transition"><span>จ่ายแล้ว ✓</span></button>
-          <button type="button" onclick="choosePayLater(this)" class="mt-2.5 text-[13px] font-semibold text-espresso-600 underline underline-offset-4">ยังไม่สะดวก ขอจ่ายกับขุนทองแทน</button>
+          <button type="button" id="qrLaterBtn" onclick="choosePayLater(this)" class="mt-2.5 text-[13px] font-semibold text-espresso-600 underline underline-offset-4">ยังไม่สะดวก ขอจ่ายกับขุนทองแทน</button>
         </div>
         <p class="mt-5 font-serif text-[15px] font-semibold text-rose-600 leading-none">Sunday's</p>
         <p class="mt-1 text-[9px] tracking-[0.22em] text-[#A88E8A]">A LITTLE PAUSE, A LOVELY SIP</p>
@@ -694,21 +694,39 @@
       { id: 'sweet_combo', name: 'Sweet Combo', category: 'เมนูพิเศษ', price: 79, combo: true, limited: true, soldOut: false,
         desc: 'เครื่องดื่ม 1 แก้ว + เค้กกล้วยหอม 1 ถาด' }
     ];
-    // Sweet Combo: only COMBO_LIMIT sets per day (Bangkok date). Combo orders are a pre-order list that
-    // the "รีเซ็ตรอบใหม่" button keeps; only the drink queue is cleared.
+    // One quota for the entire pre-order campaign, inclusive of delivery day in Bangkok.
     const COMBO_LIMIT = 10;
+    const COMBO_DELIVERY_DAY = '2026-12-24';
     // drinks that can go in the Sweet Combo (79฿; COMBO_EXTRA adds to it; oat milk still +10฿)
     const COMBO_DRINKS = ['americano', 'esyen', 'latte', 'green_tea', 'thai_tea', 'lychee_tea', 'peach_tea', 'cream_soda', 'coco', 'matcha', 'matcha_latte'];
     const COMBO_EXTRA = { matcha: 20, matcha_latte: 20 };
-    const isCombo = (o) => /^Sweet Combo/.test(String(o.menuName || ''));
+    // Sheet list responses may contain the display name without menuId.
+    const isCombo = (o) => o.menuId === 'sweet_combo' || /^\s*Sweet\s+Combo\b/i.test(String(o.menuName || ''));
     const bkkDay = (t) => new Date((Number(t) || Date.now()) + 7 * 3600e3).toISOString().slice(0, 10);
     const isTodayCombo = (o) => isCombo(o) && bkkDay(o.createdAt) === bkkDay(Date.now());
     const drinkOrders = () => state.orders.filter((o) => !isCombo(o));
     // what goes in the LINE text: the drink queue + combos ordered today (older pre-orders stay only in the combo list)
     const roundOrders = (list) => (list || []).filter((o) => !isCombo(o) || isTodayCombo(o));
+    const comboClosed = () => bkkDay(Date.now()) > COMBO_DELIVERY_DAY;
+    const comboLoading = () => !!window.SHEET_API_URL && !state.sheetOk && !comboClosed();
+    function comboAvailable(orders) {
+      if (comboClosed()) return 0;
+      return Math.max(0, COMBO_LIMIT - orders.filter(isCombo).length);
+    }
+    // A cup moves from the basket into pending and then the Sheet. Count it only once.
+    function unsavedCart() {
+      return state.cart.filter((r) => !state.orders.some((o) => sameOrder(o, r)));
+    }
     function comboLeft() {
-      const used = state.orders.filter(isTodayCombo).length + (state.cart || []).filter(isCombo).length;
-      return Math.max(0, COMBO_LIMIT - used);
+      return Math.max(0, comboAvailable(state.orders) - unsavedCart().filter(isCombo).length);
+    }
+    function checkComboStock(orders, records) {
+      const count = records.filter(isCombo).length;
+      const left = comboAvailable(orders);
+      if (count <= left) return true;
+      state.stockError = comboClosed() ? 'ปิดรับพรีออเดอร์แล้ว' :
+        left ? `Sweet Combo เหลือ ${left} ชุด กรุณาปรับจำนวนในตะกร้า` : 'Sweet Combo เต็มแล้ว กรุณาลบออกจากตะกร้า';
+      return false;
     }
     const COMBO_DEFAULT = 'americano';
 
@@ -826,6 +844,8 @@ ${g}</svg>`;
       appId: 'default-app-id',
       firebaseOk: false,
       sheetOk: false,
+      resetting: false,
+      stockError: '',
       cart: [], // this customer's cups, saved only when they tap "เสร็จแล้ว"
       pending: [] // orders shown right away while they are still being saved to the Sheet
     };
@@ -1115,13 +1135,15 @@ ${g}</svg>`;
     function renderSpecialSection(items) {
       const cards = items.map((item, idx) => {
         const left = item.combo ? comboLeft() : null;
-        const out = item.soldOut || left === 0;
+        const loading = item.combo && comboLoading();
+        const out = loading || item.soldOut || left === 0;
+        const status = loading ? 'กำลังเช็กยอด…' : item.combo && comboClosed() ? 'ปิดรับแล้ว' : 'หมดแล้ว';
         return `
         <div ${out ? '' : `onclick="openCustomModal('${item.id}')"`} style="animation-delay:${idx * 60}ms"
           class="mu-fade mu-card relative bg-white rounded-2xl overflow-hidden border-2 border-rose-200 shadow-[0_10px_22px_-12px_rgba(179,38,46,.45)] ${out ? 'opacity-60 grayscale' : 'cursor-pointer active:scale-[0.98]'} flex">
           <div class="relative w-[46%] shrink-0 aspect-square bg-latte-100 overflow-hidden">
             <span class="ltd-badge">LIMITED</span>
-            ${out ? '<span class="absolute inset-0 grid place-items-center bg-white/50"><span class="px-3 py-1 rounded-full bg-espresso-800 text-white text-[13px] font-bold">หมดแล้ว</span></span>' : ''}
+            ${out ? '<span class="absolute inset-0 grid place-items-center bg-white/50"><span class="px-3 py-1 rounded-full bg-espresso-800 text-white text-[13px] font-bold">' + status + '</span></span>' : ''}
             <img src="${item.img}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />
           </div>
           <div class="p-3 flex-1 flex flex-col">
@@ -1129,7 +1151,7 @@ ${g}</svg>`;
             <p class="text-[12.5px] text-espresso-600 leading-snug mt-1">${escapeHtml(item.desc || '')}</p>
             <p class="text-[11.5px] text-espresso-600/80 leading-snug mt-1">มัทฉะ / มัทฉะลาเต้ +20฿</p>
             <p class="text-[12px] font-semibold text-fresh-700 leading-snug mt-1">🚚 พรีออเดอร์ ส่ง 24 ธ.ค.</p>
-            ${left !== null ? `<p class="mt-2 text-[12px] font-semibold ${left <= 3 ? 'text-rose-600' : 'text-espresso-700'}">${out ? 'หมดแล้วรอบนี้' : `🔥 เหลือ ${left}/${COMBO_LIMIT} ชุด`}</p>` : ''}
+            ${left !== null ? `<p class="mt-2 text-[12px] font-semibold ${left <= 3 ? 'text-rose-600' : 'text-espresso-700'}">${out ? status : `🔥 เหลือ ${left}/${COMBO_LIMIT} ชุด`}</p>` : ''}
             <div class="mt-auto pt-2 flex items-center justify-between">
               <span class="font-bold text-[20px] text-rose-600">฿${item.price}</span>
               <span class="w-9 h-9 rounded-full bg-rose-600 text-white grid place-items-center text-xl leading-none shadow-sm shadow-rose-600/40">+</span>
@@ -1141,7 +1163,7 @@ ${g}</svg>`;
         <section class="ltd-wrap rounded-3xl p-3 pt-3.5">
           <div class="flex items-center justify-between gap-2 mb-1">
             <h2 class="text-lg font-bold text-espresso-800">🍌 เมนูพิเศษ <span class="ltd-pill">Limited</span></h2>
-            <span class="text-[11px] font-semibold text-rose-600 whitespace-nowrap">แค่ ${COMBO_LIMIT} ชุดเท่านั้น</span>
+            <span class="text-[11px] font-semibold text-rose-600 whitespace-nowrap">รวมทั้งรอบ ${COMBO_LIMIT} ชุด</span>
           </div>
           <p class="text-[12px] text-espresso-600 mb-2.5">Sunday's × Butter Based ร้านกล้วยหอม</p>
           <div class="grid gap-2.5">${cards}</div>
@@ -1214,6 +1236,7 @@ ${g}</svg>`;
       const drink = MENU_ITEMS.find((m) => m.id === drinkId);
       if (!drink) return;
 
+      if (drink.combo && comboLoading()) { showToast('กำลังเช็กยอดพรีออเดอร์ กรุณารอสักครู่'); return; }
       if (drink.soldOut || (drink.combo && comboLeft() === 0)) { showToast('เมนูนี้หมดแล้วครับ'); return; }
       state.activeDrink = drink;
       applyAccent(drink.id);
@@ -1419,6 +1442,7 @@ ${g}</svg>`;
 
       // Not saved yet: the order is only saved + sent to LINE when the customer taps "เสร็จแล้ว"
       state.cart = (state.cart || []).concat(newRecords);
+      renderOrdersAndPreview();
       closeCustomModal();
       btn.disabled = false;
       const cartItems = state.cart.map((r, idx) => ({ id: `cart_${idx}`, ...r }));
@@ -1431,16 +1455,19 @@ ${g}</svg>`;
 
     // Save the cart (Sheet / Firebase / phone). Returns true when saved.
     async function commitCart() {
+      state.stockError = '';
       const newRecords = (state.cart || []).slice();
       if (!newRecords.length) return true;
       const now = Date.now();
       try {
-        if (window.SHEET_API_URL && (state.sheetOk || !state.firebaseOk)) {
+        if (window.SHEET_API_URL) {
           const batch = newRecords.map((r, idx) => ({ id: `pending_${now}_${idx}`, pending: true, ...r }));
           state.pending.push(...batch);
           applySheetOrders(state.orders.filter((o) => !o.pending));
           const ok = await saveToSheetInBackground(newRecords, batch);
           if (!ok) return false;
+        } else if (!checkComboStock(state.orders, newRecords)) {
+          return false;
         } else if (state.firebaseOk && state.db && state.user) {
           const colRef = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'sunday_coffee_orders');
           for (const rec of newRecords) await addDoc(colRef, rec);
@@ -1451,6 +1478,7 @@ ${g}</svg>`;
           renderOrdersAndPreview();
         }
         state.cart = [];
+        renderOrdersAndPreview();
         return true;
       } catch (err) {
         console.error('Order save error:', err);
@@ -1505,6 +1533,7 @@ ${g}</svg>`;
       const idx = state.cart.findIndex((r) => r.menuName === g.menuName && (r.details || '') === g.details && (Number(r.price) || 0) === g.price);
       if (idx < 0) return;
       state.cart.splice(idx, 1);
+      renderOrdersAndPreview();
       if (!state.cart.length) { closeSuccessModal(); showToast('ลบรายการแล้ว ตะกร้าว่าง เลือกเมนูใหม่ได้เลยครับ'); return; }
       const cartItems = state.cart.map((r, i) => ({ id: `cart_${i}`, ...r }));
       document.getElementById('modalLineMessageBox').textContent = buildExactLineMessage(state.orders.concat(cartItems));
@@ -1554,12 +1583,11 @@ ${g}</svg>`;
 
     // delivery notes: normal drinks ship tomorrow morning, Sweet Combo is a pre-order shipping 24 Dec
     const COMBO_DELIVERY_NOTE = 'Pre-order ส่ง 24 ธ.ค.';
-    function isComboOrder(item) { return item && (item.menuId === 'sweet_combo' || /^Sweet Combo\b/.test(String(item.menuName || ''))); }
     const LINE_ORDER_LINK = 'https://liff.line.me/2013022292-DKPrc4SS';
     function comboHeaderLines(ordersArray) {
       const combo = MENU_ITEMS.find((m) => m.combo);
       const comboOn = combo && combo.limited && !combo.soldOut && comboLeft() > 0;
-      const hasCombo = (ordersArray || []).some(isComboOrder);
+      const hasCombo = (ordersArray || []).some(isCombo);
       if (!combo || (!comboOn && !hasCombo)) return [];
       return [`🎄Sweet Combo ${combo.price} (เครื่องดื่ม+เค้กกล้วยหอม) ${COMBO_DELIVERY_NOTE}`];
     }
@@ -1583,7 +1611,7 @@ ${g}</svg>`;
 
       // one short line per cup, e.g. "2. จุ๊บแจง ลาเต้ กลาง 50% 45"
       const lines = ordersArray.map((item, idx) => {
-        const parts = [item.customerName, lineMenuName(item.menuName)].concat(lineDetails(item.details), [item.price], isComboOrder(item) ? [`(${COMBO_DELIVERY_NOTE})`] : []);
+        const parts = [item.customerName, lineMenuName(item.menuName)].concat(lineDetails(item.details), [item.price], isCombo(item) ? [`(${COMBO_DELIVERY_NOTE})`] : []);
         return `${idx + 1}. ${parts.filter((x) => x !== '' && x != null).join(' ')}`;
       });
 
@@ -1592,7 +1620,7 @@ ${g}</svg>`;
 
     // everyone's saved orders + this customer's basket (not saved until "เสร็จแล้ว")
     function ordersWithCart() {
-      return state.orders.concat((state.cart || []).map((r, idx) => ({ id: `cart_${idx}`, ...r })));
+      return state.orders.concat(unsavedCart().map((r, idx) => ({ id: `cart_${idx}`, ...r })));
     }
 
     function renderLinePreview() {
@@ -1609,8 +1637,9 @@ ${g}</svg>`;
       const list = state.orders.filter(isCombo);
       const combo = MENU_ITEMS.find((m) => m.combo);
       card.classList.toggle('hidden', !list.length && !(combo && combo.limited && !combo.soldOut));
-      document.getElementById('comboOrderSummary').textContent = `${list.length} ชุด`;
+      document.getElementById('comboOrderSummary').textContent = comboLoading() ? 'กำลังเช็กยอด…' : `${list.length} ชุด`;
       const el = document.getElementById('comboOrdersList');
+      if (comboLoading() && !list.length) { el.textContent = ''; return; }
       if (!list.length) {
         el.innerHTML = `<div class="text-center py-5 bg-latte-50 rounded-2xl border border-dashed border-latte-300">
             <p class="text-xs font-bold text-espresso-800">ยังไม่มีคนสั่ง Sweet Combo</p></div>`;
@@ -1644,7 +1673,9 @@ ${g}</svg>`;
 
     function renderOrdersAndPreview() {
       // refresh the special-menu card when the number of combos left changes
-      { const left = comboLeft(); if (state.lastComboLeft !== undefined && state.lastComboLeft !== left) renderMenuGrid(); state.lastComboLeft = left; }
+      const status = comboLoading() ? 'loading' : comboClosed() ? 'closed' : comboLeft();
+      if (state.lastComboStatus !== undefined && state.lastComboStatus !== status) renderMenuGrid();
+      state.lastComboStatus = status;
       renderComboOrders();
       const queue = drinkOrders();
       const uniqueNames = new Set(
@@ -1748,7 +1779,7 @@ ${g}</svg>`;
       }
       openConfirm('ลบรายการนี้?', `ต้องการลบ "${label}" ออกจากคิวใช่หรือไม่?`, async () => {
         try {
-          if (state.sheetOk && !String(id).startsWith('local_')) {
+          if (window.SHEET_API_URL && !String(id).startsWith('local_')) {
             applySheetOrders(await sheetCall({ action: 'delete', id }));
           } else if (state.firebaseOk && state.db && state.user && !String(id).startsWith('local_')) {
             await deleteDoc(doc(state.db, 'artifacts', state.appId, 'public', 'data', 'sunday_coffee_orders', id));
@@ -1765,7 +1796,35 @@ ${g}</svg>`;
       });
     };
 
+    // The Sheet's "delete" cancels a sale. Only "reset" preserves the sales log.
+    async function resetSheetDrinks(drinks, pin, button) {
+      button.textContent = 'กำลังล้างคิว…';
+      const before = await sheetCall();
+      applySheetOrders(before);
+      const current = before.filter((o) => !isCombo(o));
+      if (current.length !== drinks.length || current.some((o) => !drinks.some((d) => d.id === o.id))) {
+        throw new Error('Queue changed before reset');
+      }
+      const combos = before.filter(isCombo);
+      const list = await sheetCall({ action: 'reset', pin, drinkIds: drinks.map((d) => d.id) });
+      // Older deployments may clear pre-orders too. Recheck before restoring missing rows.
+      const lost = combos.filter((c) => !list.some((o) => sameOrder(o, c)));
+      if (lost.length) {
+        const records = lost.map(({id, ...r}) => ({...r, menuId: 'sweet_combo'}));
+        const batch = records.map((r, i) => ({...r, id: 'pending_keep_' + i, pending: true}));
+        state.pending.push(...batch);
+        applySheetOrders(list);
+        if (!await saveToSheetInBackground(records, batch)) {
+          try { localStorage.setItem('sundays_combo_backup', JSON.stringify(lost)); } catch (_) {}
+          throw new Error('Pre-order recovery failed');
+        }
+      } else {
+        applySheetOrders(list);
+      }
+    }
+
     window.openResetDialog = function () {
+      if (state.resetting || state.pending.length) { showToast('กำลังอัปเดตคิว กรุณารอสักครู่'); return; }
       const drinks = drinkOrders().filter((o) => !o.pending);
       if (drinks.length === 0) {
         showToast('ยังไม่มีรายการในคิวครับ');
@@ -1775,44 +1834,35 @@ ${g}</svg>`;
         'รีเซ็ตรอบใหม่?',
         `ต้องการล้างคิวเครื่องดื่ม (${drinks.length} แก้ว) เพื่อเริ่มรอบใหม่ใช่หรือไม่? รายการ Sweet Combo จะยังอยู่`,
         async (pin) => {
-          const combos = state.orders.filter((o) => isCombo(o) && !o.pending);
+          if (state.resetting || state.pending.length) { showToast('กำลังอัปเดตคิว กรุณารอสักครู่'); return; }
+          state.resetting = true;
+          const button = document.getElementById('resetRoundBtn');
+          button.disabled = true;
           try {
-            if (state.sheetOk) {
-              let list = await sheetCall({ action: 'reset', pin });
-              // an older Apps Script clears every row: put the Sweet Combo pre-orders back
-              // (combos are not in the sales log, so adding them again doesn't count them twice)
-              const lost = combos.filter((c) => !list.some((o) => sameOrder(o, c)));
-              if (lost.length) {
-                const records = lost.map((c) => ({ customerName: c.customerName, menuName: c.menuName, details: c.details,
-                  price: c.price, createdAt: c.createdAt, pay: c.pay || '', menuId: 'sweet_combo' }));
-                const batch = records.map((r, i) => ({ id: `pending_keep_${Date.now()}_${i}`, pending: true, ...r }));
-                state.pending.push(...batch);
-                applySheetOrders(list);
-                const ok = await saveToSheetInBackground(records, batch);
-                if (!ok) {
-                  try { localStorage.setItem('sundays_combo_backup', JSON.stringify(lost)); } catch (_) {}
-                  showToast('รีเซ็ตแล้ว แต่ใส่รายการ Sweet Combo กลับไม่สำเร็จ');
-                  return;
-                }
-              } else {
-                applySheetOrders(list);
-              }
+            if (window.SHEET_API_URL) {
+              showToast('กำลังล้างคิวเครื่องดื่ม กรุณาอย่าปิดหน้านี้');
+              await resetSheetDrinks(drinks, pin, button);
             } else if (state.firebaseOk && state.db && state.user) {
               const colRef = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'sunday_coffee_orders');
               const snap = await getDocs(colRef);
               const tasks = [];
-              snap.forEach((d) => { if (!isCombo(d.data())) tasks.push(deleteDoc(d.ref)); });
+              snap.forEach((d) => {
+                if (!isCombo(d.data()) && drinks.some((o) => o.id === d.id)) tasks.push(deleteDoc(d.ref));
+              });
               await Promise.all(tasks);
-              state.orders = combos;
             } else {
-              state.orders = combos;
+              state.orders = state.orders.filter((o) => isCombo(o) || !drinks.includes(o));
+              saveOrdersCache();
+              renderOrdersAndPreview();
             }
-            saveOrdersCache();
-            renderOrdersAndPreview();
-            showToast('รีเซ็ตรอบใหม่เรียบร้อยแล้ว');
+            showToast('ล้างคิวเครื่องดื่มแล้ว เก็บรายการ Sweet Combo ไว้ครบ');
           } catch (err) {
             console.error(err);
-            showToast('รีเซ็ตไม่สำเร็จ กรุณาลองใหม่');
+            showToast('ล้างคิวไม่ครบ กรุณาตรวจรายการที่เหลือแล้วลองใหม่');
+          } finally {
+            button.disabled = false;
+            button.textContent = 'รีเซ็ตรอบใหม่';
+            state.resetting = false;
           }
         },
         { pin: true }
@@ -1829,32 +1879,57 @@ ${g}</svg>`;
         ? await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
         : await fetch(url + (url.includes('?') ? '&' : '?') + 'action=list&t=' + Date.now());
       const data = await res.json();
+      if (!data.ok && body?.action === 'add' && ['COMBO_FULL', 'COMBO_CLOSED'].includes(data.error)) {
+        const error = new Error(data.error);
+        error.stockRejected = true;
+        error.orders = data.orders;
+        throw error;
+      }
       if (!data.ok) throw new Error(data.error || 'Sheet error');
-      return data.orders || [];
+      if (!Array.isArray(data.orders)) throw new Error('Missing Sheet order list');
+      return data.orders;
     }
 
-    const sameOrder = (a, b) => Number(a.createdAt) === Number(b.createdAt) && String(a.customerName).trim() === String(b.customerName).trim();
+    const sameOrder = (a, b) => Number(a.createdAt) === Number(b.createdAt)
+      && String(a.customerName).trim() === String(b.customerName).trim() && isCombo(a) === isCombo(b);
 
     async function saveToSheetInBackground(records, batch) {
       const delays = [0, 2000, 5000, 10000];
       for (let attempt = 0; attempt < delays.length; attempt++) {
         if (delays[attempt]) await new Promise((r) => setTimeout(r, delays[attempt]));
         try {
-          if (attempt > 0) {
-            // a previous try may have been saved even though the reply was lost: don't add it twice
+          let missing = records;
+          if (attempt > 0 || records.some(isCombo)) {
+            // Recheck before checkout and every retry, including partial writes.
             const current = await sheetCall();
-            if (records.every((rec) => current.some((o) => sameOrder(o, rec)))) {
+            missing = records.filter((rec) => !current.some((o) => sameOrder(o, rec)));
+            if (!checkComboStock(current, missing)) {
+              state.pending = state.pending.filter((p) => !batch.includes(p));
+              applySheetOrders(current);
+              return false;
+            }
+            if (!missing.length) {
               state.pending = state.pending.filter((p) => !batch.includes(p));
               applySheetOrders(current);
               return true;
             }
           }
-          const list = await sheetCall({ action: 'add', records });
+          const list = await sheetCall({ action: 'add', records: missing });
+          if (records.some(isCombo) && !records.every((rec) => list.some((o) => sameOrder(o, rec)))) {
+            throw new Error('Order not confirmed by Sheet');
+          }
           state.pending = state.pending.filter((p) => !batch.includes(p));
           applySheetOrders(list);
           if (!state.sheetOk) initSheetSafely();
           return true;
         } catch (err) {
+          if (err.stockRejected) {
+            state.pending = state.pending.filter((p) => !batch.includes(p));
+            applySheetOrders(Array.isArray(err.orders) ? err.orders : state.orders.filter((o) => !o.pending));
+            state.stockError = err.message === 'COMBO_CLOSED' ? 'ปิดรับพรีออเดอร์แล้ว' :
+              `Sweet Combo เหลือ ${comboAvailable(state.orders)} ชุด กรุณาแก้ไขตะกร้า`;
+            return false;
+          }
           console.warn('Saving order failed, attempt ' + (attempt + 1), err);
         }
       }
@@ -1867,7 +1942,15 @@ ${g}</svg>`;
       if (state.pending.length || (state.cart && state.cart.length)) { e.preventDefault(); e.returnValue = ''; }
     });
 
+    let sheetRevision = 0;
+    async function refreshSheetOrders() {
+      const revision = sheetRevision;
+      const list = await sheetCall();
+      // A poll started before a save/reset must not overwrite a newer result.
+      if (revision === sheetRevision) applySheetOrders(list);
+    }
     function applySheetOrders(list) {
+      sheetRevision++;
       // keep orders that are still being saved, unless the Sheet already has them
       list = list.concat(state.pending.filter((p) => !list.some((o) => sameOrder(o, p))));
       list.sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
@@ -1879,13 +1962,14 @@ ${g}</svg>`;
     async function initSheetSafely(attempt = 0) {
       if (!window.SHEET_API_URL || state.sheetOk) return state.sheetOk;
       try {
-        applySheetOrders(await sheetCall());
+        await refreshSheetOrders();
         if (state.sheetOk) return true;
         state.sheetOk = true;
+        renderOrdersAndPreview();
         document.getElementById('syncText').textContent = 'เปิดรับออเดอร์'; document.getElementById('syncDot').className = 'relative w-2 h-2 rounded-full bg-fresh-600'; document.getElementById('syncDot').previousElementSibling.classList.remove('hidden');
         const poll = async () => {
-          if (document.hidden) return;
-          try { applySheetOrders(await sheetCall()); } catch (e) { console.warn('Sheet poll failed', e); }
+          if (document.hidden || state.resetting || state.pending.length) return;
+          try { await refreshSheetOrders(); } catch (e) { console.warn('Sheet poll failed', e); }
         };
         setInterval(poll, 8000);
         document.addEventListener('visibilitychange', poll);
@@ -2138,6 +2222,7 @@ ${g}</svg>`;
       const el = document.getElementById('lineReminder');
       const qrStep = step === 'qr';
       el.querySelectorAll('.lr-hero').forEach((n) => n.classList.toggle('hidden', qrStep));
+      document.getElementById('lrTitle').textContent = qrStep ? 'บันทึกออเดอร์แล้ว' : 'ยืนยันออเดอร์';
       document.getElementById('payChoose').classList.toggle('hidden', qrStep);
       const q = document.getElementById('payQR');
       q.classList.toggle('hidden', !qrStep); q.classList.toggle('flex', qrStep);
@@ -2168,15 +2253,40 @@ ${g}</svg>`;
       el.classList.remove('flex');
     };
 
-    // "จ่ายเลย": show the QR, and save the order right away (status รอโอน) so it is not lost
-    // if the phone closes this page while the customer is in the bank app
-    window.choosePayNow = function () {
-      try { document.getElementById('payQrImg').src = qrDataUrl(promptPayPayload(state.myTotal)); }
-      catch (e) { console.warn('QR failed', e); }
-      setPayStep('qr');
-      if ((state.cart || []).length && !state.preSave) {
+    function showCheckoutError() {
+      if (state.stockError) {
+        closeLineReminder();
+        const cart = document.getElementById('successCopyModal');
+        cart.classList.remove('hidden');
+        cart.classList.add('flex');
+        renderMyOrderSummary(state.customerName, state.cart);
+      }
+      showToast(state.stockError || 'ยังยืนยันออเดอร์ไม่ได้ กรุณาลองอีกครั้ง');
+    }
+
+    // Show the QR only after the order is accepted, so an unavailable set cannot be paid for.
+    window.choosePayNow = async function () {
+      if (state.preSave || !state.cart.length) return;
+      const nowBtn = document.getElementById('payNowBtn');
+      const laterBtn = document.getElementById('payLaterBtn');
+      const label = nowBtn.querySelector('[data-label]');
+      const oldLabel = label.textContent;
+      nowBtn.disabled = laterBtn.disabled = true;
+      label.textContent = 'กำลังบันทึกออเดอร์…';
+      try {
+        const qr = qrDataUrl(promptPayPayload(state.myTotal));
         state.cart.forEach((r) => { r.pay = 'รอโอน'; });
-        state.preSave = commitCart().finally(() => { state.preSave = null; });
+        state.preSave = commitCart();
+        if (!(await state.preSave)) { showCheckoutError(); return; }
+        document.getElementById('payQrImg').src = qr;
+        setPayStep('qr');
+      } catch (e) {
+        console.warn('QR failed', e);
+        showToast('สร้าง QR ไม่สำเร็จ กรุณาลองอีกครั้ง');
+      } finally {
+        state.preSave = null;
+        label.textContent = oldLabel;
+        nowBtn.disabled = laterBtn.disabled = false;
       }
     };
     window.confirmPaid = function () { finishOrderFlow('จ่ายแล้ว', document.getElementById('paidBtn')); };
@@ -2185,7 +2295,7 @@ ${g}</svg>`;
     // change the payment status of cups already in the Sheet
     async function setPayStatus(recs, pay) {
       if (!recs.length) return true;
-      if (window.SHEET_API_URL && state.sheetOk) {
+      if (window.SHEET_API_URL) {
         const keys = recs.map((r) => ({ createdAt: r.createdAt, customerName: r.customerName }));
         for (let attempt = 0; attempt < 3; attempt++) {
           try { applySheetOrders(await sheetCall({ action: 'pay', pay, keys })); return true; }
@@ -2208,7 +2318,7 @@ ${g}</svg>`;
     async function finishOrderFlow(pay, btn) {
       const label = btn ? (btn.querySelector('[data-label]') || btn.querySelector('span') || btn) : null;
       const oldLabel = label ? label.textContent : '';
-      const setBusy = (t) => { document.querySelectorAll('#payNowBtn,#payLaterBtn,#paidBtn').forEach((b) => { b.disabled = !!t; }); if (label && t) label.textContent = t; };
+      const setBusy = (t) => { document.querySelectorAll('#payNowBtn,#payLaterBtn,#paidBtn,#qrLaterBtn').forEach((b) => { b.disabled = !!t; }); if (label && t) label.textContent = t; };
       setBusy('กำลังบันทึกออเดอร์…');
       const mine = (state.myRecs || []).slice();
       if (state.preSave) await state.preSave;
@@ -2223,7 +2333,7 @@ ${g}</svg>`;
       }
       if (!saved) {
         setBusy(''); if (label) label.textContent = oldLabel;
-        showToast('บันทึกออเดอร์ไม่สำเร็จ (เน็ตหลุด) กดอีกครั้งนะครับ');
+        showCheckoutError();
         return;
       }
       const text = buildExactLineMessage(ordersWithMine(mine, pay));
@@ -2325,7 +2435,7 @@ ${g}</svg>`;
     // AD POP-UP (Sweet Combo). Set AD_POPUP=false to turn it off.
     const AD_POPUP = true;
     function openAd() {
-      if (!AD_POPUP) return;
+      if (!AD_POPUP || comboLeft() === 0) return;
       try { if (localStorage.getItem('sundays_ad_hide') === new Date().toDateString()) return; } catch (_) {}
       const el = document.getElementById('adPopup');
       el.classList.remove('hidden'); el.classList.add('flex');
@@ -2344,7 +2454,8 @@ ${g}</svg>`;
       renderCategories();
       renderMenuGrid();
       renderOrdersAndPreview();
-      initSheetSafely().then((ok) => { if (!ok) initFirebaseSafely(); });
+      if (window.SHEET_API_URL) initSheetSafely();
+      else initFirebaseSafely();
       initLiff();
       setTimeout(openAd, 350);
     });
