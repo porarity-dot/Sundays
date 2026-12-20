@@ -1598,15 +1598,22 @@ ${g}</svg>`;
       const typed = (state.webLink || '').trim();
       const link = typed && typed !== getDefaultUrl() && !/porarity-dot\.github\.io/i.test(typed) ? typed : LINE_ORDER_LINK;
       const header = [
-        `ออร์เดอร์ Sunday's`,
-        `ชากาแฟ เริ่มต้น 40 บาท`,
-        `นมสดนมโอ๊ด`,
-        `ดูเมนูพร้อมสั่งได้ที่ ${link}`,
+        `☕ออเดอร์ Sunday's`,
+        `กาแฟ 40 / กาแฟนม 45`,
+        `ชาเขียว,ชาไทย 40`,
+        `มัฉชะ 55 / มัฉชะลาเต้ 60`,
+        `โกโก้ 40`,
+        `ครีมโซดา 35`,
+        `🚚พร้อมส่งเช้าพรุ่งนี้ค้าบบ`,
+        `ระดับความหวาน : หวาน 0% / 25% / 50% / 100%`,
+        `กาแฟคั่ว : กลาง/เข้ม`,
+        `นม: นมสด/นมโอ๊ด`,
+        `👉 ไม่ต้องเสียเวลาพิมพ์! กดลิงก์นี้ เลือกเมนู แล้วระบบพิมพ์ออเดอร์ให้อัตโนมัติ ${link}`,
         ...comboHeaderLines(ordersArray)
       ].join('\n');
 
       if (!ordersArray || ordersArray.length === 0) {
-        return `${header}\n1. `;
+        return `${header}\n1.`;
       }
 
       // one short line per cup, e.g. "2. จุ๊บแจง ลาเต้ กลาง 50% 45"
