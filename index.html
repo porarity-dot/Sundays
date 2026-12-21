@@ -726,7 +726,7 @@
     const COMBO_DELIVERY_DAY = '2026-12-24';
     // drinks that can go in the Sweet Combo (79฿; COMBO_EXTRA adds to it; oat milk still +10฿)
     const COMBO_DRINKS = ['banana_cake', ...MENU_ITEMS.filter(m => !m.food && !m.combo && !m.soldOut).map(m => m.id)];
-    const COMBO_EXTRA = { latte: 20, matcha: 20, matcha_latte: 20, matcha_coconut: 20 };
+    const COMBO_EXTRA = { matcha: 20, matcha_latte: 20, matcha_coconut: 20 };
     // Sheet list responses may contain the display name without menuId.
     const isCombo = (o) => o.menuId === 'banana_cake' || o.menuId === 'sweet_combo' || /^\s*Sweet\s+Combo\b/i.test(String(o.menuName || ''));
     const bkkDay = (t) => new Date((Number(t) || Date.now()) + 7 * 3600e3).toISOString().slice(0, 10);
