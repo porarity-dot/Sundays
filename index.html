@@ -447,12 +447,12 @@
 
         <!-- Sweet Combo: pick the drink -->
         <div id="comboBlock" class="hidden">
-          <div class="flex items-baseline justify-between mb-2"><span class="text-[17px] font-semibold text-espresso-800">เลือกกาแฟในคอมโบ</span><span class="text-[13px] text-espresso-600/70">+ เค้กกล้วยหอม 1 ถาด</span></div>
+          <div class="flex items-baseline justify-between mb-2"><span class="text-[17px] font-semibold text-espresso-800">เลือกกาแฟ หรือไม่รับกาแฟ</span><span class="text-[13px] text-espresso-600/70">+ เค้กกล้วยหอม 1 ถาด</span></div>
           <div id="comboGroup" class="grid grid-cols-5 gap-1.5 pt-1"></div>
         </div>
         <!-- Banana cake: no options -->
         <div id="cakeNote" class="hidden rounded-2xl bg-[color:var(--acc-soft)] p-3 text-[14px] text-espresso-700 leading-relaxed">
-          🍌 เค้กกล้วยหอมเนยแท้จาก <b>Butter Based</b> ถาดละ 1 ชิ้น<br><span class="text-[12.5px] text-espresso-600">สั่งแยก 40 บาท หรือเลือกกาแฟพร้อมเค้ก 79 บาท</span>
+          🍌 เค้กกล้วยหอมเนยแท้จาก <b>Butter Based</b> ถาดละ 1 ชิ้น<br><span class="text-[12.5px] text-espresso-600">สั่งแยก 39 บาท หรือเลือกกาแฟพร้อมเค้ก 79 บาท</span>
         </div>
 
         <!-- Sweetness (lychee/peach tea: only หวานปกติ / ไม่ใส่น้ำเชื่อม) -->
@@ -717,7 +717,7 @@
       { id: 'coco', name: 'CoCo (โกโก้)', category: 'โกโก้ & โซดา', price: 40, hasRoast: false, hasMilk: true },
       // ===== เมนูพิเศษ LIMITED (Sunday's × Butter Based) =====
       // soldOut: true = แสดงป้าย "หมดแล้ว" และกดสั่งไม่ได้
-      { id: 'banana_cake', name: 'เค้กกล้วยหอม', category: 'เมนูพิเศษ', price: 40, food: true, limited: true, soldOut: false, hasRoast: false, hasMilk: false },
+      { id: 'banana_cake', name: 'เค้กกล้วยหอม', category: 'เมนูพิเศษ', price: 39, food: true, limited: true, soldOut: false, hasRoast: false, hasMilk: false },
       { id: 'sweet_combo', name: 'กาแฟ + เค้กกล้วยหอม', category: 'เมนูพิเศษ', price: 79, combo: true, limited: true, soldOut: false,
         desc: 'กาแฟ 1 แก้ว + เค้กกล้วยหอม 1 ถาด' }
     ];
@@ -725,7 +725,7 @@
     const COMBO_LIMIT = 10;
     const COMBO_DELIVERY_DAY = '2026-12-24';
     // drinks that can go in the Sweet Combo (79฿; COMBO_EXTRA adds to it; oat milk still +10฿)
-    const COMBO_DRINKS = ['americano', 'esyen', 'latte', 'americano_orange', 'americano_coconut'];
+    const COMBO_DRINKS = ['banana_cake', 'americano', 'esyen', 'latte', 'americano_orange', 'americano_coconut'];
     const COMBO_EXTRA = {};
     // Sheet list responses may contain the display name without menuId.
     const isCombo = (o) => o.menuId === 'banana_cake' || o.menuId === 'sweet_combo' || /^\s*Sweet\s+Combo\b/i.test(String(o.menuName || ''));
@@ -1171,7 +1171,7 @@ ${g}</svg>`;
         <div class="cake-layout">
           <div class="relative"><img src="images/banana-cake.webp?v=1" alt="เค้กกล้วยหอม Butter Based" class="cake-photo" width="760" height="1350" /></div>
           <div class="cake-options">
-            <button type="button" class="cake-choice" onclick="openCustomModal('banana_cake')" ${out?'disabled':''} aria-label="สั่งเค้กกล้วยหอม 40 บาท"><span>เค้กกล้วยหอม</span><span class="cake-price">40 <small>บาท</small></span></button>
+            <button type="button" class="cake-choice" onclick="openCustomModal('banana_cake')" ${out?'disabled':''} aria-label="สั่งเค้กกล้วยหอม 39 บาท"><span>เค้กกล้วยหอม</span><span class="cake-price">39 <small>บาท</small></span></button>
             <div style="border-top:1px solid #ebc5ad"></div>
             <p class="text-[13px] leading-tight font-semibold text-espresso-800">☕ สั่งเพิ่มพร้อมกาแฟ</p>
             <button type="button" class="cake-combo mu-shimmer" onclick="openCustomModal('sweet_combo')" ${out?'disabled':''} aria-label="สั่งกาแฟพร้อมเค้กกล้วยหอม 79 บาท"><span>เพียง <strong style="font-size:24px">79</strong> บาท</span></button>
@@ -1221,6 +1221,7 @@ ${g}</svg>`;
     }
     function calcUnitPrice(drink, milk) {
       const od = drink.combo ? MENU_ITEMS.find((m) => m.id === state.modal.comboDrink) : drink;
+      if (drink.combo && od?.food) return od.price;
       return drink.price + (drink.combo && od ? (COMBO_EXTRA[od.id] || 0) : 0) + (od && od.hasMilk && milk === 'นมโอ๊ต' ? 10 : 0);
     }
 
@@ -1275,13 +1276,13 @@ ${g}</svg>`;
     // default sweetness/roast/milk for the current option drink
     function resetDrinkOptions() {
       const d = optDrink();
-      const food = !!state.activeDrink.food;
+      const food = !!d.food;
       state.modal.sweetness = food ? '' : (d.noSweet ? 'ไม่ใส่น้ำเชื่อม' : 'หวาน 0%');
       state.modal.roast = !food && d.hasRoast ? ROAST_DEFAULT : '';
       state.modal.milk = !food && d.hasMilk ? 'นมสด' : '';
     }
     function toggleOptionBlocks() {
-      const d = optDrink(), food = !!state.activeDrink.food;
+      const d = optDrink(), food = !!d.food;
       document.getElementById('comboBlock').classList.toggle('hidden', !state.activeDrink.combo);
       document.getElementById('cakeNote').classList.toggle('hidden', !food);
       document.getElementById('sweetBlock').classList.toggle('hidden', food);
@@ -1304,7 +1305,7 @@ ${g}</svg>`;
           ${active ? '<span class="opt-check absolute -top-1.5 -right-1.5 w-5 h-5 z-10 rounded-full bg-[color:var(--acc)] text-white flex items-center justify-center shadow ring-2 ring-white"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>' : ''}
           <img src="${m.img}" alt="" class="w-full aspect-square object-cover rounded-xl" />
           ${COMBO_EXTRA[id] ? `<span class="absolute top-1 left-1 px-1 rounded-md bg-white/90 text-[10.5px] font-bold text-rose-600">+${COMBO_EXTRA[id]}</span>` : ''}
-          <span class="text-[12px] leading-tight mt-1 text-center ${active ? 'text-[color:var(--acc-dark)] font-semibold' : 'text-espresso-800'}">${escapeHtml(lineMenuName(m.name))}</span>
+          <span class="text-[12px] leading-tight mt-1 text-center ${active ? 'text-[color:var(--acc-dark)] font-semibold' : 'text-espresso-800'}">${m.food ? 'ไม่รับกาแฟ · 39 บาท' : escapeHtml(lineMenuName(m.name))}</span>
         </button>`;
       }).join('');
     }
@@ -1394,6 +1395,7 @@ ${g}</svg>`;
       if (!state.activeDrink) return;
       document.getElementById('modalQtyValue').textContent = state.modal.qty;
       const unit = calcUnitPrice(state.activeDrink, state.modal.milk);
+      if (state.activeDrink.combo) document.getElementById('modalDrinkBasePrice').textContent = `${unit} ฿ · Limited`;
       document.getElementById('modalTotalUnitLabel').textContent = `${unit * state.modal.qty} ฿`;
     }
 
@@ -1417,7 +1419,7 @@ ${g}</svg>`;
         showToast(comboLeft() ? `เค้กกล้วยหอมเหลือแค่ ${comboLeft()} ชุดครับ` : 'เค้กกล้วยหอมหมดแล้วครับ');
         return;
       }
-      const sweetLog = (od?.noSweet || state.activeDrink.food) ? '' : (state.modal.sweetness === 'หวาน 150%' ? 'หวาน 100%' : state.modal.sweetness);
+      const sweetLog = (od?.noSweet || od?.food) ? '' : (state.modal.sweetness === 'หวาน 150%' ? 'หวาน 100%' : state.modal.sweetness);
 
       saveCustomerName(customerName);
 
@@ -1428,7 +1430,7 @@ ${g}</svg>`;
       if (od.hasMilk && state.modal.milk === 'นมโอ๊ต') details.push('นมโอ๊ต');
       // combo: "Sweet Combo (Latte (ลาเต้) + เค้กกล้วยหอม)"
       // Keep the legacy backend’s locked stock check for both cake choices.
-      const menuName = drink.food ? 'Sweet Combo (เค้กกล้วยหอม)' : drink.combo ? `Sweet Combo (${od.name} + เค้กกล้วยหอม)` : drink.name;
+      const menuName = od.food ? 'Sweet Combo (เค้กกล้วยหอม)' : drink.combo ? `Sweet Combo (${od.name} + เค้กกล้วยหอม)` : drink.name;
       if (sweetText) details.push(sweetText);
 
       const btn = document.getElementById('confirmOrderBtn');
@@ -1444,8 +1446,8 @@ ${g}</svg>`;
           price: unitPrice,
           createdAt: now + i,
           // structured fields for the "บันทึกการขาย" sales log in Google Sheets
-          menuId: drink.logId || drink.id,
-          comboDrink: drink.combo ? (od.logId || od.id) : '',
+          menuId: od.food ? 'banana_cake' : (drink.logId || drink.id),
+          comboDrink: drink.combo && !od.food ? (od.logId || od.id) : '',
           milk: od.hasMilk ? state.modal.milk : '',
           roast: od.hasRoast ? state.modal.roast : '',
           sweetness: sweetLog || ''
@@ -1602,7 +1604,7 @@ ${g}</svg>`;
       const comboOn = combo && combo.limited && !combo.soldOut && comboLeft() > 0;
       const hasCombo = (ordersArray || []).some(isCombo);
       if (!combo || (!comboOn && !hasCombo)) return [];
-      return [`🍌 เค้กกล้วยหอม 40 บาท / กาแฟ+เค้ก 79 บาท · ${COMBO_DELIVERY_NOTE}`];
+      return [`🍌 เค้กกล้วยหอม 39 บาท / กาแฟ+เค้ก 79 บาท · ${COMBO_DELIVERY_NOTE}`];
     }
 
     function buildExactLineMessage(ordersArray = state.orders) {
