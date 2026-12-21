@@ -447,12 +447,12 @@
 
         <!-- Sweet Combo: pick the drink -->
         <div id="comboBlock" class="hidden">
-          <div class="flex items-baseline justify-between mb-2"><span class="text-[17px] font-semibold text-espresso-800">เลือกกาแฟ หรือไม่รับกาแฟ</span><span class="text-[13px] text-espresso-600/70">+ เค้กกล้วยหอม 1 ถาด</span></div>
+          <div class="flex items-baseline justify-between mb-2"><span class="text-[17px] font-semibold text-espresso-800">เลือกเครื่องดื่ม หรือไม่รับเครื่องดื่ม</span><span class="text-[13px] text-espresso-600/70">+ เค้กกล้วยหอม 1 ถาด</span></div>
           <div id="comboGroup" class="grid grid-cols-5 gap-1.5 pt-1"></div>
         </div>
         <!-- Banana cake: no options -->
         <div id="cakeNote" class="hidden rounded-2xl bg-[color:var(--acc-soft)] p-3 text-[14px] text-espresso-700 leading-relaxed">
-          🍌 เค้กกล้วยหอมเนยแท้จาก <b>Butter Based</b> ถาดละ 1 ชิ้น<br><span class="text-[12.5px] text-espresso-600">สั่งแยก 39 บาท หรือเลือกกาแฟพร้อมเค้ก 79 บาท</span>
+          🍌 เค้กกล้วยหอมเนยแท้จาก <b>Butter Based</b> ถาดละ 1 ชิ้น<br><span class="text-[12.5px] text-espresso-600">สั่งแยก 39 บาท หรือเลือกเครื่องดื่มพร้อมเค้ก เริ่มต้น 79 บาท</span>
         </div>
 
         <!-- Sweetness (lychee/peach tea: only หวานปกติ / ไม่ใส่น้ำเชื่อม) -->
@@ -718,15 +718,15 @@
       // ===== เมนูพิเศษ LIMITED (Sunday's × Butter Based) =====
       // soldOut: true = แสดงป้าย "หมดแล้ว" และกดสั่งไม่ได้
       { id: 'banana_cake', name: 'เค้กกล้วยหอม', category: 'เมนูพิเศษ', price: 39, food: true, limited: true, soldOut: false, hasRoast: false, hasMilk: false },
-      { id: 'sweet_combo', name: 'กาแฟ + เค้กกล้วยหอม', category: 'เมนูพิเศษ', price: 79, combo: true, limited: true, soldOut: false,
-        desc: 'กาแฟ 1 แก้ว + เค้กกล้วยหอม 1 ถาด' }
+      { id: 'sweet_combo', name: 'เครื่องดื่ม + เค้กกล้วยหอม', category: 'เมนูพิเศษ', price: 79, combo: true, limited: true, soldOut: false,
+        desc: 'เครื่องดื่ม 1 แก้ว + เค้กกล้วยหอม 1 ถาด' }
     ];
     // One quota for the entire pre-order campaign, inclusive of delivery day in Bangkok.
     const COMBO_LIMIT = 10;
     const COMBO_DELIVERY_DAY = '2026-12-24';
     // drinks that can go in the Sweet Combo (79฿; COMBO_EXTRA adds to it; oat milk still +10฿)
-    const COMBO_DRINKS = ['banana_cake', 'americano', 'esyen', 'latte', 'americano_orange', 'americano_coconut'];
-    const COMBO_EXTRA = {};
+    const COMBO_DRINKS = ['banana_cake', ...MENU_ITEMS.filter(m => !m.food && !m.combo && !m.soldOut).map(m => m.id)];
+    const COMBO_EXTRA = { latte: 20, matcha: 20, matcha_latte: 20, matcha_coconut: 20 };
     // Sheet list responses may contain the display name without menuId.
     const isCombo = (o) => o.menuId === 'banana_cake' || o.menuId === 'sweet_combo' || /^\s*Sweet\s+Combo\b/i.test(String(o.menuName || ''));
     const bkkDay = (t) => new Date((Number(t) || Date.now()) + 7 * 3600e3).toISOString().slice(0, 10);
@@ -1174,7 +1174,7 @@ ${g}</svg>`;
             <button type="button" class="cake-choice" onclick="openCustomModal('banana_cake')" ${out?'disabled':''} aria-label="สั่งเค้กกล้วยหอม 39 บาท"><span>เค้กกล้วยหอม</span><span class="cake-price">39 <small>บาท</small></span></button>
             <div style="border-top:1px solid #ebc5ad"></div>
             <p class="text-[13px] leading-tight font-semibold text-espresso-800">☕ สั่งเพิ่มพร้อมกาแฟ</p>
-            <button type="button" class="cake-combo mu-shimmer" onclick="openCustomModal('sweet_combo')" ${out?'disabled':''} aria-label="สั่งกาแฟพร้อมเค้กกล้วยหอม 79 บาท"><span>เพียง <strong style="font-size:24px">79</strong> บาท</span></button>
+            <button type="button" class="cake-combo mu-shimmer" onclick="openCustomModal('sweet_combo')" ${out?'disabled':''} aria-label="สั่งเครื่องดื่มพร้อมเค้กกล้วยหอม เริ่มต้น 79 บาท"><span>เริ่มต้น <strong style="font-size:24px">79</strong> บาท</span></button>
           </div>
         </div>
         <div class="flex items-center justify-between gap-2 mt-2 text-[11px] font-semibold"><span class="text-fresh-700">พรีออเดอร์ ส่ง 24 ธ.ค.</span><span class="text-rose-700" aria-live="polite">${status}</span></div>
@@ -1305,7 +1305,7 @@ ${g}</svg>`;
           ${active ? '<span class="opt-check absolute -top-1.5 -right-1.5 w-5 h-5 z-10 rounded-full bg-[color:var(--acc)] text-white flex items-center justify-center shadow ring-2 ring-white"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>' : ''}
           <img src="${m.img}" alt="" class="w-full aspect-square object-cover rounded-xl" />
           ${COMBO_EXTRA[id] ? `<span class="absolute top-1 left-1 px-1 rounded-md bg-white/90 text-[10.5px] font-bold text-rose-600">+${COMBO_EXTRA[id]}</span>` : ''}
-          <span class="text-[12px] leading-tight mt-1 text-center ${active ? 'text-[color:var(--acc-dark)] font-semibold' : 'text-espresso-800'}">${m.food ? 'ไม่รับกาแฟ · 39 บาท' : escapeHtml(lineMenuName(m.name))}</span>
+          <span class="text-[12px] leading-tight mt-1 text-center ${active ? 'text-[color:var(--acc-dark)] font-semibold' : 'text-espresso-800'}">${m.food ? 'ไม่รับเครื่องดื่ม · 39 บาท' : escapeHtml(lineMenuName(m.name))}</span>
         </button>`;
       }).join('');
     }
@@ -1604,7 +1604,7 @@ ${g}</svg>`;
       const comboOn = combo && combo.limited && !combo.soldOut && comboLeft() > 0;
       const hasCombo = (ordersArray || []).some(isCombo);
       if (!combo || (!comboOn && !hasCombo)) return [];
-      return [`🍌 เค้กกล้วยหอม 39 บาท / กาแฟ+เค้ก 79 บาท · ${COMBO_DELIVERY_NOTE}`];
+      return [`🍌 เค้กกล้วยหอม 39 บาท / เครื่องดื่ม+เค้ก เริ่มต้น 79 บาท · ${COMBO_DELIVERY_NOTE}`];
     }
 
     function buildExactLineMessage(ordersArray = state.orders) {
